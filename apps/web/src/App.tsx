@@ -1,5 +1,12 @@
+import {
+  Box,
+  Button,
+  Card,
+  CardContent,
+  Stack,
+  Typography,
+} from "@mui/material";
 import * as React from "react";
-import { Box, Button, Card, CardContent, Stack, Typography } from "@mui/material";
 import { useColorMode } from "./theme-toggle";
 
 export default function App() {
@@ -20,8 +27,8 @@ export default function App() {
               Cartão de exemplo
             </Typography>
             <Typography color="text.secondary">
-              Se o toggle estiver funcionando, este cartão e as cores de texto/fundo
-              mudam entre claro e escuro.
+              Se o toggle estiver funcionando, este cartão e as cores de
+              texto/fundo mudam entre claro e escuro.
             </Typography>
           </CardContent>
         </Card>

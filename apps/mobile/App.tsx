@@ -1,22 +1,25 @@
 // apps/mobile/App.tsx
+
+// 👇 Tokens compartilhados do monorepo
+import { dark as tokensDark, light as tokensLight } from "@visus/theme";
+import { StatusBar } from "expo-status-bar";
 import * as React from "react";
 import { useMemo, useState } from "react";
 import { View } from "react-native";
-import { StatusBar } from "expo-status-bar";
 import {
-  Provider as PaperProvider,
-  MD3LightTheme,
-  MD3DarkTheme,
   Button,
   Card,
+  MD3DarkTheme,
+  MD3LightTheme,
+  Provider as PaperProvider,
   Text,
 } from "react-native-paper";
 
-// 👇 Tokens compartilhados do monorepo
-import { light as tokensLight, dark as tokensDark } from "@visus/theme";
-
 // Mapeia seus tokens → chaves do tema MD3 do Paper
-function mapTokensToPaperColors(tokens: typeof tokensLight, base: typeof MD3LightTheme) {
+function mapTokensToPaperColors(
+  tokens: typeof tokensLight,
+  base: typeof MD3LightTheme,
+) {
   return {
     ...base.colors,
     // Principais

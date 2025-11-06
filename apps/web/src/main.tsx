@@ -1,11 +1,11 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
+import { createRouter, RouterProvider } from "@tanstack/react-router";
+import { TanStackRouterDevtools } from "@tanstack/router-devtools";
 import App from "./App.tsx"; // opcional; se não usarmos, remover
-import { ThemeRoot } from "./theme-toggle";
-import { RouterProvider, createRouter } from "@tanstack/react-router";
 import { routeTree } from "./routeTree.gen";
-import { TanStackRouterDevtools } from '@tanstack/router-devtools';
+import { ThemeRoot } from "./theme-toggle";
 
 const router = createRouter({ routeTree });
 declare module "@tanstack/react-router" {
@@ -18,9 +18,9 @@ createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <ThemeRoot>
       <RouterProvider router={router} />
-       {import.meta.env.DEV && (
+      {import.meta.env.DEV && (
         <TanStackRouterDevtools router={router} position="bottom-right" />
       )}
     </ThemeRoot>
-  </StrictMode>
+  </StrictMode>,
 );

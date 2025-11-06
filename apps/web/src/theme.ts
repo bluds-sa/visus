@@ -1,5 +1,5 @@
 import { createTheme } from "@mui/material/styles";
-import { light, dark } from "@visus/theme";
+import { dark, light } from "@visus/theme";
 
 export const lightTheme = createTheme({
   palette: {
@@ -10,13 +10,13 @@ export const lightTheme = createTheme({
     success: { main: light.status.success.fg },
     error: { main: light.status.danger.fg },
     warning: { main: light.status.warning.fg },
-    info: { main: light.status.info.fg }
+    info: { main: light.status.info.fg },
   },
   shape: { borderRadius: 12 },
   components: {
     MuiFocusVisible: {}, // só para lembrar: o MUI já gerencia focus-visible
-    MuiButton: { defaultProps: { size: "large" } }
-  }
+    MuiButton: { defaultProps: { size: "large" } },
+  },
 });
 
 export const darkTheme = createTheme({
@@ -28,7 +28,7 @@ export const darkTheme = createTheme({
     success: { main: dark.status.success.fg },
     error: { main: dark.status.danger.fg },
     warning: { main: dark.status.warning.fg },
-    info: { main: dark.status.info.fg }
+    info: { main: dark.status.info.fg },
   },
-  shape: { borderRadius: 12 }
+  shape: { borderRadius: 12 },
 });

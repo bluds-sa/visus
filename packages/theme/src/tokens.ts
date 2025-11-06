@@ -7,11 +7,11 @@ export const light = {
   link: { default: "#1845A3", hover: "#1E5BD6", visited: "#5A2EA6" },
   status: {
     success: { bg: "#E6F5EA", fg: "#095D28" },
-    danger:  { bg: "#FFE7EA", fg: "#A0001C" },
+    danger: { bg: "#FFE7EA", fg: "#A0001C" },
     warning: { bg: "#FFF1D9", fg: "#7A4300" },
-    info:    { bg: "#E2F6FF", fg: "#0A536F" }
+    info: { bg: "#E2F6FF", fg: "#0A536F" },
   },
-  other: { tooltipBg: "#111216", tooltipFg: "#FFFFFF", selectionBg: "#CCE0FF" }
+  other: { tooltipBg: "#111216", tooltipFg: "#FFFFFF", selectionBg: "#CCE0FF" },
 };
 
 export const dark = {
@@ -23,9 +23,9 @@ export const dark = {
   link: { default: "#7FB3FF", hover: "#7FB3FF", visited: "#7FB3FF" },
   status: {
     success: { bg: "#7AD18B", fg: "#000000" },
-    danger:  { bg: "#FF8A9A", fg: "#000000" },
+    danger: { bg: "#FF8A9A", fg: "#000000" },
     warning: { bg: "#FFC970", fg: "#000000" },
-    info:    { bg: "#6DD1FF", fg: "#000000" }
+    info: { bg: "#6DD1FF", fg: "#000000" },
   },
-  other: { tooltipBg: "#E6E9EF", tooltipFg: "#0B0C0E", selectionBg: "#113A66" }
+  other: { tooltipBg: "#E6E9EF", tooltipFg: "#0B0C0E", selectionBg: "#113A66" },
 };
