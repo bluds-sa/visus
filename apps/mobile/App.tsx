@@ -42,9 +42,11 @@ function mapTokensToPaperColors(
 }
 
 export default function App() {
+  console.log('App is rendering');
   const [darkMode, setDarkMode] = useState(false);
 
   const theme = useMemo(() => {
+    console.log('Theme tokens:', { tokensDark, tokensLight });
     if (darkMode) {
       return {
         ...MD3DarkTheme,

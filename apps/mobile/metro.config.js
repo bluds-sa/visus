@@ -1,13 +1,34 @@
-// não sei se este arquivo é realmente necessário
-
-// apps/mobile/metro.config.js
 const path = require("path");
 const { getDefaultConfig } = require("expo/metro-config");
 
-const config = getDefaultConfig(__dirname);
+const projectRoot = __dirname;
+const workspaceRoot = path.resolve(projectRoot, "../..");
+
+// Create the default Metro config
+const config = getDefaultConfig(projectRoot);
+
+// Add the workspace root as a watchFolder
+config.watchFolders = [workspaceRoot];
+
+// Add workspace packages to resolver
 config.resolver.nodeModulesPaths = [
-  path.resolve(__dirname, "node_modules"),
-  path.resolve(__dirname, "../../node_modules"),
+  path.resolve(projectRoot, "node_modules"),
+  path.resolve(workspaceRoot, "node_modules"),
 ];
+
+// Configure the resolver to handle workspace packages
+config.resolver.disableHierarchicalLookup = true;
+
+// 1. Watch all files within the monorepo
+config.watchFolders = [workspaceRoot];
+
+// 2. Let Metro know where to resolve packages and in what order
+config.resolver.nodeModulesPaths = [
+  path.resolve(projectRoot, "node_modules"),
+  path.resolve(workspaceRoot, "node_modules"),
+];
+
+// 3. Force Metro to resolve (sub)dependencies through the workspace directory
+config.resolver.disableHierarchicalLookup = true;
 
 module.exports = config;
