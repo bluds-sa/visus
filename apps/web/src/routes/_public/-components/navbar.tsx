@@ -1,19 +1,36 @@
-import { AppBar, Box, Button, Toolbar, Typography } from "@mui/material";
+import Brightness4Icon from "@mui/icons-material/Brightness4";
+import Brightness7Icon from "@mui/icons-material/Brightness7";
+import {
+    AppBar,
+    Box,
+    Button,
+    IconButton,
+    Toolbar,
+    Tooltip,
+    Typography,
+    useTheme,
+} from "@mui/material";
 import { Link } from "@tanstack/react-router";
+import { useColorMode } from "../../../theme-toggle.tsx";
 
 export function NavBar() {
+    const theme = useTheme();
+    const paletteMode = theme.palette.mode;
+    const { toggle } = useColorMode();
+
     return (
         <AppBar
             position="static"
             elevation={0}
             sx={{
-                bgcolor: "common.white",
+                bgcolor: "background.paper",
                 color: "text.primary",
                 borderBottom: 1,
                 borderColor: "divider",
             }}
         >
             <Toolbar sx={{ gap: 2 }}>
+                {/* Logo + título */}
                 <Box
                     component={Link}
                     to="/"
@@ -38,7 +55,40 @@ export function NavBar() {
 
                 <Box sx={{ flex: 1 }} />
 
-                <Button variant="contained" component={Link} to="/cadastro">
+                {/* Toggle do tema */}
+                <Tooltip
+                    title={
+                        paletteMode === "dark"
+                            ? "Usar tema claro"
+                            : "Usar tema escuro"
+                    }
+                >
+                    <IconButton
+                        onClick={toggle}
+                        color="inherit"
+                        aria-label="Alternar tema"
+                        sx={{
+                            // foco acessível
+                            "&:focus-visible": {
+                                outline: `3px solid ${theme.palette.primary.main}`,
+                                outlineOffset: 2,
+                            },
+                        }}
+                    >
+                        {paletteMode === "dark" ? (
+                            <Brightness7Icon />
+                        ) : (
+                            <Brightness4Icon />
+                        )}
+                    </IconButton>
+                </Tooltip>
+
+                <Button
+                    variant="contained"
+                    component={Link}
+                    to="/cadastro"
+                    sx={{ ml: 1, textTransform: "none" }}
+                >
                     Entrar
                 </Button>
             </Toolbar>
