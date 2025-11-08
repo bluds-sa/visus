@@ -11,7 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as PublicLayoutRouteImport } from './routes/_public/layout'
 import { Route as PublicIndexRouteImport } from './routes/_public/index'
-import { Route as PublicSobreRouteImport } from './routes/_public/sobre'
+import { Route as PublicCadastroRouteImport } from './routes/_public/cadastro'
 
 const PublicLayoutRoute = PublicLayoutRouteImport.update({
   id: '/_public',
@@ -22,32 +22,32 @@ const PublicIndexRoute = PublicIndexRouteImport.update({
   path: '/',
   getParentRoute: () => PublicLayoutRoute,
 } as any)
-const PublicSobreRoute = PublicSobreRouteImport.update({
-  id: '/sobre',
-  path: '/sobre',
+const PublicCadastroRoute = PublicCadastroRouteImport.update({
+  id: '/cadastro',
+  path: '/cadastro',
   getParentRoute: () => PublicLayoutRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/sobre': typeof PublicSobreRoute
+  '/cadastro': typeof PublicCadastroRoute
   '/': typeof PublicIndexRoute
 }
 export interface FileRoutesByTo {
-  '/sobre': typeof PublicSobreRoute
+  '/cadastro': typeof PublicCadastroRoute
   '/': typeof PublicIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_public': typeof PublicLayoutRouteWithChildren
-  '/_public/sobre': typeof PublicSobreRoute
+  '/_public/cadastro': typeof PublicCadastroRoute
   '/_public/': typeof PublicIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/sobre' | '/'
+  fullPaths: '/cadastro' | '/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/sobre' | '/'
-  id: '__root__' | '/_public' | '/_public/sobre' | '/_public/'
+  to: '/cadastro' | '/'
+  id: '__root__' | '/_public' | '/_public/cadastro' | '/_public/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -70,23 +70,23 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PublicIndexRouteImport
       parentRoute: typeof PublicLayoutRoute
     }
-    '/_public/sobre': {
-      id: '/_public/sobre'
-      path: '/sobre'
-      fullPath: '/sobre'
-      preLoaderRoute: typeof PublicSobreRouteImport
+    '/_public/cadastro': {
+      id: '/_public/cadastro'
+      path: '/cadastro'
+      fullPath: '/cadastro'
+      preLoaderRoute: typeof PublicCadastroRouteImport
       parentRoute: typeof PublicLayoutRoute
     }
   }
 }
 
 interface PublicLayoutRouteChildren {
-  PublicSobreRoute: typeof PublicSobreRoute
+  PublicCadastroRoute: typeof PublicCadastroRoute
   PublicIndexRoute: typeof PublicIndexRoute
 }
 
 const PublicLayoutRouteChildren: PublicLayoutRouteChildren = {
-  PublicSobreRoute: PublicSobreRoute,
+  PublicCadastroRoute: PublicCadastroRoute,
   PublicIndexRoute: PublicIndexRoute,
 }
 

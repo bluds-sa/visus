@@ -1,7 +1,6 @@
 import { Box, Button, Container, Typography } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import { createFileRoute } from "@tanstack/react-router";
-import logo from "../../assets/simple-logo.png";
 
 export const Route = createFileRoute("/_public/")({
     component: Home,
@@ -21,29 +20,18 @@ function Home() {
         alignItems: "center",
         justifyContent: "center",
         textAlign: "center",
-        width: "50%",
+        width: "100%",
         margin: "0 auto",
-    });
-    const TopBox = styled(Box)({
-        display: "flex",
-        justifyContent: "space-between",
-        alignItems: "center",
-        px: 2,
-        flexDirection: "row",
     });
     const BottomBox = styled(Box)({});
 
     return (
-        <Container maxWidth="lg" sx={{ mx: "27%" }}>
-            <TopBox sx={{ marginTop: 10, marginBottom: 16 }}>
-                <img src={logo} alt="logo"></img>
-                <Button variant="contained">Entrar</Button>
-            </TopBox>
+        <Container maxWidth="lg">
             <CenterBox>
-                <Typography variant="h2" sx={{ width: "160%" }}>
+                <Typography variant="h4">
                     Gestão acadêmica acessível, simples e gratuita.
                 </Typography>
-                <Typography variant="h4">
+                <Typography variant="h5">
                     Organize sua vida acadêmica com ferramentas pensadas para
                     todos - incluindo pessoas com baixa visão e cegas.
                 </Typography>
@@ -51,7 +39,7 @@ function Home() {
                     Cadastrar
                 </Button>
             </CenterBox>
-            <Box sx={{ my: 25, height: "100vh" }}>
+            <Box sx={{ my: 25 }}>
                 <Typography variant="h4">
                     Nossa equipe é movida por um propósito claro: tornar a
                     educação mais acessível, inclusiva e organizada para todos.
@@ -60,7 +48,6 @@ function Home() {
                     alcance de cada estudante, independentemente de suas
                     limitações visuais ou condições socioeconômicas.
                 </Typography>
-                <Box>placeholder</Box>
             </Box>
             <Button></Button>
             <BottomBox></BottomBox>
