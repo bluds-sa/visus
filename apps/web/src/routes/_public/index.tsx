@@ -1,6 +1,6 @@
 import { Box, Button, Container, Typography } from "@mui/material";
 import { styled } from "@mui/material/styles";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/_public/")({
     component: Home,
@@ -35,7 +35,12 @@ function Home() {
                     Organize sua vida acadêmica com ferramentas pensadas para
                     todos - incluindo pessoas com baixa visão e cegas.
                 </Typography>
-                <Button variant="contained" sx={{ my: 6 }}>
+                <Button
+                    variant="contained"
+                    sx={{ my: 6 }}
+                    component={Link}
+                    to="/cadastro"
+                >
                     Cadastrar
                 </Button>
             </CenterBox>

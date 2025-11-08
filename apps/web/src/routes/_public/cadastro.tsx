@@ -9,13 +9,20 @@ import {
     ButtonGroup,
     ClickAwayListener,
     Container,
+    FormControl,
+    FormControlLabel,
+    FormLabel,
     Grow,
     IconButton,
     InputAdornment,
+    InputLabel,
     MenuItem,
     MenuList,
     Paper,
     Popper,
+    Radio,
+    RadioGroup,
+    Select,
     Stack,
     TextField,
     Typography,
@@ -123,16 +130,122 @@ function PerfilSplitButton({
 
 function CadastroPage() {
     const [perfil, setPerfil] = useState<Perfil>("Aluno");
+
+    // Campos comuns
     const [nome, setNome] = useState("");
     const [email, setEmail] = useState("");
     const [senha, setSenha] = useState("");
     const [mostrarSenha, setMostrarSenha] = useState(false);
 
+    // ---- ALUNO ----
+    const [cpf, setCpf] = useState("");
+    const [matriculaAluno, setMatriculaAluno] = useState("");
+    const [telefone, setTelefone] = useState("");
+    const [dataNascimento, setDataNascimento] = useState("");
+
+    type Periodo = "MATUTINO" | "VESPERTINO" | "NOTURNO";
+    const [periodo, setPeriodo] = useState<Periodo>("MATUTINO");
+
+    type AnoEscolarCode =
+        | ""
+        | "1F"
+        | "2F"
+        | "3F"
+        | "4F"
+        | "5F"
+        | "6F"
+        | "7F"
+        | "8F"
+        | "9F"
+        | "1M"
+        | "2M"
+        | "3M";
+    const anosEscolares: { value: AnoEscolarCode; label: string }[] = [
+        { value: "1F", label: "1º ano do Fundamental" },
+        { value: "2F", label: "2º ano do Fundamental" },
+        { value: "3F", label: "3º ano do Fundamental" },
+        { value: "4F", label: "4º ano do Fundamental" },
+        { value: "5F", label: "5º ano do Fundamental" },
+        { value: "6F", label: "6º ano do Fundamental" },
+        { value: "7F", label: "7º ano do Fundamental" },
+        { value: "8F", label: "8º ano do Fundamental" },
+        { value: "9F", label: "9º ano do Fundamental" },
+        { value: "1M", label: "1º ano do Ensino Médio" },
+        { value: "2M", label: "2º ano do Ensino Médio" },
+        { value: "3M", label: "3º ano do Ensino Médio" },
+    ];
+    const [anoEscolar, setAnoEscolar] = useState<AnoEscolarCode>("");
+
+    type Genero =
+        | ""
+        | "masculino"
+        | "feminino"
+        | "outro"
+        | "prefiro_nao_informar";
+    const generos: { value: Genero; label: string }[] = [
+        { value: "masculino", label: "Masculino" },
+        { value: "feminino", label: "Feminino" },
+        { value: "outro", label: "Outro" },
+        { value: "prefiro_nao_informar", label: "Prefiro não informar" },
+    ];
+    const [genero, setGenero] = useState<Genero>("");
+
+    // ---- EDUCAdOR ----
+    const [titulo, setTitulo] = useState("");
+    const [formacao, setFormacao] = useState("");
+
+    // ---- GESTOR ----
+    const [matriculaGestor, setMatriculaGestor] = useState("");
+    const [cargo, setCargo] = useState("");
+
     function handleSubmit(e: React.FormEvent) {
         e.preventDefault();
-        // TODO: integrar com o back-end
-        console.log({ perfil, nome, email, senha });
+
+        const base = { perfil, nome, email, senha };
+
+        const payload =
+            perfil === "Aluno"
+                ? {
+                      ...base,
+                      cpf,
+                      matricula: matriculaAluno,
+                      telefone,
+                      dataNascimento,
+                      periodo,
+                      anoEscolar,
+                      genero,
+                  }
+                : perfil === "Educador"
+                  ? {
+                        ...base,
+                        titulo,
+                        formacaoAcademica: formacao,
+                    }
+                  : {
+                        ...base,
+                        matricula: matriculaGestor,
+                        cargo,
+                    };
+
+        console.log("Cadastro payload →", payload);
+        // TODO: integrar com back-end
     }
+
+    // Máscaras simples (sem libs)
+    const maskCPF = (v: string) =>
+        v
+            .replace(/\D/g, "")
+            .slice(0, 11)
+            .replace(/(\d{3})(\d)/, "$1.$2")
+            .replace(/(\d{3})(\d)/, "$1.$2")
+            .replace(/(\d{3})(\d{1,2})$/, "$1-$2");
+
+    const maskPhone = (v: string) =>
+        v
+            .replace(/\D/g, "")
+            .slice(0, 11)
+            .replace(/(\d{2})(\d)/, "($1) $2")
+            .replace(/(\d{5})(\d{1,4})$/, "$1-$2");
 
     return (
         <Container maxWidth="sm" sx={{ py: 4 }}>
@@ -146,12 +259,14 @@ function CadastroPage() {
 
                 <Box component="form" onSubmit={handleSubmit} noValidate>
                     <Stack spacing={2}>
+                        {/* Comuns */}
                         <TextField
                             label="Nome completo"
                             value={nome}
                             onChange={(e) => setNome(e.target.value)}
                             fullWidth
                             required
+                            autoComplete="name"
                         />
 
                         <TextField
@@ -165,7 +280,6 @@ function CadastroPage() {
                             slotProps={{ input: { inputMode: "email" } }}
                         />
 
-                        {/* Campo de senha com ícone de mostrar/ocultar (API v6 com slotProps) */}
                         <TextField
                             label="Senha"
                             type={mostrarSenha ? "text" : "password"}
@@ -173,7 +287,6 @@ function CadastroPage() {
                             onChange={(e) => setSenha(e.target.value)}
                             fullWidth
                             required
-                            autoComplete="new-password"
                             slotProps={{
                                 input: {
                                     endAdornment: (
@@ -185,7 +298,7 @@ function CadastroPage() {
                                                         : "Mostrar senha"
                                                 }
                                                 onClick={() =>
-                                                    setMostrarSenha((v) => !v)
+                                                    setMostrarSenha((s) => !s)
                                                 }
                                                 onMouseDown={(e) =>
                                                     e.preventDefault()
@@ -200,9 +313,204 @@ function CadastroPage() {
                                             </IconButton>
                                         </InputAdornment>
                                     ),
+                                    autoComplete: "new-password",
                                 },
                             }}
                         />
+
+                        {/* Específicos */}
+                        {perfil === "Aluno" && (
+                            <Stack spacing={2}>
+                                <TextField
+                                    label="CPF"
+                                    value={cpf}
+                                    onChange={(e) =>
+                                        setCpf(maskCPF(e.target.value))
+                                    }
+                                    slotProps={{
+                                        input: { inputMode: "numeric" },
+                                    }}
+                                    fullWidth
+                                    required
+                                />
+
+                                <TextField
+                                    label="Matrícula"
+                                    value={matriculaAluno}
+                                    onChange={(e) =>
+                                        setMatriculaAluno(
+                                            e.target.value.replace(/\D/g, ""),
+                                        )
+                                    }
+                                    slotProps={{
+                                        input: {
+                                          inputProps: {
+                                            inputMode: "numeric",
+                                            pattern: "\\d*",
+                                          },
+                                        },
+                                    }}
+                                    fullWidth
+                                    required
+                                />
+
+                                <FormControl>
+                                    <FormLabel id="periodo-label">
+                                        Período
+                                    </FormLabel>
+                                    <RadioGroup
+                                        row
+                                        aria-labelledby="periodo-label"
+                                        value={periodo}
+                                        onChange={(_, v) =>
+                                            setPeriodo(v as Periodo)
+                                        }
+                                    >
+                                        <FormControlLabel
+                                            value="MATUTINO"
+                                            control={<Radio />}
+                                            label="Matutino"
+                                        />
+                                        <FormControlLabel
+                                            value="VESPERTINO"
+                                            control={<Radio />}
+                                            label="Vespertino"
+                                        />
+                                        <FormControlLabel
+                                            value="NOTURNO"
+                                            control={<Radio />}
+                                            label="Noturno"
+                                        />
+                                    </RadioGroup>
+                                </FormControl>
+
+                                <FormControl fullWidth>
+                                    <InputLabel id="ano-label">
+                                        Ano escolar
+                                    </InputLabel>
+                                    <Select
+                                        labelId="ano-label"
+                                        label="Ano escolar"
+                                        value={anoEscolar}
+                                        onChange={(e) =>
+                                            setAnoEscolar(
+                                                e.target
+                                                    .value as AnoEscolarCode,
+                                            )
+                                        }
+                                        displayEmpty
+                                    >
+                                        <MenuItem value="" />
+                                        {anosEscolares.map((a) => (
+                                            <MenuItem
+                                                key={a.value}
+                                                value={a.value}
+                                            >
+                                                {a.label}
+                                            </MenuItem>
+                                        ))}
+                                    </Select>
+                                </FormControl>
+
+                                <TextField
+                                    label="Telefone"
+                                    value={telefone}
+                                    onChange={(e) =>
+                                        setTelefone(maskPhone(e.target.value))
+                                    }
+                                    slotProps={{ input: { inputMode: "tel" } }}
+                                    fullWidth
+                                    required
+                                />
+
+                                <FormControl fullWidth>
+                                    <InputLabel id="genero-label">
+                                        Gênero
+                                    </InputLabel>
+                                    <Select
+                                        labelId="genero-label"
+                                        label="Gênero"
+                                        value={genero}
+                                        onChange={(e) =>
+                                            setGenero(e.target.value as Genero)
+                                        }
+                                        displayEmpty
+                                    >
+                                        <MenuItem value="" />
+                                        {generos.map((g) => (
+                                            <MenuItem
+                                                key={g.value}
+                                                value={g.value}
+                                            >
+                                                {g.label}
+                                            </MenuItem>
+                                        ))}
+                                    </Select>
+                                </FormControl>
+
+                                <TextField
+                                    label="Data de nascimento"
+                                    type="date"
+                                    value={dataNascimento}
+                                    onChange={(e) =>
+                                        setDataNascimento(e.target.value)
+                                    }
+                                    fullWidth
+                                    required
+                                    slotProps={{ inputLabel: { shrink: true } }}
+                                />
+                            </Stack>
+                        )}
+
+                        {perfil === "Educador" && (
+                            <Stack spacing={2}>
+                                <TextField
+                                    label="Título (ex.: Doutor, Mestre, Especialista)"
+                                    value={titulo}
+                                    onChange={(e) => setTitulo(e.target.value)}
+                                    fullWidth
+                                    required
+                                />
+                                <TextField
+                                    label="Formação acadêmica"
+                                    value={formacao}
+                                    onChange={(e) =>
+                                        setFormacao(e.target.value)
+                                    }
+                                    fullWidth
+                                    required
+                                    multiline
+                                    minRows={3}
+                                    placeholder="Ex.: Licenciatura em Matemática (2015), Mestrado em Educação (2020)"
+                                />
+                            </Stack>
+                        )}
+
+                        {perfil === "Gestor" && (
+                            <Stack spacing={2}>
+                                <TextField
+                                    label="Matrícula"
+                                    value={matriculaGestor}
+                                    onChange={(e) =>
+                                        setMatriculaGestor(
+                                            e.target.value.replace(/\D/g, ""),
+                                        )
+                                    }
+                                    slotProps={{
+                                        input: { inputMode: "numeric" },
+                                    }}
+                                    fullWidth
+                                    required
+                                />
+                                <TextField
+                                    label="Cargo"
+                                    value={cargo}
+                                    onChange={(e) => setCargo(e.target.value)}
+                                    fullWidth
+                                    required
+                                />
+                            </Stack>
+                        )}
 
                         <Stack direction="row" spacing={2}>
                             <Button type="submit" variant="contained">
@@ -215,14 +523,6 @@ function CadastroPage() {
                     </Stack>
                 </Box>
 
-                <Typography color="text.secondary" variant="body2">
-                    Dica: você pode navegar usando os botões da barra superior,
-                    ou{" "}
-                    <Button component={Link} to="/" size="small">
-                        voltar à página inicial
-                    </Button>
-                    .
-                </Typography>
             </Stack>
         </Container>
     );
