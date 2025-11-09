@@ -86,7 +86,7 @@ export function NavBar() {
                 <Button
                     variant="contained"
                     component={Link}
-                    to="/entrar"
+                    to="/login"
                     sx={{ ml: 1, textTransform: "none" }}
                 >
                     Entrar

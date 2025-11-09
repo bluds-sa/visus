@@ -252,6 +252,19 @@ function CadastroPage() {
             <Stack spacing={3}>
                 <Typography variant="h4">Cadastro</Typography>
 
+                <Typography variant="body2" color="text.secondary">
+                    Já possui uma conta?{" "}
+                    <Button
+                        component={Link}
+                        to="/login"
+                        variant="text"
+                        size="small"
+                        sx={{ textTransform: "none", px: 0 }}
+                    >
+                        Faça login.
+                    </Button>
+                </Typography>
+
                 <Stack direction="row" spacing={2} alignItems="center">
                     <Typography variant="body1">Perfil:</Typography>
                     <PerfilSplitButton value={perfil} onChange={setPerfil} />
@@ -344,10 +357,10 @@ function CadastroPage() {
                                     }
                                     slotProps={{
                                         input: {
-                                          inputProps: {
-                                            inputMode: "numeric",
-                                            pattern: "\\d*",
-                                          },
+                                            inputProps: {
+                                                inputMode: "numeric",
+                                                pattern: "\\d*",
+                                            },
                                         },
                                     }}
                                     fullWidth
@@ -522,7 +535,6 @@ function CadastroPage() {
                         </Stack>
                     </Stack>
                 </Box>
-
             </Stack>
         </Container>
     );

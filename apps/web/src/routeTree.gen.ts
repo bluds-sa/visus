@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as PublicLayoutRouteImport } from './routes/_public/layout'
 import { Route as PublicIndexRouteImport } from './routes/_public/index'
+import { Route as PublicLoginRouteImport } from './routes/_public/login'
 import { Route as PublicCadastroRouteImport } from './routes/_public/cadastro'
 
 const PublicLayoutRoute = PublicLayoutRouteImport.update({
@@ -22,6 +23,11 @@ const PublicIndexRoute = PublicIndexRouteImport.update({
   path: '/',
   getParentRoute: () => PublicLayoutRoute,
 } as any)
+const PublicLoginRoute = PublicLoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => PublicLayoutRoute,
+} as any)
 const PublicCadastroRoute = PublicCadastroRouteImport.update({
   id: '/cadastro',
   path: '/cadastro',
@@ -30,24 +36,32 @@ const PublicCadastroRoute = PublicCadastroRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/cadastro': typeof PublicCadastroRoute
+  '/login': typeof PublicLoginRoute
   '/': typeof PublicIndexRoute
 }
 export interface FileRoutesByTo {
   '/cadastro': typeof PublicCadastroRoute
+  '/login': typeof PublicLoginRoute
   '/': typeof PublicIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_public': typeof PublicLayoutRouteWithChildren
   '/_public/cadastro': typeof PublicCadastroRoute
+  '/_public/login': typeof PublicLoginRoute
   '/_public/': typeof PublicIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/cadastro' | '/'
+  fullPaths: '/cadastro' | '/login' | '/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/cadastro' | '/'
-  id: '__root__' | '/_public' | '/_public/cadastro' | '/_public/'
+  to: '/cadastro' | '/login' | '/'
+  id:
+    | '__root__'
+    | '/_public'
+    | '/_public/cadastro'
+    | '/_public/login'
+    | '/_public/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -70,6 +84,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PublicIndexRouteImport
       parentRoute: typeof PublicLayoutRoute
     }
+    '/_public/login': {
+      id: '/_public/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof PublicLoginRouteImport
+      parentRoute: typeof PublicLayoutRoute
+    }
     '/_public/cadastro': {
       id: '/_public/cadastro'
       path: '/cadastro'
@@ -82,11 +103,13 @@ declare module '@tanstack/react-router' {
 
 interface PublicLayoutRouteChildren {
   PublicCadastroRoute: typeof PublicCadastroRoute
+  PublicLoginRoute: typeof PublicLoginRoute
   PublicIndexRoute: typeof PublicIndexRoute
 }
 
 const PublicLayoutRouteChildren: PublicLayoutRouteChildren = {
   PublicCadastroRoute: PublicCadastroRoute,
+  PublicLoginRoute: PublicLoginRoute,
   PublicIndexRoute: PublicIndexRoute,
 }
 
