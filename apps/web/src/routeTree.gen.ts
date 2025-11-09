@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as PublicLayoutRouteImport } from './routes/_public/layout'
 import { Route as PublicIndexRouteImport } from './routes/_public/index'
+import { Route as PublicRecuperarSenhaRouteImport } from './routes/_public/recuperar-senha'
 import { Route as PublicLoginRouteImport } from './routes/_public/login'
 import { Route as PublicCadastroRouteImport } from './routes/_public/cadastro'
 
@@ -21,6 +22,11 @@ const PublicLayoutRoute = PublicLayoutRouteImport.update({
 const PublicIndexRoute = PublicIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => PublicLayoutRoute,
+} as any)
+const PublicRecuperarSenhaRoute = PublicRecuperarSenhaRouteImport.update({
+  id: '/recuperar-senha',
+  path: '/recuperar-senha',
   getParentRoute: () => PublicLayoutRoute,
 } as any)
 const PublicLoginRoute = PublicLoginRouteImport.update({
@@ -37,11 +43,13 @@ const PublicCadastroRoute = PublicCadastroRouteImport.update({
 export interface FileRoutesByFullPath {
   '/cadastro': typeof PublicCadastroRoute
   '/login': typeof PublicLoginRoute
+  '/recuperar-senha': typeof PublicRecuperarSenhaRoute
   '/': typeof PublicIndexRoute
 }
 export interface FileRoutesByTo {
   '/cadastro': typeof PublicCadastroRoute
   '/login': typeof PublicLoginRoute
+  '/recuperar-senha': typeof PublicRecuperarSenhaRoute
   '/': typeof PublicIndexRoute
 }
 export interface FileRoutesById {
@@ -49,18 +57,20 @@ export interface FileRoutesById {
   '/_public': typeof PublicLayoutRouteWithChildren
   '/_public/cadastro': typeof PublicCadastroRoute
   '/_public/login': typeof PublicLoginRoute
+  '/_public/recuperar-senha': typeof PublicRecuperarSenhaRoute
   '/_public/': typeof PublicIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/cadastro' | '/login' | '/'
+  fullPaths: '/cadastro' | '/login' | '/recuperar-senha' | '/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/cadastro' | '/login' | '/'
+  to: '/cadastro' | '/login' | '/recuperar-senha' | '/'
   id:
     | '__root__'
     | '/_public'
     | '/_public/cadastro'
     | '/_public/login'
+    | '/_public/recuperar-senha'
     | '/_public/'
   fileRoutesById: FileRoutesById
 }
@@ -84,6 +94,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PublicIndexRouteImport
       parentRoute: typeof PublicLayoutRoute
     }
+    '/_public/recuperar-senha': {
+      id: '/_public/recuperar-senha'
+      path: '/recuperar-senha'
+      fullPath: '/recuperar-senha'
+      preLoaderRoute: typeof PublicRecuperarSenhaRouteImport
+      parentRoute: typeof PublicLayoutRoute
+    }
     '/_public/login': {
       id: '/_public/login'
       path: '/login'
@@ -104,12 +121,14 @@ declare module '@tanstack/react-router' {
 interface PublicLayoutRouteChildren {
   PublicCadastroRoute: typeof PublicCadastroRoute
   PublicLoginRoute: typeof PublicLoginRoute
+  PublicRecuperarSenhaRoute: typeof PublicRecuperarSenhaRoute
   PublicIndexRoute: typeof PublicIndexRoute
 }
 
 const PublicLayoutRouteChildren: PublicLayoutRouteChildren = {
   PublicCadastroRoute: PublicCadastroRoute,
   PublicLoginRoute: PublicLoginRoute,
+  PublicRecuperarSenhaRoute: PublicRecuperarSenhaRoute,
   PublicIndexRoute: PublicIndexRoute,
 }
 
