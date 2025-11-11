@@ -50,7 +50,7 @@ function Hero() {
         bgcolor: t.palette.background.paper,
         borderBottom: 1,
         borderColor: t.palette.divider,
-        py: { xs: 6, md: 10 },
+        py: { xs: 4, md: 6 },
       })}
     >
       <Container maxWidth="lg">
@@ -71,7 +71,7 @@ function Hero() {
             >
               Criar conta grátis
             </Button>
-            <Button variant="outlined" size="large" component={Link} to="">
+            <Button variant="outlined" size="large" component={Link} to="#funcionalidades">
               Ver funcionalidades
             </Button>
           </Stack>
@@ -84,10 +84,6 @@ function Hero() {
 function ValueProps() {
   const items = [
     {
-      title: "Navegação por teclado",
-      desc: "Ordem lógica de foco e indicadores visíveis em todos os componentes.",
-    },
-    {
       title: "Alto contraste",
       desc: "Temas claro/escuro e opção de contraste elevado baseados nos seus tokens.",
     },
@@ -95,11 +91,23 @@ function ValueProps() {
       title: "Conteúdos acessíveis",
       desc: "Textos claros, rótulos de campos e componentes com semântica correta.",
     },
+    {
+      title: "Navegação por teclado",
+      desc: "Ordem lógica de foco e indicadores visíveis em todos os componentes.",
+    }
   ];
 
   return (
     <Box component="section" sx={{ py: { xs: 6, md: 8 } }}>
       <Container maxWidth="lg">
+        <Typography
+          variant="h3"
+          component="h2"
+          fontWeight={700}
+          gutterBottom
+        >
+          Funcionalidades
+        </Typography>
         <Grid container spacing={3}>
           {items.map((it) => (
             <Grid key={it.title} item xs={12} md={4}>
@@ -122,10 +130,14 @@ function ValueProps() {
 function FeatureBand({
   title,
   desc,
+  imageSrc,
+  imageAlt = "",
   reverse = false,
 }: {
   title: string;
   desc: string;
+  imageSrc?: string;
+  imageAlt?: string;
   reverse?: boolean;
 }) {
   return (
@@ -138,46 +150,81 @@ function FeatureBand({
       })}
     >
       <Container maxWidth="lg">
-        <Grid container spacing={4} alignItems="center">
+        <Grid
+          container
+          spacing={4}
+          alignItems="center"
+          sx={{ flexWrap: { xs: "wrap", lg: "nowrap" } }}
+        >
+          {/* Texto */}
           <Grid
             item
             xs={12}
-            md={6}
-            sx={{ order: { xs: reverse ? 2 : 1, md: 1 } }}
+            lg={6}
+            sx={{
+              // em telas pequenas: se reverse, texto vai abaixo (2)
+              // em telas grandes: se reverse, texto vai para a direita (2)
+              order: { xs: reverse ? 2 : 1, lg: reverse ? 2 : 1 },
+            }}
           >
             <Stack spacing={2}>
-              <Typography variant="h4" fontWeight={700}>
-                {title}
-              </Typography>
+              <Typography variant="h4" fontWeight={700}>{title}</Typography>
               <Typography color="text.secondary">{desc}</Typography>
               <Stack direction="row" spacing={2}>
-                <Button component={Link} to="/recursos" variant="outlined">
+                {/* <Button component={Link} to="/recursos" variant="outlined">
                   Ver recursos
                 </Button>
                 <Button component={Link} to="/_public/login" variant="text">
                   Entrar
-                </Button>
+                </Button> */}
               </Stack>
             </Stack>
           </Grid>
 
+          {/* Imagem */}
           <Grid
             item
             xs={12}
-            md={6}
-            sx={{ order: { xs: reverse ? 1 : 2, md: 2 } }}
+            lg={6}
+            sx={{
+              // em telas pequenas: se reverse, imagem vai acima (1)
+              // em telas grandes: se reverse, imagem vai para a esquerda (1)
+              order: { xs: reverse ? 1 : 2, lg: reverse ? 1 : 2 },
+            }}
           >
-            <Box
-              aria-hidden
-              sx={(t) => ({
-                width: "100%",
-                height: 260,
-                borderRadius: 2,
-                bgcolor: t.palette.action.hover,
-                border: 1,
-                borderColor: t.palette.divider,
-              })}
-            />
+            {imageSrc ? (
+              <Box
+                component="img"
+                src={imageSrc}
+                alt={imageAlt}
+                sx={(t) => ({
+                  display: "block",
+                  width: "100%",
+                  height: { xs: 220, md: 320 },
+                  objectFit: "cover",
+                  borderRadius: 2,
+                  border: 1,
+                  borderColor: t.palette.divider,
+                  boxShadow: t.shadows[1],
+                  "@media (prefers-reduced-motion: no-preference)": {
+                    transition: "transform .2s ease",
+                    "&:hover": { transform: "scale(1.01)" },
+                  },
+                })}
+              />
+            ) : (
+              <Box
+                aria-hidden
+                sx={(t) => ({
+                  width: "100%",
+                  height: { xs: 220, md: 320 },
+                  borderRadius: 2,
+                  bgcolor: t.palette.action.hover,
+                  border: 1,
+                  borderColor: t.palette.divider,
+                })}
+              />
+            )}
           </Grid>
         </Grid>
       </Container>
@@ -225,16 +272,22 @@ function Home() {
       <SkipLink />
       <main id="conteudo">
         <Hero />
-        <ValueProps />
         <FeatureBand
           title="Salas e mensagens acessíveis"
           desc="Organize conversas por turma, disciplina ou projeto, com componentes focáveis e atalhos de teclado."
+          imageSrc="/src/assets/ivan-aleksic-PDRFeeDniCk-unsplash.jpg"
+          imageAlt="Ambiente de sala de aula"
         />
         <FeatureBand
           title="Aulas e materiais"
           desc="Agenda clara, envio de arquivos e conteúdos com rótulos e mensagens de erro descritivas."
+          imageSrc="/src/assets/unseen-studio-s9CC2SKySJM-unsplash.jpg"
+          imageAlt="Pessoa fazendo atividade"
           reverse
         />
+        <div id="funcionalidades">
+            <ValueProps />
+        </div>
         <FinalCTA />
       </main>
     </>

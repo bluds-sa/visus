@@ -103,7 +103,6 @@ export function Footer() {
               <NavItem to="/recursos">Recursos</NavItem>
               <NavItem to="/acessibilidade">Acessibilidade</NavItem>
               <NavItem to="/instituicoes">Para instituições</NavItem>
-              <NavItem to="/demo">Demo</NavItem>
             </Stack>
           </Grid>
 
