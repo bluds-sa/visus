@@ -1,13 +1,13 @@
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, Outlet } from '@tanstack/react-router';
 import { Box, Typography } from "@mui/material";
 import { NavBar } from "../../_components/navbar";
 import { SideBar } from "../../_components/sidebar";
 
 export const Route = createFileRoute('/_private/_common/_home')({
-  component: HomePage,
+  component: PrivateLayout,
 });
 
-function HomePage() {
+function PrivateLayout() {
   return (
     <Box sx={{ display: "flex", height: "100vh", bgcolor: "background.default" }}>
       {/* Sidebar fixa */}
@@ -27,12 +27,7 @@ function HomePage() {
             overflowY: "auto",
           }}
         >
-          <Typography variant="h4" sx={{ mb: 2 }}>
-            Bem-vindo(a) à sua área!
-          </Typography>
-          <Typography variant="body1">
-            Aqui você verá seus resumos, atividades e notificações.
-          </Typography>
+          <Outlet />
         </Box>
       </Box>
     </Box>
