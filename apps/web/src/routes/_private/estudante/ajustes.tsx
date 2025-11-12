@@ -12,7 +12,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import type React from "react";
 import { useState } from "react";
 
-export const Route = createFileRoute("/_private/estudante/estudanteAjustes")({
+export const Route = createFileRoute("/_private/estudante/ajustes")({
     component: EstudanteAjustes,
 });
 

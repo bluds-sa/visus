@@ -5,6 +5,8 @@ export const Route = createFileRoute("/_private/homeRouter")({
     component: HomeRedirect,
 });
 
+// REVIEW: Provavelmente trocar por: https://tanstack.com/router/v1/docs/framework/react/guide/authenticated-routes
+
 function HomeRedirect() {
     const navigate = useNavigate();
 

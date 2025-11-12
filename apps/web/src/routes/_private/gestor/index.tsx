@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { GestorSidebar } from "../../../_components/sidebar-gestor";
 import { Layout } from "../layout";
 
-export const Route = createFileRoute("/_private/gestor/gestorHome")({
+export const Route = createFileRoute("/_private/gestor/")({
     component: () => (
         <Layout Sidebar={<GestorSidebar />}>
             <Box

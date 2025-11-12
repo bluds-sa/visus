@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { EstudanteSidebar } from "../../../_components/sidebar-estudante";
 import { Layout } from "../layout"; // ✅ continua correto
 
-export const Route = createFileRoute("/_private/estudante/estudanteHome")({
+export const Route = createFileRoute("/_private/estudante/")({
     component: () => (
         <Layout Sidebar={<EstudanteSidebar />}>
             <Box
