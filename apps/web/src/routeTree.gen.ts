@@ -8,6 +8,8 @@
 // You should NOT make any changes in this file as it will be overwritten.
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
+import { createFileRoute } from '@tanstack/react-router'
+
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as PublicLayoutRouteImport } from './routes/_public/layout'
 import { Route as PublicIndexRouteImport } from './routes/_public/index'
@@ -15,17 +17,26 @@ import { Route as PublicRedefinirSenhaRouteImport } from './routes/_public/redef
 import { Route as PublicRecuperarSenhaRouteImport } from './routes/_public/recuperar-senha'
 import { Route as PublicLoginRouteImport } from './routes/_public/login'
 import { Route as PublicCadastroRouteImport } from './routes/_public/cadastro'
-import { Route as PrivateCommonHomeHomeRouterRouteImport } from './routes/_private/_common/_home/homeRouter'
-import { Route as PrivateCommonHomeAjustesRouteImport } from './routes/_private/_common/_home/ajustes'
-import { Route as PrivateCommonHomeGestorGestorHomeRouteImport } from './routes/_private/_common/_home/_gestor/gestorHome'
-import { Route as PrivateCommonHomeGestorGestorAjustesRouteImport } from './routes/_private/_common/_home/_gestor/gestorAjustes'
-import { Route as PrivateCommonHomeEstudanteEstudanteHomeRouteImport } from './routes/_private/_common/_home/_estudante/estudanteHome'
-import { Route as PrivateCommonHomeEstudanteEstudanteAjustesRouteImport } from './routes/_private/_common/_home/_estudante/estudanteAjustes'
-import { Route as PrivateCommonHomeEducadorEducadorHomeRouteImport } from './routes/_private/_common/_home/_educador/educadorHome'
-import { Route as PrivateCommonHomeEducadorEducadorAjustesRouteImport } from './routes/_private/_common/_home/_educador/educadorAjustes'
+import { Route as PrivateInstituicaoRouteImport } from './routes/_private/instituicao'
+import { Route as PrivateHomeRouterRouteImport } from './routes/_private/homeRouter'
+import { Route as PrivateAjustesRouteImport } from './routes/_private/ajustes'
+import { Route as PrivateEducadorIndexRouteImport } from './routes/_private/educador/index'
+import { Route as PrivateGestorGestorHomeRouteImport } from './routes/_private/gestor'
+import { Route as PrivateGestorGestorAjustesRouteImport } from './routes/_private/gestor/gestorAjustes'
+import { Route as PrivateEstudanteEstudanteHomeRouteImport } from './routes/_private/estudante'
+import { Route as PrivateEstudanteEstudanteAjustesRouteImport } from './routes/_private/estudante/ajustes'
+import { Route as PrivateEducadorAjustesRouteImport } from './routes/_private/educador/ajustes'
+import { Route as PrivateEducadorLayoutRouteImport } from './routes/_private/educador/_layout'
+
+const PrivateEducadorRouteImport = createFileRoute('/_private/educador')()
 
 const PublicLayoutRoute = PublicLayoutRouteImport.update({
   id: '/_public',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivateEducadorRoute = PrivateEducadorRouteImport.update({
+  id: '/_private/educador',
+  path: '/educador',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PublicIndexRoute = PublicIndexRouteImport.update({
@@ -53,157 +64,177 @@ const PublicCadastroRoute = PublicCadastroRouteImport.update({
   path: '/cadastro',
   getParentRoute: () => PublicLayoutRoute,
 } as any)
-const PrivateCommonHomeHomeRouterRoute =
-  PrivateCommonHomeHomeRouterRouteImport.update({
-    id: '/_private/_common/_home/homeRouter',
-    path: '/homeRouter',
+const PrivateInstituicaoRoute = PrivateInstituicaoRouteImport.update({
+  id: '/_private/instituicao',
+  path: '/instituicao',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivateHomeRouterRoute = PrivateHomeRouterRouteImport.update({
+  id: '/_private/homeRouter',
+  path: '/homeRouter',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivateAjustesRoute = PrivateAjustesRouteImport.update({
+  id: '/_private/ajustes',
+  path: '/ajustes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivateEducadorIndexRoute = PrivateEducadorIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => PrivateEducadorRoute,
+} as any)
+const PrivateGestorGestorHomeRoute = PrivateGestorGestorHomeRouteImport.update({
+  id: '/_private/gestor/gestorHome',
+  path: '/gestor/gestorHome',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivateGestorGestorAjustesRoute =
+  PrivateGestorGestorAjustesRouteImport.update({
+    id: '/_private/gestor/gestorAjustes',
+    path: '/gestor/gestorAjustes',
     getParentRoute: () => rootRouteImport,
   } as any)
-const PrivateCommonHomeAjustesRoute =
-  PrivateCommonHomeAjustesRouteImport.update({
-    id: '/ajustes',
-    path: '/ajustes',
-    getParentRoute: () => PrivateCommonHomeLayoutRoute,
-  } as any)
-const PrivateCommonHomeGestorGestorHomeRoute =
-  PrivateCommonHomeGestorGestorHomeRouteImport.update({
-    id: '/_private/_common/_home/_gestor/gestorHome',
-    path: '/gestorHome',
+const PrivateEstudanteEstudanteHomeRoute =
+  PrivateEstudanteEstudanteHomeRouteImport.update({
+    id: '/_private/estudante/estudanteHome',
+    path: '/estudante/estudanteHome',
     getParentRoute: () => rootRouteImport,
   } as any)
-const PrivateCommonHomeGestorGestorAjustesRoute =
-  PrivateCommonHomeGestorGestorAjustesRouteImport.update({
-    id: '/_gestor/gestorAjustes',
-    path: '/gestorAjustes',
-    getParentRoute: () => PrivateCommonHomeLayoutRoute,
-  } as any)
-const PrivateCommonHomeEstudanteEstudanteHomeRoute =
-  PrivateCommonHomeEstudanteEstudanteHomeRouteImport.update({
-    id: '/_private/_common/_home/_estudante/estudanteHome',
-    path: '/estudanteHome',
+const PrivateEstudanteEstudanteAjustesRoute =
+  PrivateEstudanteEstudanteAjustesRouteImport.update({
+    id: '/_private/estudante/estudanteAjustes',
+    path: '/estudante/estudanteAjustes',
     getParentRoute: () => rootRouteImport,
   } as any)
-const PrivateCommonHomeEstudanteEstudanteAjustesRoute =
-  PrivateCommonHomeEstudanteEstudanteAjustesRouteImport.update({
-    id: '/_estudante/estudanteAjustes',
-    path: '/estudanteAjustes',
-    getParentRoute: () => PrivateCommonHomeLayoutRoute,
-  } as any)
-const PrivateCommonHomeEducadorEducadorHomeRoute =
-  PrivateCommonHomeEducadorEducadorHomeRouteImport.update({
-    id: '/_private/_common/_home/_educador/educadorHome',
-    path: '/educadorHome',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const PrivateCommonHomeEducadorEducadorAjustesRoute =
-  PrivateCommonHomeEducadorEducadorAjustesRouteImport.update({
-    id: '/_educador/educadorAjustes',
-    path: '/educadorAjustes',
-    getParentRoute: () => PrivateCommonHomeLayoutRoute,
-  } as any)
+const PrivateEducadorAjustesRoute = PrivateEducadorAjustesRouteImport.update({
+  id: '/ajustes',
+  path: '/ajustes',
+  getParentRoute: () => PrivateEducadorRoute,
+} as any)
+const PrivateEducadorLayoutRoute = PrivateEducadorLayoutRouteImport.update({
+  id: '/_layout',
+  getParentRoute: () => PrivateEducadorRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
+  '/ajustes': typeof PrivateAjustesRoute
+  '/homeRouter': typeof PrivateHomeRouterRoute
+  '/instituicao': typeof PrivateInstituicaoRoute
   '/cadastro': typeof PublicCadastroRoute
   '/login': typeof PublicLoginRoute
   '/recuperar-senha': typeof PublicRecuperarSenhaRoute
   '/redefinir-senha': typeof PublicRedefinirSenhaRoute
   '/': typeof PublicIndexRoute
-  '/ajustes': typeof PrivateCommonHomeAjustesRoute
-  '/homeRouter': typeof PrivateCommonHomeHomeRouterRoute
-  '/educadorAjustes': typeof PrivateCommonHomeEducadorEducadorAjustesRoute
-  '/educadorHome': typeof PrivateCommonHomeEducadorEducadorHomeRoute
-  '/estudanteAjustes': typeof PrivateCommonHomeEstudanteEstudanteAjustesRoute
-  '/estudanteHome': typeof PrivateCommonHomeEstudanteEstudanteHomeRoute
-  '/gestorAjustes': typeof PrivateCommonHomeGestorGestorAjustesRoute
-  '/gestorHome': typeof PrivateCommonHomeGestorGestorHomeRoute
+  '/educador': typeof PrivateEducadorLayoutRoute
+  '/educador/ajustes': typeof PrivateEducadorAjustesRoute
+  '/estudante/estudanteAjustes': typeof PrivateEstudanteEstudanteAjustesRoute
+  '/estudante/estudanteHome': typeof PrivateEstudanteEstudanteHomeRoute
+  '/gestor/gestorAjustes': typeof PrivateGestorGestorAjustesRoute
+  '/gestor/gestorHome': typeof PrivateGestorGestorHomeRoute
+  '/educador/': typeof PrivateEducadorIndexRoute
 }
 export interface FileRoutesByTo {
+  '/ajustes': typeof PrivateAjustesRoute
+  '/homeRouter': typeof PrivateHomeRouterRoute
+  '/instituicao': typeof PrivateInstituicaoRoute
   '/cadastro': typeof PublicCadastroRoute
   '/login': typeof PublicLoginRoute
   '/recuperar-senha': typeof PublicRecuperarSenhaRoute
   '/redefinir-senha': typeof PublicRedefinirSenhaRoute
   '/': typeof PublicIndexRoute
-  '/ajustes': typeof PrivateCommonHomeAjustesRoute
-  '/homeRouter': typeof PrivateCommonHomeHomeRouterRoute
-  '/educadorAjustes': typeof PrivateCommonHomeEducadorEducadorAjustesRoute
-  '/educadorHome': typeof PrivateCommonHomeEducadorEducadorHomeRoute
-  '/estudanteAjustes': typeof PrivateCommonHomeEstudanteEstudanteAjustesRoute
-  '/estudanteHome': typeof PrivateCommonHomeEstudanteEstudanteHomeRoute
-  '/gestorAjustes': typeof PrivateCommonHomeGestorGestorAjustesRoute
-  '/gestorHome': typeof PrivateCommonHomeGestorGestorHomeRoute
+  '/educador': typeof PrivateEducadorIndexRoute
+  '/educador/ajustes': typeof PrivateEducadorAjustesRoute
+  '/estudante/estudanteAjustes': typeof PrivateEstudanteEstudanteAjustesRoute
+  '/estudante/estudanteHome': typeof PrivateEstudanteEstudanteHomeRoute
+  '/gestor/gestorAjustes': typeof PrivateGestorGestorAjustesRoute
+  '/gestor/gestorHome': typeof PrivateGestorGestorHomeRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_public': typeof PublicLayoutRouteWithChildren
+  '/_private/ajustes': typeof PrivateAjustesRoute
+  '/_private/homeRouter': typeof PrivateHomeRouterRoute
+  '/_private/instituicao': typeof PrivateInstituicaoRoute
   '/_public/cadastro': typeof PublicCadastroRoute
   '/_public/login': typeof PublicLoginRoute
   '/_public/recuperar-senha': typeof PublicRecuperarSenhaRoute
   '/_public/redefinir-senha': typeof PublicRedefinirSenhaRoute
   '/_public/': typeof PublicIndexRoute
-  '/_private/_common/_home/ajustes': typeof PrivateCommonHomeAjustesRoute
-  '/_private/_common/_home/homeRouter': typeof PrivateCommonHomeHomeRouterRoute
-  '/_private/_common/_home/_educador/educadorAjustes': typeof PrivateCommonHomeEducadorEducadorAjustesRoute
-  '/_private/_common/_home/_educador/educadorHome': typeof PrivateCommonHomeEducadorEducadorHomeRoute
-  '/_private/_common/_home/_estudante/estudanteAjustes': typeof PrivateCommonHomeEstudanteEstudanteAjustesRoute
-  '/_private/_common/_home/_estudante/estudanteHome': typeof PrivateCommonHomeEstudanteEstudanteHomeRoute
-  '/_private/_common/_home/_gestor/gestorAjustes': typeof PrivateCommonHomeGestorGestorAjustesRoute
-  '/_private/_common/_home/_gestor/gestorHome': typeof PrivateCommonHomeGestorGestorHomeRoute
+  '/_private/educador': typeof PrivateEducadorRouteWithChildren
+  '/_private/educador/_layout': typeof PrivateEducadorLayoutRoute
+  '/_private/educador/ajustes': typeof PrivateEducadorAjustesRoute
+  '/_private/estudante/estudanteAjustes': typeof PrivateEstudanteEstudanteAjustesRoute
+  '/_private/estudante/estudanteHome': typeof PrivateEstudanteEstudanteHomeRoute
+  '/_private/gestor/gestorAjustes': typeof PrivateGestorGestorAjustesRoute
+  '/_private/gestor/gestorHome': typeof PrivateGestorGestorHomeRoute
+  '/_private/educador/': typeof PrivateEducadorIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
+    | '/ajustes'
+    | '/homeRouter'
+    | '/instituicao'
     | '/cadastro'
     | '/login'
     | '/recuperar-senha'
     | '/redefinir-senha'
     | '/'
-    | '/ajustes'
-    | '/homeRouter'
-    | '/educadorAjustes'
-    | '/educadorHome'
-    | '/estudanteAjustes'
-    | '/estudanteHome'
-    | '/gestorAjustes'
-    | '/gestorHome'
+    | '/educador'
+    | '/educador/ajustes'
+    | '/estudante/estudanteAjustes'
+    | '/estudante/estudanteHome'
+    | '/gestor/gestorAjustes'
+    | '/gestor/gestorHome'
+    | '/educador/'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/ajustes'
+    | '/homeRouter'
+    | '/instituicao'
     | '/cadastro'
     | '/login'
     | '/recuperar-senha'
     | '/redefinir-senha'
     | '/'
-    | '/ajustes'
-    | '/homeRouter'
-    | '/educadorAjustes'
-    | '/educadorHome'
-    | '/estudanteAjustes'
-    | '/estudanteHome'
-    | '/gestorAjustes'
-    | '/gestorHome'
+    | '/educador'
+    | '/educador/ajustes'
+    | '/estudante/estudanteAjustes'
+    | '/estudante/estudanteHome'
+    | '/gestor/gestorAjustes'
+    | '/gestor/gestorHome'
   id:
     | '__root__'
     | '/_public'
+    | '/_private/ajustes'
+    | '/_private/homeRouter'
+    | '/_private/instituicao'
     | '/_public/cadastro'
     | '/_public/login'
     | '/_public/recuperar-senha'
     | '/_public/redefinir-senha'
     | '/_public/'
-    | '/_private/_common/_home/ajustes'
-    | '/_private/_common/_home/homeRouter'
-    | '/_private/_common/_home/_educador/educadorAjustes'
-    | '/_private/_common/_home/_educador/educadorHome'
-    | '/_private/_common/_home/_estudante/estudanteAjustes'
-    | '/_private/_common/_home/_estudante/estudanteHome'
-    | '/_private/_common/_home/_gestor/gestorAjustes'
-    | '/_private/_common/_home/_gestor/gestorHome'
+    | '/_private/educador'
+    | '/_private/educador/_layout'
+    | '/_private/educador/ajustes'
+    | '/_private/estudante/estudanteAjustes'
+    | '/_private/estudante/estudanteHome'
+    | '/_private/gestor/gestorAjustes'
+    | '/_private/gestor/gestorHome'
+    | '/_private/educador/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   PublicLayoutRoute: typeof PublicLayoutRouteWithChildren
-  PrivateCommonHomeHomeRouterRoute: typeof PrivateCommonHomeHomeRouterRoute
-  PrivateCommonHomeEducadorEducadorHomeRoute: typeof PrivateCommonHomeEducadorEducadorHomeRoute
-  PrivateCommonHomeEstudanteEstudanteHomeRoute: typeof PrivateCommonHomeEstudanteEstudanteHomeRoute
-  PrivateCommonHomeGestorGestorHomeRoute: typeof PrivateCommonHomeGestorGestorHomeRoute
+  PrivateAjustesRoute: typeof PrivateAjustesRoute
+  PrivateHomeRouterRoute: typeof PrivateHomeRouterRoute
+  PrivateInstituicaoRoute: typeof PrivateInstituicaoRoute
+  PrivateEducadorRoute: typeof PrivateEducadorRouteWithChildren
+  PrivateEstudanteEstudanteAjustesRoute: typeof PrivateEstudanteEstudanteAjustesRoute
+  PrivateEstudanteEstudanteHomeRoute: typeof PrivateEstudanteEstudanteHomeRoute
+  PrivateGestorGestorAjustesRoute: typeof PrivateGestorGestorAjustesRoute
+  PrivateGestorGestorHomeRoute: typeof PrivateGestorGestorHomeRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -213,6 +244,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: ''
       preLoaderRoute: typeof PublicLayoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_private/educador': {
+      id: '/_private/educador'
+      path: '/educador'
+      fullPath: '/educador'
+      preLoaderRoute: typeof PrivateEducadorRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_public/': {
@@ -250,61 +288,75 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PublicCadastroRouteImport
       parentRoute: typeof PublicLayoutRoute
     }
-    '/_private/_common/_home/homeRouter': {
-      id: '/_private/_common/_home/homeRouter'
+    '/_private/instituicao': {
+      id: '/_private/instituicao'
+      path: '/instituicao'
+      fullPath: '/instituicao'
+      preLoaderRoute: typeof PrivateInstituicaoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_private/homeRouter': {
+      id: '/_private/homeRouter'
       path: '/homeRouter'
       fullPath: '/homeRouter'
-      preLoaderRoute: typeof PrivateCommonHomeHomeRouterRouteImport
+      preLoaderRoute: typeof PrivateHomeRouterRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_private/_common/_home/ajustes': {
-      id: '/_private/_common/_home/ajustes'
+    '/_private/ajustes': {
+      id: '/_private/ajustes'
       path: '/ajustes'
       fullPath: '/ajustes'
-      preLoaderRoute: typeof PrivateCommonHomeAjustesRouteImport
-      parentRoute: typeof PrivateCommonHomeLayoutRoute
-    }
-    '/_private/_common/_home/_gestor/gestorHome': {
-      id: '/_private/_common/_home/_gestor/gestorHome'
-      path: '/gestorHome'
-      fullPath: '/gestorHome'
-      preLoaderRoute: typeof PrivateCommonHomeGestorGestorHomeRouteImport
+      preLoaderRoute: typeof PrivateAjustesRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_private/_common/_home/_gestor/gestorAjustes': {
-      id: '/_private/_common/_home/_gestor/gestorAjustes'
-      path: '/gestorAjustes'
-      fullPath: '/gestorAjustes'
-      preLoaderRoute: typeof PrivateCommonHomeGestorGestorAjustesRouteImport
-      parentRoute: typeof PrivateCommonHomeLayoutRoute
+    '/_private/educador/': {
+      id: '/_private/educador/'
+      path: '/'
+      fullPath: '/educador/'
+      preLoaderRoute: typeof PrivateEducadorIndexRouteImport
+      parentRoute: typeof PrivateEducadorRoute
     }
-    '/_private/_common/_home/_estudante/estudanteHome': {
-      id: '/_private/_common/_home/_estudante/estudanteHome'
-      path: '/estudanteHome'
-      fullPath: '/estudanteHome'
-      preLoaderRoute: typeof PrivateCommonHomeEstudanteEstudanteHomeRouteImport
+    '/_private/gestor/gestorHome': {
+      id: '/_private/gestor/gestorHome'
+      path: '/gestor/gestorHome'
+      fullPath: '/gestor/gestorHome'
+      preLoaderRoute: typeof PrivateGestorGestorHomeRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_private/_common/_home/_estudante/estudanteAjustes': {
-      id: '/_private/_common/_home/_estudante/estudanteAjustes'
-      path: '/estudanteAjustes'
-      fullPath: '/estudanteAjustes'
-      preLoaderRoute: typeof PrivateCommonHomeEstudanteEstudanteAjustesRouteImport
-      parentRoute: typeof PrivateCommonHomeLayoutRoute
-    }
-    '/_private/_common/_home/_educador/educadorHome': {
-      id: '/_private/_common/_home/_educador/educadorHome'
-      path: '/educadorHome'
-      fullPath: '/educadorHome'
-      preLoaderRoute: typeof PrivateCommonHomeEducadorEducadorHomeRouteImport
+    '/_private/gestor/gestorAjustes': {
+      id: '/_private/gestor/gestorAjustes'
+      path: '/gestor/gestorAjustes'
+      fullPath: '/gestor/gestorAjustes'
+      preLoaderRoute: typeof PrivateGestorGestorAjustesRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_private/_common/_home/_educador/educadorAjustes': {
-      id: '/_private/_common/_home/_educador/educadorAjustes'
-      path: '/educadorAjustes'
-      fullPath: '/educadorAjustes'
-      preLoaderRoute: typeof PrivateCommonHomeEducadorEducadorAjustesRouteImport
-      parentRoute: typeof PrivateCommonHomeLayoutRoute
+    '/_private/estudante/estudanteHome': {
+      id: '/_private/estudante/estudanteHome'
+      path: '/estudante/estudanteHome'
+      fullPath: '/estudante/estudanteHome'
+      preLoaderRoute: typeof PrivateEstudanteEstudanteHomeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_private/estudante/estudanteAjustes': {
+      id: '/_private/estudante/estudanteAjustes'
+      path: '/estudante/estudanteAjustes'
+      fullPath: '/estudante/estudanteAjustes'
+      preLoaderRoute: typeof PrivateEstudanteEstudanteAjustesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_private/educador/ajustes': {
+      id: '/_private/educador/ajustes'
+      path: '/ajustes'
+      fullPath: '/educador/ajustes'
+      preLoaderRoute: typeof PrivateEducadorAjustesRouteImport
+      parentRoute: typeof PrivateEducadorRoute
+    }
+    '/_private/educador/_layout': {
+      id: '/_private/educador/_layout'
+      path: '/educador'
+      fullPath: '/educador'
+      preLoaderRoute: typeof PrivateEducadorLayoutRouteImport
+      parentRoute: typeof PrivateEducadorRoute
     }
   }
 }
@@ -329,15 +381,32 @@ const PublicLayoutRouteWithChildren = PublicLayoutRoute._addFileChildren(
   PublicLayoutRouteChildren,
 )
 
+interface PrivateEducadorRouteChildren {
+  PrivateEducadorLayoutRoute: typeof PrivateEducadorLayoutRoute
+  PrivateEducadorAjustesRoute: typeof PrivateEducadorAjustesRoute
+  PrivateEducadorIndexRoute: typeof PrivateEducadorIndexRoute
+}
+
+const PrivateEducadorRouteChildren: PrivateEducadorRouteChildren = {
+  PrivateEducadorLayoutRoute: PrivateEducadorLayoutRoute,
+  PrivateEducadorAjustesRoute: PrivateEducadorAjustesRoute,
+  PrivateEducadorIndexRoute: PrivateEducadorIndexRoute,
+}
+
+const PrivateEducadorRouteWithChildren = PrivateEducadorRoute._addFileChildren(
+  PrivateEducadorRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   PublicLayoutRoute: PublicLayoutRouteWithChildren,
-  PrivateCommonHomeHomeRouterRoute: PrivateCommonHomeHomeRouterRoute,
-  PrivateCommonHomeEducadorEducadorHomeRoute:
-    PrivateCommonHomeEducadorEducadorHomeRoute,
-  PrivateCommonHomeEstudanteEstudanteHomeRoute:
-    PrivateCommonHomeEstudanteEstudanteHomeRoute,
-  PrivateCommonHomeGestorGestorHomeRoute:
-    PrivateCommonHomeGestorGestorHomeRoute,
+  PrivateAjustesRoute: PrivateAjustesRoute,
+  PrivateHomeRouterRoute: PrivateHomeRouterRoute,
+  PrivateInstituicaoRoute: PrivateInstituicaoRoute,
+  PrivateEducadorRoute: PrivateEducadorRouteWithChildren,
+  PrivateEstudanteEstudanteAjustesRoute: PrivateEstudanteEstudanteAjustesRoute,
+  PrivateEstudanteEstudanteHomeRoute: PrivateEstudanteEstudanteHomeRoute,
+  PrivateGestorGestorAjustesRoute: PrivateGestorGestorAjustesRoute,
+  PrivateGestorGestorHomeRoute: PrivateGestorGestorHomeRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,7 +1,7 @@
 import { Container } from "@mui/material";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
-import { NavBar } from "./-components/navbar";
 import { Footer } from "./-components/footer";
+import { NavBar } from "./-components/navbar";
 
 export const Route = createFileRoute("/_public")({
     component: PublicLayout,
