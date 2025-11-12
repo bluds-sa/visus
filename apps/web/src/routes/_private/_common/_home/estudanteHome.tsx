@@ -1,9 +1,0 @@
-import { createFileRoute } from '@tanstack/react-router'
-
-export const Route = createFileRoute('/_private/_common/_home/estudanteHome')({
-  component: RouteComponent,
-})
-
-function RouteComponent() {
-  return <div>Hello "/_private/_common/_home/estudanteHome"!</div>
-}

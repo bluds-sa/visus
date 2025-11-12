@@ -1,20 +1,20 @@
-
 import ApartmentIcon from "@mui/icons-material/Apartment";
 import Brightness4Icon from "@mui/icons-material/Brightness4";
 import Brightness7Icon from "@mui/icons-material/Brightness7";
+import NotificationsIcon from "@mui/icons-material/Notifications";
 import * as React from "react";
 import {
   AppBar,
   Avatar,
   Box,
-  ButtonBase,
   IconButton,
+  Menu,
+  MenuItem,
   Toolbar,
   Tooltip,
   Typography,
   useTheme,
 } from "@mui/material";
-import { Link } from "@tanstack/react-router";
 import { useColorMode } from "../../../theme-toggle.tsx";
 
 export function NavBar() {
@@ -22,21 +22,29 @@ export function NavBar() {
   const paletteMode = theme.palette.mode;
   const { toggle } = useColorMode();
 
-  // Estado do avatar (imagem)
+  const user = JSON.parse(localStorage.getItem("user") || "{}");
+  const userName = user.name || "Usuário";
+
   const [avatarSrc, setAvatarSrc] = React.useState<string | undefined>(
     undefined
   );
+  const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
 
-  // Função para lidar com upload de imagem
   const handleAvatarChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
       const reader = new FileReader();
-      reader.onload = () => {
-        setAvatarSrc(reader.result as string);
-      };
+      reader.onload = () => setAvatarSrc(reader.result as string);
       reader.readAsDataURL(file);
     }
+  };
+
+  const handleOpenMenu = (event: React.MouseEvent<HTMLElement>) => {
+    setAnchorEl(event.currentTarget);
+  };
+
+  const handleCloseMenu = () => {
+    setAnchorEl(null);
   };
 
   return (
@@ -44,55 +52,38 @@ export function NavBar() {
       position="static"
       elevation={0}
       sx={{
-       bgcolor: "background.paper",
+        bgcolor: "background.paper",
         color: "text.primary",
         borderBottom: 1,
         borderColor: "divider",
+        borderRadius: "0 0 16px 16px",
+        px: 2,
       }}
     >
       <Toolbar sx={{ gap: 2 }}>
         {/* Logo / título */}
-        <Box
-          component={Link}
-          to="/"
-          sx={{
-            display: "inline-flex",
-            alignItems: "center",
-            textDecoration: "none",
-            color: "inherit",
-            mr: 3,
-          }}
-        >
-          <Typography variant="h6" sx={{ fontWeight: 600 }}>
-            Visus
-          </Typography>
-        </Box>
+        <Typography variant="h6" sx={{ fontWeight: 600 }}>
+          Visus
+        </Typography>
 
         <Box sx={{ flex: 1 }} />
 
-        {/* Nome da instituição */}
-        <Box
-          sx={{
-            display: "flex",
-            alignItems: "center",
-            gap: 1,
-            mr: 2, // espaçamento à direita do nome
-          }}
-        >
+        {/* 🔔 Notificações */}
+        <Tooltip title="Notificações">
+          <IconButton color="inherit">
+            <NotificationsIcon />
+          </IconButton>
+        </Tooltip>
+
+        {/* 🏢 Instituição */}
+        <Box sx={{ display: "flex", alignItems: "center", gap: 1, mr: 2 }}>
           <ApartmentIcon sx={{ color: "text.secondary" }} />
-          <Typography
-            variant="body1"
-            sx={{
-              fontWeight: 500,
-              color: "text.primary",
-              whiteSpace: "nowrap",
-            }}
-          >
+          <Typography variant="body1" sx={{ fontWeight: 500 }}>
             FATEC São Caetano do Sul
           </Typography>
         </Box>
 
-        {/* Toggle de tema */}
+        {/* 🌙/☀️ Alternar tema */}
         <Tooltip
           title={
             paletteMode === "dark" ? "Usar tema claro" : "Usar tema escuro"
@@ -113,52 +104,54 @@ export function NavBar() {
           </IconButton>
         </Tooltip>
 
-        {/* Avatar do usuário */}
-        <ButtonBase
-          component="label"
-          role={undefined}
-          tabIndex={-1}
-          aria-label="Upload avatar"
-          sx={{
-            borderRadius: "40px",
-            ml: 2,
-            "&:has(:focus-visible)": {
-              outline: "2px solid",
-              outlineOffset: "2px",
-              outlineColor: theme.palette.primary.main,
-            },
-          }}
+        {/* 👤 Perfil e Conta */}
+        <Tooltip title="Perfil e Conta">
+          <IconButton onClick={handleOpenMenu} sx={{ ml: 2 }}>
+            <Avatar
+              alt={userName}
+              src={avatarSrc}
+              sx={{
+                width: 40,
+                height: 40,
+                cursor: "pointer",
+                border: "2px solid transparent",
+                "&:hover": {
+                  borderColor: theme.palette.primary.main,
+                },
+              }}
+            />
+          </IconButton>
+        </Tooltip>
+
+        {/* Menu de Perfil */}
+        <Menu
+          anchorEl={anchorEl}
+          open={Boolean(anchorEl)}
+          onClose={handleCloseMenu}
+          transformOrigin={{ horizontal: "right", vertical: "top" }}
+          anchorOrigin={{ horizontal: "right", vertical: "bottom" }}
         >
-          <Avatar
-            alt="Upload new avatar"
-            src={avatarSrc}
-            sx={{
-              width: 40,
-              height: 40,
-              cursor: "pointer",
-              border: "2px solid transparent",
-              "&:hover": {
-                borderColor: theme.palette.primary.main,
-              },
+          <MenuItem disabled>{userName}</MenuItem>
+          <MenuItem onClick={handleCloseMenu}>Ver perfil</MenuItem>
+          <MenuItem onClick={handleCloseMenu}>Configurações</MenuItem>
+          <MenuItem
+            onClick={() => {
+              localStorage.clear();
+              window.location.href = "/";
             }}
-          />
-          <input
-            type="file"
-            accept="image/*"
-            style={{
-              border: 0,
-              clip: "rect(0 0 0 0)",
-              height: "1px",
-              margin: "-1px",
-              overflow: "hidden",
-              padding: 0,
-              position: "absolute",
-              whiteSpace: "nowrap",
-              width: "1px",
-            }}
-            onChange={handleAvatarChange}
-          />
-        </ButtonBase>
+          >
+            Sair
+          </MenuItem>
+        </Menu>
+
+        {/* Upload opcional de avatar */}
+        <input
+          type="file"
+          accept="image/*"
+          onChange={handleAvatarChange}
+          style={{ display: "none" }}
+          id="avatar-upload"
+        />
       </Toolbar>
     </AppBar>
   );
