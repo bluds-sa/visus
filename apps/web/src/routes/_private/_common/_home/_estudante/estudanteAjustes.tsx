@@ -2,7 +2,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import React, { useState } from 'react'
 import { Box, Typography, TextField, Button, FormControl, InputLabel, Select, MenuItem } from '@mui/material'
 
-export const Route = createFileRoute('/_private/_common/_home/estudanteAjustes')({
+export const Route = createFileRoute('/_private/_common/_home/_estudante/estudanteAjustes')({
   component: EstudanteAjustes,
 })
 

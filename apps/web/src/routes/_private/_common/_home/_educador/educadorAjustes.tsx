@@ -4,7 +4,7 @@ import { Box, Typography, TextField, Button, IconButton } from '@mui/material'
 import AddCircleIcon from '@mui/icons-material/AddCircle'
 import DeleteIcon from '@mui/icons-material/Delete'
 
-export const Route = createFileRoute('/_private/_common/_home/educadorAjustes')({
+export const Route = createFileRoute('/_private/_common/_home/_educador/educadorAjustes')({
   component: EducadorAjustes,
 })
 
