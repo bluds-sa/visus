@@ -1,13 +1,26 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { EducadorSidebar } from "../-components/sidebar-educador"; // sidebar do educador
-import { Layout } from "../layout"; // usa o layout padrão
+import { Box } from "@mui/material";
+import { createFileRoute, Outlet } from "@tanstack/react-router";
+import { Layout } from "../-components/main-layout";
+import { EducadorSidebar } from "./-components/sidebar";
 
 export const Route = createFileRoute("/_private/educador")({
-    component: () => <Layout Sidebar={<EducadorSidebar />} />,
+    component: EducadorLayout,
 });
 
 export default function EducadorLayout() {
     return (
-        
-    )
+        <Layout Sidebar={<EducadorSidebar />}>
+            <Box
+                sx={{
+                    flex: 1,
+                    display: "flex",
+                    flexDirection: "column",
+                    p: 3,
+                    bgcolor: "background.default",
+                }}
+            >
+                <Outlet />
+            </Box>
+        </Layout>
+    );
 }

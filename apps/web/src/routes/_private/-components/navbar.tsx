@@ -16,7 +16,7 @@ import {
 } from "@mui/material";
 import { Link } from "@tanstack/react-router";
 import * as React from "react";
-import { useColorMode } from "../../../theme-toggle.tsx";
+import { useColorMode } from "../../../theme-toggle";
 
 export function NavBar() {
     const theme = useTheme();

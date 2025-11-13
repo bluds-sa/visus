@@ -80,7 +80,7 @@ export function EducadorSidebar() {
 
             {/* Menu principal */}
             <Box sx={{ flex: 1 }}>
-                {menu.map((item, index) => (
+                {menu.map((item) => (
                     <Tooltip
                         key={item.label}
                         title={!expanded ? item.label : ""}

@@ -1,12 +1,12 @@
 import { Box } from "@mui/material";
-import { Outlet } from "@tanstack/react-router";
-import { NavBar } from "./-components/navbar";
+import { NavBar } from "./navbar";
 
 interface LayoutProps {
     Sidebar: React.ReactNode;
+    children: React.ReactNode;
 }
 
-export function Layout({ Sidebar }: LayoutProps) {
+export function Layout({ Sidebar, children }: LayoutProps) {
     return (
         <Box
             sx={{
@@ -30,7 +30,7 @@ export function Layout({ Sidebar }: LayoutProps) {
                         overflowY: "auto",
                     }}
                 >
-                    <Outlet />
+                    {children}
                 </Box>
             </Box>
         </Box>
