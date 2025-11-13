@@ -19,22 +19,22 @@ export function GestorSidebar() {
         {
             icon: <HomeIcon />,
             label: "Home",
-            to: "/_private/_common/_home/_gestor/gestorHome",
+            to: "/gestor",
         },
         {
             icon: <SettingsAccessibilityIcon />,
             label: "Acessibilidade",
-            to: "/ajustes",
+            to: "/gestor/ajustes",
         },
-        { icon: <DashboardIcon />, label: "Dashboard", to: "/dashboard" },
-        { icon: <SchoolIcon />, label: "Disciplinas", to: "/disciplinas" },
-        { icon: <GroupsIcon />, label: "Usuários", to: "/usuarios" },
-        { icon: <LibraryBooksIcon />, label: "Equipes", to: "/equipes" },
-        { icon: <SummarizeIcon />, label: "Relatórios", to: "/relatorios" },
+        { icon: <DashboardIcon />, label: "Dashboard", to: "/gestor/dashboard" },
+        { icon: <SchoolIcon />, label: "Disciplinas", to: "/gestor/disciplinas" },
+        { icon: <GroupsIcon />, label: "Usuários", to: "/gestor/usuarios" },
+        { icon: <LibraryBooksIcon />, label: "Equipes", to: "/gestor/equipes" },
+        { icon: <SummarizeIcon />, label: "Relatórios", to: "/gestor/relatorios" },
     ];
 
     const bottom = [
-        { icon: <HelpIcon />, label: "Ajuda", to: "/ajuda" },
+        { icon: <HelpIcon />, label: "Ajuda", to: "/gestor/ajuda" },
         { icon: <LogoutIcon />, label: "Sair", to: "/", color: "error.main" },
     ];
 

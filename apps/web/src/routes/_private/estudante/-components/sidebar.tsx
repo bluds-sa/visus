@@ -12,23 +12,23 @@ export function EstudanteSidebar() {
         {
             icon: <HomeIcon />,
             label: "Home",
-            to: "/_private/_common/_home/_estudante/estudanteHome",
+            to: "/estudante",
         },
         {
             icon: <SettingsAccessibilityIcon />,
             label: "Acessibilidade",
-            to: "/ajustes",
+            to: "/estudante/acessibilidade",
         },
         {
             icon: <LibraryBooksIcon />,
             label: "Disciplinas",
-            to: "/disciplinas",
+            to: "/estudante/disciplinas",
         },
-        { icon: <AssignmentIcon />, label: "Tarefas", to: "/tarefas" },
+        { icon: <AssignmentIcon />, label: "Tarefas", to: "/estudante/tarefas" },
     ];
 
     const bottom = [
-        { icon: <HelpIcon />, label: "Ajuda", to: "/ajuda" },
+        { icon: <HelpIcon />, label: "Ajuda", to: "/estudante/ajuda" },
         { icon: <LogoutIcon />, label: "Sair", to: "/", color: "error.main" },
     ];
 
