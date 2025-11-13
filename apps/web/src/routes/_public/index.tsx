@@ -72,7 +72,7 @@ function Hero() {
                             variant="contained"
                             size="large"
                             component={Link}
-                            to="/_public/cadastro"
+                            to="/cadastro"
                         >
                             Criar conta grátis
                         </Button>

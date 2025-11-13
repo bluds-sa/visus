@@ -1,12 +1,8 @@
 import { Box, Button, TextField, Typography } from "@mui/material";
-import { createFileRoute } from "@tanstack/react-router";
 import type React from "react";
 import { useState } from "react";
 
-export const Route = createFileRoute("/_private/ajustes")({
-    component: PrivateLayout,
-});
-
+// REVIEW: Não sei se e pra ter esse arquivo aqui, se nao pode apagar a pasta -pages tambem, tava com uma ideia mas mudei de ideia
 function PrivateLayout() {
     const [form, setForm] = useState({
         nome: "",
