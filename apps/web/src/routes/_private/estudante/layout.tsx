@@ -1,7 +1,7 @@
 import { Box } from "@mui/material";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { Layout } from "../-components/main-layout";
-import { EducadorSidebar } from "../educador/-components/sidebar";
+import { EstudanteSidebar } from "./-components/sidebar";
 
 export const Route = createFileRoute("/_private/estudante")({
     component: EstudanteLayout,
@@ -9,7 +9,7 @@ export const Route = createFileRoute("/_private/estudante")({
 
 export default function EstudanteLayout() {
     return (
-        <Layout Sidebar={<EducadorSidebar />}>
+        <Layout Sidebar={<EstudanteSidebar />}>
             <Box
                 sx={{
                     flex: 1,
