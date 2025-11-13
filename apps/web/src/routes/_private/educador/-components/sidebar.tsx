@@ -18,26 +18,26 @@ export function EducadorSidebar() {
         {
             icon: <HomeIcon />,
             label: "Home",
-            to: "/_private/_common/_home/_educador/educadorHome",
+            to: "/educador",
         },
         {
             icon: <SettingsAccessibilityIcon />,
             label: "Acessibilidade",
-            to: "/ajustes",
+            to: "/educador/ajustes",
         },
-        { icon: <LibraryBooksIcon />, label: "Turmas", to: "/turmas" },
-        { icon: <CreateNewFolderIcon />, label: "Publicar", to: "/publicar" },
-        { icon: <EditNoteIcon />, label: "Atividades", to: "/atividades" },
+        { icon: <LibraryBooksIcon />, label: "Turmas", to: "/educador/turmas" },
+        { icon: <CreateNewFolderIcon />, label: "Publicar", to: "/educador/publicar" },
+        { icon: <EditNoteIcon />, label: "Atividades", to: "/educador/atividades" },
         {
             icon: <AssignmentTurnedInIcon />,
             label: "Correção",
-            to: "/correcao",
+            to: "/educador/correcao",
         },
-        { icon: <AnalyticsIcon />, label: "Métricas", to: "/metricas" },
+        { icon: <AnalyticsIcon />, label: "Métricas", to: "/educador/metricas" },
     ];
 
     const bottom = [
-        { icon: <HelpIcon />, label: "Ajuda", to: "/ajuda" },
+        { icon: <HelpIcon />, label: "Ajuda", to: "/educador/ajuda" },
         { icon: <LogoutIcon />, label: "Sair", to: "/", color: "error.main" },
     ];
 

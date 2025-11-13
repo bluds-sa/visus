@@ -15,21 +15,17 @@ function HomeRedirect() {
 
         switch (currentRole) {
             case "ESTUDANTE":
-                navigate({
-                    to: "/estudante/estudanteHome",
-                });
+                navigate({ to: "/estudante" });
                 break;
             case "EDUCADOR":
-                navigate({
-                    to: "/educador/educadorHome",
-                });
+                navigate({ to: "/educador" });
                 break;
             case "GESTOR":
-                navigate({ to: "/gestor/gestorHome" });
+                navigate({ to: "/gestor" });
                 break;
             default:
                 navigate({
-                    to: "/estudante/estudanteHome",
+                    to: "/estudante",
                 });
         }
     }, [navigate]);
