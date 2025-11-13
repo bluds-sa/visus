@@ -17,7 +17,7 @@ export function EstudanteSidebar() {
         {
             icon: <SettingsAccessibilityIcon />,
             label: "Acessibilidade",
-            to: "/estudante/ajustes",
+            to: "/estudante/acessibilidade",
         },
         {
             icon: <LibraryBooksIcon />,
