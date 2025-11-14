@@ -22,13 +22,13 @@ import {
   ResponsiveContainer,
 } from "recharts";
 
-import { KpiCard } from "../-components/dashboard/KpiCard";
-import { BarChartWidget } from "../-components/dashboard/BarChartWidget";
-import { ColumnChartWidget } from "../-components/dashboard/ColumnChartWidget";
-import { PieChartWidget } from "../-components/dashboard/PieChartWidget";
-import { RadarChartWidget } from "../-components/dashboard/RadarChartWidget";
-import { LineChartWidget } from "../-components/dashboard/LineChartWidget";
-import { AreaLineChartWidget } from "../-components/dashboard/AreaLineChartWidget";
+import { KpiCard } from "../-components/dashboard/kpiCard";
+import { BarChartWidget } from "../-components/dashboard/barChartWidget";
+import { ColumnChartWidget } from "../-components/dashboard/columnChartWidget";
+import { PieChartWidget } from "../-components/dashboard/pieChartWidget";
+import { RadarChartWidget } from "../-components/dashboard/radarChartWidget";
+import { LineChartWidget } from "../-components/dashboard/lineChartWidget";
+import { AreaLineChartWidget } from "../-components/dashboard/areaLineChartWidget";
 
 export const Route = createFileRoute("/_private/gestor/dashboard")({
   component: GestorDashboard,
