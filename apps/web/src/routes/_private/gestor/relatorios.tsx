@@ -606,14 +606,10 @@ export default function GestorRelatorios() {
 
       <Card>
         <CardContent>
-          <Typography color="textSecondary" sx={{ mb: 2 }}>
-            Gere, baixe e envie relatórios do sistema
-          </Typography>
-
           <Stack spacing={3}>
             {/* ========================== BLOCO GESTOR ========================== */}
             <Box>
-              <Typography variant="h6" sx={{ mb: 1 }}>
+              <Typography variant="h5" sx={{ mb: 1 }}>
                 Relatório Institucional – Gestor
               </Typography>
 
@@ -641,7 +637,7 @@ export default function GestorRelatorios() {
 
             {/* ====================== BLOCO EDUCADORES (EMAIL) ====================== */}
             <Box>
-              <Typography variant="h6" sx={{ mb: 1 }}>
+              <Typography variant="h5" sx={{ mb: 1 }}>
                 Relatórios de Educadores (envio por e-mail)
               </Typography>
               <Typography variant="body2" color="textSecondary" sx={{ mb: 2 }}>
@@ -699,7 +695,7 @@ export default function GestorRelatorios() {
 
             {/* ===================== BLOCO ESTUDANTES (EMAIL) ===================== */}
             <Box>
-              <Typography variant="h6" sx={{ mb: 1 }}>
+              <Typography variant="h5" sx={{ mb: 1 }}>
                 Relatórios de Estudantes (envio por e-mail)
               </Typography>
               <Typography variant="body2" color="textSecondary" sx={{ mb: 2 }}>
