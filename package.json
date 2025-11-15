@@ -18,6 +18,7 @@
         "@biomejs/biome": "^2.3.4"
     },
     "dependencies": {
+        "@react-pdf/renderer": "^4.3.1",
         "recharts": "^3.4.1"
     }
 }
