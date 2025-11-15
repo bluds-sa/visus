@@ -25,7 +25,11 @@ export function EducadorSidebar() {
             label: "Acessibilidade",
             to: "/acessibilidade",
         },
-        { icon: <LibraryBooksIcon />, label: "Turmas", to: "/educador/turmas" },
+        {
+            icon: <LibraryBooksIcon />,
+            label: "Disciplinas",
+            to: "/educador/disciplinas",
+        },
         {
             icon: <CreateNewFolderIcon />,
             label: "Publicar",
