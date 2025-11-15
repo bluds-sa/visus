@@ -44,6 +44,7 @@ import { Route as PrivateEducadorCorrecaoRouteImport } from './routes/_private/e
 import { Route as PrivateEducadorAjudaRouteImport } from './routes/_private/educador/ajuda'
 import { Route as PrivateGestorInstituicaoIndexRouteImport } from './routes/_private/gestor/instituicao/index'
 import { Route as PrivateEducadorAtividadesIndexRouteImport } from './routes/_private/educador/atividades/index'
+import { Route as PrivateGestorInstituicaoEditarRouteImport } from './routes/_private/gestor/instituicao/editar'
 import { Route as PrivateGestorInstituicaoCriarRouteImport } from './routes/_private/gestor/instituicao/criar'
 import { Route as PrivateEducadorAtividadesCriarRouteImport } from './routes/_private/educador/atividades/criar'
 import { Route as PrivateEducadorAtividadesIdEditarRouteImport } from './routes/_private/educador/atividades/$id/editar'
@@ -228,6 +229,12 @@ const PrivateEducadorAtividadesIndexRoute =
     path: '/atividades/',
     getParentRoute: () => PrivateEducadorLayoutRoute,
   } as any)
+const PrivateGestorInstituicaoEditarRoute =
+  PrivateGestorInstituicaoEditarRouteImport.update({
+    id: '/instituicao/editar',
+    path: '/instituicao/editar',
+    getParentRoute: () => PrivateGestorLayoutRoute,
+  } as any)
 const PrivateGestorInstituicaoCriarRoute =
   PrivateGestorInstituicaoCriarRouteImport.update({
     id: '/instituicao/criar',
@@ -282,6 +289,7 @@ export interface FileRoutesByFullPath {
   '/gestor/': typeof PrivateGestorIndexRoute
   '/educador/atividades/criar': typeof PrivateEducadorAtividadesCriarRoute
   '/gestor/instituicao/criar': typeof PrivateGestorInstituicaoCriarRoute
+  '/gestor/instituicao/editar': typeof PrivateGestorInstituicaoEditarRoute
   '/educador/atividades': typeof PrivateEducadorAtividadesIndexRoute
   '/gestor/instituicao': typeof PrivateGestorInstituicaoIndexRoute
   '/educador/atividades/$id/editar': typeof PrivateEducadorAtividadesIdEditarRoute
@@ -318,6 +326,7 @@ export interface FileRoutesByTo {
   '/gestor': typeof PrivateGestorIndexRoute
   '/educador/atividades/criar': typeof PrivateEducadorAtividadesCriarRoute
   '/gestor/instituicao/criar': typeof PrivateGestorInstituicaoCriarRoute
+  '/gestor/instituicao/editar': typeof PrivateGestorInstituicaoEditarRoute
   '/educador/atividades': typeof PrivateEducadorAtividadesIndexRoute
   '/gestor/instituicao': typeof PrivateGestorInstituicaoIndexRoute
   '/educador/atividades/$id/editar': typeof PrivateEducadorAtividadesIdEditarRoute
@@ -359,6 +368,7 @@ export interface FileRoutesById {
   '/_private/gestor/': typeof PrivateGestorIndexRoute
   '/_private/educador/atividades/criar': typeof PrivateEducadorAtividadesCriarRoute
   '/_private/gestor/instituicao/criar': typeof PrivateGestorInstituicaoCriarRoute
+  '/_private/gestor/instituicao/editar': typeof PrivateGestorInstituicaoEditarRoute
   '/_private/educador/atividades/': typeof PrivateEducadorAtividadesIndexRoute
   '/_private/gestor/instituicao/': typeof PrivateGestorInstituicaoIndexRoute
   '/_private/educador/atividades/$id/editar': typeof PrivateEducadorAtividadesIdEditarRoute
@@ -400,6 +410,7 @@ export interface FileRouteTypes {
     | '/gestor/'
     | '/educador/atividades/criar'
     | '/gestor/instituicao/criar'
+    | '/gestor/instituicao/editar'
     | '/educador/atividades'
     | '/gestor/instituicao'
     | '/educador/atividades/$id/editar'
@@ -436,6 +447,7 @@ export interface FileRouteTypes {
     | '/gestor'
     | '/educador/atividades/criar'
     | '/gestor/instituicao/criar'
+    | '/gestor/instituicao/editar'
     | '/educador/atividades'
     | '/gestor/instituicao'
     | '/educador/atividades/$id/editar'
@@ -476,6 +488,7 @@ export interface FileRouteTypes {
     | '/_private/gestor/'
     | '/_private/educador/atividades/criar'
     | '/_private/gestor/instituicao/criar'
+    | '/_private/gestor/instituicao/editar'
     | '/_private/educador/atividades/'
     | '/_private/gestor/instituicao/'
     | '/_private/educador/atividades/$id/editar'
@@ -736,6 +749,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivateEducadorAtividadesIndexRouteImport
       parentRoute: typeof PrivateEducadorLayoutRoute
     }
+    '/_private/gestor/instituicao/editar': {
+      id: '/_private/gestor/instituicao/editar'
+      path: '/instituicao/editar'
+      fullPath: '/gestor/instituicao/editar'
+      preLoaderRoute: typeof PrivateGestorInstituicaoEditarRouteImport
+      parentRoute: typeof PrivateGestorLayoutRoute
+    }
     '/_private/gestor/instituicao/criar': {
       id: '/_private/gestor/instituicao/criar'
       path: '/instituicao/criar'
@@ -850,6 +870,7 @@ interface PrivateGestorLayoutRouteChildren {
   PrivateGestorUsuariosRoute: typeof PrivateGestorUsuariosRoute
   PrivateGestorIndexRoute: typeof PrivateGestorIndexRoute
   PrivateGestorInstituicaoCriarRoute: typeof PrivateGestorInstituicaoCriarRoute
+  PrivateGestorInstituicaoEditarRoute: typeof PrivateGestorInstituicaoEditarRoute
   PrivateGestorInstituicaoIndexRoute: typeof PrivateGestorInstituicaoIndexRoute
 }
 
@@ -863,6 +884,7 @@ const PrivateGestorLayoutRouteChildren: PrivateGestorLayoutRouteChildren = {
   PrivateGestorUsuariosRoute: PrivateGestorUsuariosRoute,
   PrivateGestorIndexRoute: PrivateGestorIndexRoute,
   PrivateGestorInstituicaoCriarRoute: PrivateGestorInstituicaoCriarRoute,
+  PrivateGestorInstituicaoEditarRoute: PrivateGestorInstituicaoEditarRoute,
   PrivateGestorInstituicaoIndexRoute: PrivateGestorInstituicaoIndexRoute,
 }
 
