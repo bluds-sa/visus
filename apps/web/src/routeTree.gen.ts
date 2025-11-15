@@ -41,6 +41,7 @@ import { Route as PrivateEducadorPublicarRouteImport } from './routes/_private/e
 import { Route as PrivateEducadorPerfilRouteImport } from './routes/_private/educador/perfil'
 import { Route as PrivateEducadorMetricasRouteImport } from './routes/_private/educador/metricas'
 import { Route as PrivateEducadorDisciplinasRouteImport } from './routes/_private/educador/disciplinas'
+import { Route as PrivateEducadorDisciplinaEspecificaRouteImport } from './routes/_private/educador/disciplina-especifica'
 import { Route as PrivateEducadorCorrecaoRouteImport } from './routes/_private/educador/correcao'
 import { Route as PrivateEducadorAtividadesRouteImport } from './routes/_private/educador/atividades'
 import { Route as PrivateEducadorAjudaRouteImport } from './routes/_private/educador/ajuda'
@@ -209,6 +210,12 @@ const PrivateEducadorDisciplinasRoute =
     path: '/disciplinas',
     getParentRoute: () => PrivateEducadorLayoutRoute,
   } as any)
+const PrivateEducadorDisciplinaEspecificaRoute =
+  PrivateEducadorDisciplinaEspecificaRouteImport.update({
+    id: '/disciplina-especifica',
+    path: '/disciplina-especifica',
+    getParentRoute: () => PrivateEducadorLayoutRoute,
+  } as any)
 const PrivateEducadorCorrecaoRoute = PrivateEducadorCorrecaoRouteImport.update({
   id: '/correcao',
   path: '/correcao',
@@ -239,6 +246,7 @@ export interface FileRoutesByFullPath {
   '/educador/ajuda': typeof PrivateEducadorAjudaRoute
   '/educador/atividades': typeof PrivateEducadorAtividadesRoute
   '/educador/correcao': typeof PrivateEducadorCorrecaoRoute
+  '/educador/disciplina-especifica': typeof PrivateEducadorDisciplinaEspecificaRoute
   '/educador/disciplinas': typeof PrivateEducadorDisciplinasRoute
   '/educador/metricas': typeof PrivateEducadorMetricasRoute
   '/educador/perfil': typeof PrivateEducadorPerfilRoute
@@ -272,6 +280,7 @@ export interface FileRoutesByTo {
   '/educador/ajuda': typeof PrivateEducadorAjudaRoute
   '/educador/atividades': typeof PrivateEducadorAtividadesRoute
   '/educador/correcao': typeof PrivateEducadorCorrecaoRoute
+  '/educador/disciplina-especifica': typeof PrivateEducadorDisciplinaEspecificaRoute
   '/educador/disciplinas': typeof PrivateEducadorDisciplinasRoute
   '/educador/metricas': typeof PrivateEducadorMetricasRoute
   '/educador/perfil': typeof PrivateEducadorPerfilRoute
@@ -310,6 +319,7 @@ export interface FileRoutesById {
   '/_private/educador/ajuda': typeof PrivateEducadorAjudaRoute
   '/_private/educador/atividades': typeof PrivateEducadorAtividadesRoute
   '/_private/educador/correcao': typeof PrivateEducadorCorrecaoRoute
+  '/_private/educador/disciplina-especifica': typeof PrivateEducadorDisciplinaEspecificaRoute
   '/_private/educador/disciplinas': typeof PrivateEducadorDisciplinasRoute
   '/_private/educador/metricas': typeof PrivateEducadorMetricasRoute
   '/_private/educador/perfil': typeof PrivateEducadorPerfilRoute
@@ -348,6 +358,7 @@ export interface FileRouteTypes {
     | '/educador/ajuda'
     | '/educador/atividades'
     | '/educador/correcao'
+    | '/educador/disciplina-especifica'
     | '/educador/disciplinas'
     | '/educador/metricas'
     | '/educador/perfil'
@@ -381,6 +392,7 @@ export interface FileRouteTypes {
     | '/educador/ajuda'
     | '/educador/atividades'
     | '/educador/correcao'
+    | '/educador/disciplina-especifica'
     | '/educador/disciplinas'
     | '/educador/metricas'
     | '/educador/perfil'
@@ -418,6 +430,7 @@ export interface FileRouteTypes {
     | '/_private/educador/ajuda'
     | '/_private/educador/atividades'
     | '/_private/educador/correcao'
+    | '/_private/educador/disciplina-especifica'
     | '/_private/educador/disciplinas'
     | '/_private/educador/metricas'
     | '/_private/educador/perfil'
@@ -676,6 +689,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivateEducadorDisciplinasRouteImport
       parentRoute: typeof PrivateEducadorLayoutRoute
     }
+    '/_private/educador/disciplina-especifica': {
+      id: '/_private/educador/disciplina-especifica'
+      path: '/disciplina-especifica'
+      fullPath: '/educador/disciplina-especifica'
+      preLoaderRoute: typeof PrivateEducadorDisciplinaEspecificaRouteImport
+      parentRoute: typeof PrivateEducadorLayoutRoute
+    }
     '/_private/educador/correcao': {
       id: '/_private/educador/correcao'
       path: '/correcao'
@@ -724,6 +744,7 @@ interface PrivateEducadorLayoutRouteChildren {
   PrivateEducadorAjudaRoute: typeof PrivateEducadorAjudaRoute
   PrivateEducadorAtividadesRoute: typeof PrivateEducadorAtividadesRoute
   PrivateEducadorCorrecaoRoute: typeof PrivateEducadorCorrecaoRoute
+  PrivateEducadorDisciplinaEspecificaRoute: typeof PrivateEducadorDisciplinaEspecificaRoute
   PrivateEducadorDisciplinasRoute: typeof PrivateEducadorDisciplinasRoute
   PrivateEducadorMetricasRoute: typeof PrivateEducadorMetricasRoute
   PrivateEducadorPerfilRoute: typeof PrivateEducadorPerfilRoute
@@ -736,6 +757,8 @@ const PrivateEducadorLayoutRouteChildren: PrivateEducadorLayoutRouteChildren = {
   PrivateEducadorAjudaRoute: PrivateEducadorAjudaRoute,
   PrivateEducadorAtividadesRoute: PrivateEducadorAtividadesRoute,
   PrivateEducadorCorrecaoRoute: PrivateEducadorCorrecaoRoute,
+  PrivateEducadorDisciplinaEspecificaRoute:
+    PrivateEducadorDisciplinaEspecificaRoute,
   PrivateEducadorDisciplinasRoute: PrivateEducadorDisciplinasRoute,
   PrivateEducadorMetricasRoute: PrivateEducadorMetricasRoute,
   PrivateEducadorPerfilRoute: PrivateEducadorPerfilRoute,
