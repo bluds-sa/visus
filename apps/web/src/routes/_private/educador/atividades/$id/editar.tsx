@@ -34,7 +34,7 @@ function splitIso(iso: string) {
 }
 
 function EditarTarefaPage() {
-    const { id } = useParams({ from: "/_private/educador/tarefas/$id/editar" });
+    const { id } = useParams({ from: "/_private/educador/atividades/$id/editar" });
     const router = useRouter();
 
     // mock de disciplinas (trocar por API real)
