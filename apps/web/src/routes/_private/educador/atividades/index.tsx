@@ -1,7 +1,7 @@
 import { Box, Button, Card, CardContent, Typography } from "@mui/material";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 
-export const Route = createFileRoute("/_private/educador/atividades")({
+export const Route = createFileRoute("/_private/educador/atividades/")({
     component: EducadorAtividades,
 });
 
@@ -16,7 +16,7 @@ export default function EducadorAtividades() {
                     <Typography color="textSecondary">
                         Crie e gerencie atividades para suas turmas
                     </Typography>
-                    <Button variant="contained" sx={{ mt: 2 }}>
+                    <Button component={Link} to="criar" variant="contained" sx={{ mt: 2 }}>
                         Nova Atividade
                     </Button>
                 </CardContent>

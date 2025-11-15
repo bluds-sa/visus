@@ -40,8 +40,9 @@ import { Route as PrivateEducadorPublicarRouteImport } from './routes/_private/e
 import { Route as PrivateEducadorPerfilRouteImport } from './routes/_private/educador/perfil'
 import { Route as PrivateEducadorMetricasRouteImport } from './routes/_private/educador/metricas'
 import { Route as PrivateEducadorCorrecaoRouteImport } from './routes/_private/educador/correcao'
-import { Route as PrivateEducadorAtividadesRouteImport } from './routes/_private/educador/atividades'
 import { Route as PrivateEducadorAjudaRouteImport } from './routes/_private/educador/ajuda'
+import { Route as PrivateEducadorAtividadesIndexRouteImport } from './routes/_private/educador/atividades/index'
+import { Route as PrivateEducadorAtividadesCriarRouteImport } from './routes/_private/educador/atividades/criar'
 
 const PublicLayoutRoute = PublicLayoutRouteImport.update({
   id: '/_public',
@@ -200,17 +201,23 @@ const PrivateEducadorCorrecaoRoute = PrivateEducadorCorrecaoRouteImport.update({
   path: '/correcao',
   getParentRoute: () => PrivateEducadorLayoutRoute,
 } as any)
-const PrivateEducadorAtividadesRoute =
-  PrivateEducadorAtividadesRouteImport.update({
-    id: '/atividades',
-    path: '/atividades',
-    getParentRoute: () => PrivateEducadorLayoutRoute,
-  } as any)
 const PrivateEducadorAjudaRoute = PrivateEducadorAjudaRouteImport.update({
   id: '/ajuda',
   path: '/ajuda',
   getParentRoute: () => PrivateEducadorLayoutRoute,
 } as any)
+const PrivateEducadorAtividadesIndexRoute =
+  PrivateEducadorAtividadesIndexRouteImport.update({
+    id: '/atividades/',
+    path: '/atividades/',
+    getParentRoute: () => PrivateEducadorLayoutRoute,
+  } as any)
+const PrivateEducadorAtividadesCriarRoute =
+  PrivateEducadorAtividadesCriarRouteImport.update({
+    id: '/atividades/criar',
+    path: '/atividades/criar',
+    getParentRoute: () => PrivateEducadorLayoutRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/educador': typeof PrivateEducadorLayoutRouteWithChildren
@@ -223,7 +230,6 @@ export interface FileRoutesByFullPath {
   '/redefinir-senha': typeof PublicRedefinirSenhaRoute
   '/': typeof PublicIndexRoute
   '/educador/ajuda': typeof PrivateEducadorAjudaRoute
-  '/educador/atividades': typeof PrivateEducadorAtividadesRoute
   '/educador/correcao': typeof PrivateEducadorCorrecaoRoute
   '/educador/metricas': typeof PrivateEducadorMetricasRoute
   '/educador/perfil': typeof PrivateEducadorPerfilRoute
@@ -245,6 +251,8 @@ export interface FileRoutesByFullPath {
   '/educador/': typeof PrivateEducadorIndexRoute
   '/estudante/': typeof PrivateEstudanteIndexRoute
   '/gestor/': typeof PrivateGestorIndexRoute
+  '/educador/atividades/criar': typeof PrivateEducadorAtividadesCriarRoute
+  '/educador/atividades': typeof PrivateEducadorAtividadesIndexRoute
 }
 export interface FileRoutesByTo {
   '/homeRouter': typeof PrivateHomeRouterRoute
@@ -254,7 +262,6 @@ export interface FileRoutesByTo {
   '/redefinir-senha': typeof PublicRedefinirSenhaRoute
   '/': typeof PublicIndexRoute
   '/educador/ajuda': typeof PrivateEducadorAjudaRoute
-  '/educador/atividades': typeof PrivateEducadorAtividadesRoute
   '/educador/correcao': typeof PrivateEducadorCorrecaoRoute
   '/educador/metricas': typeof PrivateEducadorMetricasRoute
   '/educador/perfil': typeof PrivateEducadorPerfilRoute
@@ -276,6 +283,8 @@ export interface FileRoutesByTo {
   '/educador': typeof PrivateEducadorIndexRoute
   '/estudante': typeof PrivateEstudanteIndexRoute
   '/gestor': typeof PrivateGestorIndexRoute
+  '/educador/atividades/criar': typeof PrivateEducadorAtividadesCriarRoute
+  '/educador/atividades': typeof PrivateEducadorAtividadesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -290,7 +299,6 @@ export interface FileRoutesById {
   '/_public/redefinir-senha': typeof PublicRedefinirSenhaRoute
   '/_public/': typeof PublicIndexRoute
   '/_private/educador/ajuda': typeof PrivateEducadorAjudaRoute
-  '/_private/educador/atividades': typeof PrivateEducadorAtividadesRoute
   '/_private/educador/correcao': typeof PrivateEducadorCorrecaoRoute
   '/_private/educador/metricas': typeof PrivateEducadorMetricasRoute
   '/_private/educador/perfil': typeof PrivateEducadorPerfilRoute
@@ -312,6 +320,8 @@ export interface FileRoutesById {
   '/_private/educador/': typeof PrivateEducadorIndexRoute
   '/_private/estudante/': typeof PrivateEstudanteIndexRoute
   '/_private/gestor/': typeof PrivateGestorIndexRoute
+  '/_private/educador/atividades/criar': typeof PrivateEducadorAtividadesCriarRoute
+  '/_private/educador/atividades/': typeof PrivateEducadorAtividadesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -326,7 +336,6 @@ export interface FileRouteTypes {
     | '/redefinir-senha'
     | '/'
     | '/educador/ajuda'
-    | '/educador/atividades'
     | '/educador/correcao'
     | '/educador/metricas'
     | '/educador/perfil'
@@ -348,6 +357,8 @@ export interface FileRouteTypes {
     | '/educador/'
     | '/estudante/'
     | '/gestor/'
+    | '/educador/atividades/criar'
+    | '/educador/atividades'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/homeRouter'
@@ -357,7 +368,6 @@ export interface FileRouteTypes {
     | '/redefinir-senha'
     | '/'
     | '/educador/ajuda'
-    | '/educador/atividades'
     | '/educador/correcao'
     | '/educador/metricas'
     | '/educador/perfil'
@@ -379,6 +389,8 @@ export interface FileRouteTypes {
     | '/educador'
     | '/estudante'
     | '/gestor'
+    | '/educador/atividades/criar'
+    | '/educador/atividades'
   id:
     | '__root__'
     | '/_public'
@@ -392,7 +404,6 @@ export interface FileRouteTypes {
     | '/_public/redefinir-senha'
     | '/_public/'
     | '/_private/educador/ajuda'
-    | '/_private/educador/atividades'
     | '/_private/educador/correcao'
     | '/_private/educador/metricas'
     | '/_private/educador/perfil'
@@ -414,6 +425,8 @@ export interface FileRouteTypes {
     | '/_private/educador/'
     | '/_private/estudante/'
     | '/_private/gestor/'
+    | '/_private/educador/atividades/criar'
+    | '/_private/educador/atividades/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -643,18 +656,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivateEducadorCorrecaoRouteImport
       parentRoute: typeof PrivateEducadorLayoutRoute
     }
-    '/_private/educador/atividades': {
-      id: '/_private/educador/atividades'
-      path: '/atividades'
-      fullPath: '/educador/atividades'
-      preLoaderRoute: typeof PrivateEducadorAtividadesRouteImport
-      parentRoute: typeof PrivateEducadorLayoutRoute
-    }
     '/_private/educador/ajuda': {
       id: '/_private/educador/ajuda'
       path: '/ajuda'
       fullPath: '/educador/ajuda'
       preLoaderRoute: typeof PrivateEducadorAjudaRouteImport
+      parentRoute: typeof PrivateEducadorLayoutRoute
+    }
+    '/_private/educador/atividades/': {
+      id: '/_private/educador/atividades/'
+      path: '/atividades'
+      fullPath: '/educador/atividades'
+      preLoaderRoute: typeof PrivateEducadorAtividadesIndexRouteImport
+      parentRoute: typeof PrivateEducadorLayoutRoute
+    }
+    '/_private/educador/atividades/criar': {
+      id: '/_private/educador/atividades/criar'
+      path: '/atividades/criar'
+      fullPath: '/educador/atividades/criar'
+      preLoaderRoute: typeof PrivateEducadorAtividadesCriarRouteImport
       parentRoute: typeof PrivateEducadorLayoutRoute
     }
   }
@@ -682,24 +702,26 @@ const PublicLayoutRouteWithChildren = PublicLayoutRoute._addFileChildren(
 
 interface PrivateEducadorLayoutRouteChildren {
   PrivateEducadorAjudaRoute: typeof PrivateEducadorAjudaRoute
-  PrivateEducadorAtividadesRoute: typeof PrivateEducadorAtividadesRoute
   PrivateEducadorCorrecaoRoute: typeof PrivateEducadorCorrecaoRoute
   PrivateEducadorMetricasRoute: typeof PrivateEducadorMetricasRoute
   PrivateEducadorPerfilRoute: typeof PrivateEducadorPerfilRoute
   PrivateEducadorPublicarRoute: typeof PrivateEducadorPublicarRoute
   PrivateEducadorTurmasRoute: typeof PrivateEducadorTurmasRoute
   PrivateEducadorIndexRoute: typeof PrivateEducadorIndexRoute
+  PrivateEducadorAtividadesCriarRoute: typeof PrivateEducadorAtividadesCriarRoute
+  PrivateEducadorAtividadesIndexRoute: typeof PrivateEducadorAtividadesIndexRoute
 }
 
 const PrivateEducadorLayoutRouteChildren: PrivateEducadorLayoutRouteChildren = {
   PrivateEducadorAjudaRoute: PrivateEducadorAjudaRoute,
-  PrivateEducadorAtividadesRoute: PrivateEducadorAtividadesRoute,
   PrivateEducadorCorrecaoRoute: PrivateEducadorCorrecaoRoute,
   PrivateEducadorMetricasRoute: PrivateEducadorMetricasRoute,
   PrivateEducadorPerfilRoute: PrivateEducadorPerfilRoute,
   PrivateEducadorPublicarRoute: PrivateEducadorPublicarRoute,
   PrivateEducadorTurmasRoute: PrivateEducadorTurmasRoute,
   PrivateEducadorIndexRoute: PrivateEducadorIndexRoute,
+  PrivateEducadorAtividadesCriarRoute: PrivateEducadorAtividadesCriarRoute,
+  PrivateEducadorAtividadesIndexRoute: PrivateEducadorAtividadesIndexRoute,
 }
 
 const PrivateEducadorLayoutRouteWithChildren =
