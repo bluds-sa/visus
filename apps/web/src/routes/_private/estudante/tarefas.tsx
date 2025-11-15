@@ -1,4 +1,8 @@
 import SearchIcon from "@mui/icons-material/Search";
+import UploadFileIcon from "@mui/icons-material/UploadFile";
+import AttachFileIcon from "@mui/icons-material/AttachFile";
+import CloseIcon from "@mui/icons-material/Close";
+
 import {
     Avatar,
     Box,
@@ -15,8 +19,13 @@ import {
     Tabs,
     TextField,
     Typography,
+    Dialog,
+    DialogContent,
+    DialogTitle,
+    DialogActions,
 } from "@mui/material";
-import { createFileRoute, Link } from "@tanstack/react-router";
+
+import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 
 export const Route = createFileRoute("/_private/estudante/tarefas")({
@@ -65,7 +74,34 @@ const sampleAssignments: Assignment[] = [
 
 export default function EstudanteTarefas() {
     const [query, setQuery] = useState("");
-    const [tab, setTab] = useState(0); // 0: Ativas, 1: Entregues, 2: Atrasadas
+    const [tab, setTab] = useState(0);
+
+    // Popup da tarefa
+    const [selected, setSelected] = useState<Assignment | null>(null);
+    const [dialogOpen, setDialogOpen] = useState(false);
+
+    // Popup de confirmação
+    const [confirmOpen, setConfirmOpen] = useState(false);
+
+    function openTask(a: Assignment) {
+        setSelected(a);
+        setDialogOpen(true);
+    }
+
+    function closeTask() {
+        setDialogOpen(false);
+        setSelected(null);
+    }
+
+    function confirmEntrega() {
+        setConfirmOpen(true);
+    }
+
+    function finalizarEntrega() {
+        setConfirmOpen(false);
+        closeTask();
+        alert("Entrega concluída (mock) — pronto para integrar com o backend.");
+    }
 
     const filtered = useMemo(() => {
         const q = query.trim().toLowerCase();
@@ -87,6 +123,7 @@ export default function EstudanteTarefas() {
 
     return (
         <Box sx={{ p: 4 }}>
+            {/* Cabeçalho */}
             <Box
                 sx={{
                     display: "flex",
@@ -120,12 +157,14 @@ export default function EstudanteTarefas() {
                 </Box>
             </Box>
 
+            {/* Tabs */}
             <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ mb: 2 }}>
-                <Tab label={`Ativas`} />
-                <Tab label={`Entregues`} />
-                <Tab label={`Atrasadas`} />
+                <Tab label="Ativas" />
+                <Tab label="Entregues" />
+                <Tab label="Atrasadas" />
             </Tabs>
 
+            {/* Lista */}
             {filtered.length === 0 ? (
                 <Box
                     sx={{
@@ -161,22 +200,21 @@ export default function EstudanteTarefas() {
                                                 a.status === "open"
                                                     ? "Aberta"
                                                     : a.status === "submitted"
-                                                      ? "Entregue"
-                                                      : "Atrasada"
+                                                    ? "Entregue"
+                                                    : "Atrasada"
                                             }
                                             color={
                                                 a.status === "open"
                                                     ? "primary"
                                                     : a.status === "submitted"
-                                                      ? "success"
-                                                      : "warning"
+                                                    ? "success"
+                                                    : "warning"
                                             }
                                             size="small"
                                         />
                                         <IconButton
-                                            component={Link}
-                                            to={`/estudante/tarefas/${a.id}`}
                                             aria-label="Abrir"
+                                            onClick={() => openTask(a)}
                                         >
                                             Abrir
                                         </IconButton>
@@ -193,11 +231,7 @@ export default function EstudanteTarefas() {
                             <Divider />
 
                             <CardActions sx={{ justifyContent: "flex-end" }}>
-                                <Button
-                                    size="small"
-                                    component={Link}
-                                    to={`/estudante/tarefas/${a.id}`}
-                                >
+                                <Button size="small" onClick={() => openTask(a)}>
                                     Abrir tarefa
                                 </Button>
                             </CardActions>
@@ -205,6 +239,138 @@ export default function EstudanteTarefas() {
                     ))}
                 </Box>
             )}
+
+            {/* ------------------------------------------------- */}
+            {/* POPUP DE DETALHES */}
+            {/* ------------------------------------------------- */}
+
+            <Dialog
+                open={dialogOpen}
+                onClose={closeTask}
+                maxWidth="md"
+                fullWidth
+                PaperProps={{
+                    sx: {
+                        p: 3, // <-- MAIS ESPAÇAMENTO
+                    },
+                }}
+            >
+                {selected && (
+                    <>
+                        <DialogTitle
+                            sx={{
+                                display: "flex",
+                                justifyContent: "space-between",
+                                alignItems: "center",
+                                pb: 2,
+                            }}
+                        >
+                            <Typography variant="h5">{selected.title}</Typography>
+
+                            <IconButton onClick={closeTask}>
+                                <CloseIcon />
+                            </IconButton>
+                        </DialogTitle>
+
+                        <DialogContent dividers sx={{ px: 4, py: 3 }}>
+                            <Chip
+                                label={
+                                    selected.status === "open"
+                                        ? "Aberta"
+                                        : selected.status === "submitted"
+                                        ? "Entregue"
+                                        : "Atrasada"
+                                }
+                                color={
+                                    selected.status === "open"
+                                        ? "primary"
+                                        : selected.status === "submitted"
+                                        ? "success"
+                                        : "warning"
+                                }
+                                sx={{ mb: 3 }}
+                            />
+
+                            <Typography variant="body1" sx={{ mb: 3 }}>
+                                {selected.description}
+                            </Typography>
+
+                            <Typography
+                                variant="body2"
+                                sx={{ mb: 3 }}
+                                color="text.secondary"
+                            >
+                                Entrega até{" "}
+                                <strong>
+                                    {new Date(selected.dueDate).toLocaleString("pt-BR")}
+                                </strong>
+                            </Typography>
+
+                            <Typography variant="h6" sx={{ mb: 1 }}>
+                                Anexar arquivos
+                            </Typography>
+
+                            <Button
+                                variant="outlined"
+                                component="label"
+                                startIcon={<UploadFileIcon />}
+                                sx={{ mb: 3 }}
+                            >
+                                Selecionar arquivos
+                                <input type="file" hidden multiple />
+                            </Button>
+
+                            <Typography variant="h6" sx={{ mb: 1 }}>
+                                Comentários
+                            </Typography>
+
+                            <TextField
+                                multiline
+                                minRows={3}
+                                fullWidth
+                                placeholder="Escreva um comentário para o professor..."
+                            />
+                        </DialogContent>
+
+                        <DialogActions sx={{ px: 4, py: 2 }}>
+                            <Button onClick={closeTask}>Cancelar</Button>
+
+                            <Button
+                                variant="contained"
+                                onClick={confirmEntrega}
+                            >
+                                Entregar Tarefa
+                            </Button>
+                        </DialogActions>
+                    </>
+                )}
+            </Dialog>
+
+            {/* ------------------------------------------------- */}
+            {/* POPUP DE CONFIRMAÇÃO */}
+            {/* ------------------------------------------------- */}
+
+            <Dialog
+                open={confirmOpen}
+                onClose={() => setConfirmOpen(false)}
+                maxWidth="xs"
+                fullWidth
+            >
+                <DialogTitle>Confirmar entrega</DialogTitle>
+
+                <DialogContent sx={{ py: 2 }}>
+                    <Typography>
+                        Tem certeza que deseja entregar esta tarefa agora?
+                    </Typography>
+                </DialogContent>
+
+                <DialogActions sx={{ p: 2 }}>
+                    <Button onClick={() => setConfirmOpen(false)}>Cancelar</Button>
+                    <Button variant="contained" onClick={finalizarEntrega}>
+                        Confirmar entrega
+                    </Button>
+                </DialogActions>
+            </Dialog>
         </Box>
     );
 }
