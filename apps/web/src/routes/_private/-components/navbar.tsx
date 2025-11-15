@@ -80,7 +80,7 @@ export function NavBar() {
                 {/* Instituição */}
                 <Box
                     component={isGestor ? Link : "div"}
-                    to={isGestor ? "/_private/gestor/instituicao" : undefined}
+                    to={isGestor ? "/gestor/instituicao" : undefined}
                     sx={{
                         display: "flex",
                         alignItems: "center",
