@@ -60,7 +60,7 @@ export default function EducadorDisciplinas() {
                 }}
             >
                 <Box>
-                    <Typography variant="h4">Minhas Disciplinas</Typography>
+                    <Typography variant="h4">Minhas disciplinas</Typography>
                     <Typography color="text.secondary" variant="body2">
                         Disciplinas que você leciona
                     </Typography>
@@ -77,9 +77,12 @@ export default function EducadorDisciplinas() {
                                 </InputAdornment>
                             ),
                         }}
-                        sx={{ width: 300 }}
+                        sx={{ width: 400 }}
                     />
                 </Box>
+                    <Button component={Link} to="criar" variant="contained">
+                        Nova disciplina
+                    </Button>
             </Box>
 
             <Box
@@ -111,7 +114,6 @@ export default function EducadorDisciplinas() {
                                 </IconButton>
                             }
                             title={c.title}
-                            // ❌ Removido: subheader com nome do professor
                         />
 
                         <CardContent sx={{ flex: 1 }}>
