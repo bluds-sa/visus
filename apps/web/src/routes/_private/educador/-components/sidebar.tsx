@@ -23,17 +23,29 @@ export function EducadorSidebar() {
         {
             icon: <SettingsAccessibilityIcon />,
             label: "Acessibilidade",
-            to: "/educador/ajustes",
+            to: "/acessibilidade",
         },
         { icon: <LibraryBooksIcon />, label: "Turmas", to: "/educador/turmas" },
-        { icon: <CreateNewFolderIcon />, label: "Publicar", to: "/educador/publicar" },
-        { icon: <EditNoteIcon />, label: "Atividades", to: "/educador/atividades" },
+        {
+            icon: <CreateNewFolderIcon />,
+            label: "Publicar",
+            to: "/educador/publicar",
+        },
+        {
+            icon: <EditNoteIcon />,
+            label: "Atividades",
+            to: "/educador/atividades",
+        },
         {
             icon: <AssignmentTurnedInIcon />,
             label: "Correção",
             to: "/educador/correcao",
         },
-        { icon: <AnalyticsIcon />, label: "Métricas", to: "/educador/metricas" },
+        {
+            icon: <AnalyticsIcon />,
+            label: "Métricas",
+            to: "/educador/metricas",
+        },
     ];
 
     const bottom = [

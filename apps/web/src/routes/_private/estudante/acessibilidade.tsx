@@ -1,6 +1,14 @@
-import { useEffect, useState } from "react";
-import { Box, Typography, Stack, Switch, FormControlLabel, Slider, Button } from "@mui/material";
+import {
+    Box,
+    Button,
+    FormControlLabel,
+    Slider,
+    Stack,
+    Switch,
+    Typography,
+} from "@mui/material";
 import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 
 export const Route = createFileRoute("/_private/estudante/acessibilidade")({
     component: EstudanteAcessibilidade,
@@ -32,7 +40,7 @@ function applySettings(s: Settings) {
         // zoom (uses non-standard zoom but works in most browsers)
         // apply on body to scale layout
         // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-        // @ts-ignore
+        // @ts-expect-error
         document.body.style.zoom = `${s.zoom}%`;
 
         // bold fonts and high contrast via body classes
@@ -43,7 +51,8 @@ function applySettings(s: Settings) {
         else document.body.classList.remove("a11y-high-contrast");
 
         // screen reader mode flag
-        if (s.screenReader) document.body.setAttribute("data-a11y-screenreader", "true");
+        if (s.screenReader)
+            document.body.setAttribute("data-a11y-screenreader", "true");
         else document.body.removeAttribute("data-a11y-screenreader");
     } catch (e) {
         // fail silently
@@ -100,33 +109,46 @@ export default function EstudanteAcessibilidade() {
                     control={
                         <Switch
                             checked={settings.screenReader}
-                            onChange={(_, v) => setSettings((s) => ({ ...s, screenReader: v }))}
+                            onChange={(_, v) =>
+                                setSettings((s) => ({ ...s, screenReader: v }))
+                            }
                         />
                     }
                     label="Ativar modo leitor de tela"
                 />
 
                 <Box>
-                    <Typography gutterBottom>Tamanho do texto: {settings.fontSize}px</Typography>
+                    <Typography gutterBottom>
+                        Tamanho do texto: {settings.fontSize}px
+                    </Typography>
                     <Slider
                         value={settings.fontSize}
                         min={12}
                         max={24}
                         step={1}
-                        onChange={(_, v) => setSettings((s) => ({ ...s, fontSize: v as number }))}
+                        onChange={(_, v) =>
+                            setSettings((s) => ({
+                                ...s,
+                                fontSize: v as number,
+                            }))
+                        }
                         aria-label="Tamanho do texto"
                         sx={{ width: 360 }}
                     />
                 </Box>
 
                 <Box>
-                    <Typography gutterBottom>Zoom da página: {settings.zoom}%</Typography>
+                    <Typography gutterBottom>
+                        Zoom da página: {settings.zoom}%
+                    </Typography>
                     <Slider
                         value={settings.zoom}
                         min={80}
                         max={150}
                         step={5}
-                        onChange={(_, v) => setSettings((s) => ({ ...s, zoom: v as number }))}
+                        onChange={(_, v) =>
+                            setSettings((s) => ({ ...s, zoom: v as number }))
+                        }
                         aria-label="Zoom da página"
                         sx={{ width: 360 }}
                     />
@@ -134,7 +156,12 @@ export default function EstudanteAcessibilidade() {
 
                 <FormControlLabel
                     control={
-                        <Switch checked={settings.bold} onChange={(_, v) => setSettings((s) => ({ ...s, bold: v }))} />
+                        <Switch
+                            checked={settings.bold}
+                            onChange={(_, v) =>
+                                setSettings((s) => ({ ...s, bold: v }))
+                            }
+                        />
                     }
                     label="Fonte em negrito"
                 />
@@ -143,23 +170,36 @@ export default function EstudanteAcessibilidade() {
                     control={
                         <Switch
                             checked={settings.highContrast}
-                            onChange={(_, v) => setSettings((s) => ({ ...s, highContrast: v }))}
+                            onChange={(_, v) =>
+                                setSettings((s) => ({ ...s, highContrast: v }))
+                            }
                         />
                     }
                     label="Alto contraste"
                 />
 
                 <Box sx={{ display: "flex", gap: 2 }}>
-                    <Button variant="contained" color="primary" onClick={() => alert("Configurações aplicadas")}>Salvar</Button>
-                    <Button variant="outlined" onClick={reset}>Redefinir para padrão</Button>
+                    <Button
+                        variant="contained"
+                        color="primary"
+                        onClick={() => alert("Configurações aplicadas")}
+                    >
+                        Salvar
+                    </Button>
+                    <Button variant="outlined" onClick={reset}>
+                        Redefinir para padrão
+                    </Button>
                 </Box>
 
-                <Box aria-live="polite" sx={{ position: "absolute", left: -9999 }}>
-                    {settings.screenReader ? "Modo leitor de tela ativado" : "Modo leitor de tela desativado"}
+                <Box
+                    aria-live="polite"
+                    sx={{ position: "absolute", left: -9999 }}
+                >
+                    {settings.screenReader
+                        ? "Modo leitor de tela ativado"
+                        : "Modo leitor de tela desativado"}
                 </Box>
             </Stack>
         </Box>
     );
 }
-
-

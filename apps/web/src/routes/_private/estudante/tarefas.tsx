@@ -1,7 +1,23 @@
-import { useMemo, useState } from "react";
 import SearchIcon from "@mui/icons-material/Search";
-import { Box, Button, Card, CardActions, CardContent, CardHeader, Avatar, Chip, IconButton, InputAdornment, TextField, Typography, Tabs, Tab, Divider } from "@mui/material";
+import {
+    Avatar,
+    Box,
+    Button,
+    Card,
+    CardActions,
+    CardContent,
+    CardHeader,
+    Chip,
+    Divider,
+    IconButton,
+    InputAdornment,
+    Tab,
+    Tabs,
+    TextField,
+    Typography,
+} from "@mui/material";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useMemo, useState } from "react";
 
 export const Route = createFileRoute("/_private/estudante/tarefas")({
     component: EstudanteTarefas,
@@ -54,7 +70,13 @@ export default function EstudanteTarefas() {
     const filtered = useMemo(() => {
         const q = query.trim().toLowerCase();
         return sampleAssignments.filter((a) => {
-            if (q && !(`${a.title} ${a.description || ""} ${a.teacher}`.toLowerCase().includes(q))) return false;
+            if (
+                q &&
+                !`${a.title} ${a.description || ""} ${a.teacher}`
+                    .toLowerCase()
+                    .includes(q)
+            )
+                return false;
 
             if (tab === 0) return a.status === "open";
             if (tab === 1) return a.status === "submitted";
@@ -65,10 +87,19 @@ export default function EstudanteTarefas() {
 
     return (
         <Box sx={{ p: 4 }}>
-            <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 2 }}>
+            <Box
+                sx={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    mb: 2,
+                }}
+            >
                 <Box>
                     <Typography variant="h4">Tarefas</Typography>
-                    <Typography color="text.secondary" variant="body2">Veja suas atividades e prazos</Typography>
+                    <Typography color="text.secondary" variant="body2">
+                        Veja suas atividades e prazos
+                    </Typography>
                 </Box>
 
                 <Box sx={{ display: "flex", gap: 2, alignItems: "center" }}>
@@ -96,8 +127,17 @@ export default function EstudanteTarefas() {
             </Tabs>
 
             {filtered.length === 0 ? (
-                <Box sx={{ p: 4, bgcolor: "background.paper", borderRadius: 1, textAlign: "center" }}>
-                    <Typography variant="body1" color="text.secondary">Nenhuma tarefa encontrada.</Typography>
+                <Box
+                    sx={{
+                        p: 4,
+                        bgcolor: "background.paper",
+                        borderRadius: 1,
+                        textAlign: "center",
+                    }}
+                >
+                    <Typography variant="body1" color="text.secondary">
+                        Nenhuma tarefa encontrada.
+                    </Typography>
                 </Box>
             ) : (
                 <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
@@ -108,15 +148,36 @@ export default function EstudanteTarefas() {
                                 title={a.title}
                                 subheader={`${new Date(a.dueDate).toLocaleString()} • ${a.points || ""}`}
                                 action={
-                                    <Box sx={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 1 }}>
+                                    <Box
+                                        sx={{
+                                            display: "flex",
+                                            flexDirection: "column",
+                                            alignItems: "flex-end",
+                                            gap: 1,
+                                        }}
+                                    >
                                         <Chip
                                             label={
-                                                a.status === "open" ? "Aberta" : a.status === "submitted" ? "Entregue" : "Atrasada"
+                                                a.status === "open"
+                                                    ? "Aberta"
+                                                    : a.status === "submitted"
+                                                      ? "Entregue"
+                                                      : "Atrasada"
                                             }
-                                            color={a.status === "open" ? "primary" : a.status === "submitted" ? "success" : "warning"}
+                                            color={
+                                                a.status === "open"
+                                                    ? "primary"
+                                                    : a.status === "submitted"
+                                                      ? "success"
+                                                      : "warning"
+                                            }
                                             size="small"
                                         />
-                                        <IconButton component={Link} to={`/estudante/tarefas/${a.id}`} aria-label="Abrir">
+                                        <IconButton
+                                            component={Link}
+                                            to={`/estudante/tarefas/${a.id}`}
+                                            aria-label="Abrir"
+                                        >
                                             Abrir
                                         </IconButton>
                                     </Box>
@@ -124,13 +185,19 @@ export default function EstudanteTarefas() {
                             />
 
                             <CardContent>
-                                <Typography color="text.secondary">{a.description}</Typography>
+                                <Typography color="text.secondary">
+                                    {a.description}
+                                </Typography>
                             </CardContent>
 
                             <Divider />
 
                             <CardActions sx={{ justifyContent: "flex-end" }}>
-                                <Button size="small" component={Link} to={`/estudante/tarefas/${a.id}`}>
+                                <Button
+                                    size="small"
+                                    component={Link}
+                                    to={`/estudante/tarefas/${a.id}`}
+                                >
                                     Abrir tarefa
                                 </Button>
                             </CardActions>

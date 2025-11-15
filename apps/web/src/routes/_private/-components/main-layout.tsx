@@ -1,5 +1,10 @@
 import { Box } from "@mui/material";
+import * as React from "react";
 import { NavBar } from "./navbar";
+
+// Contexto de perfil passado através do link
+export type Role = "educador" | "gestor" | "estudante" | "publico";
+export const RoleContext = React.createContext<Role>("publico");
 
 interface LayoutProps {
     Sidebar: React.ReactNode;

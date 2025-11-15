@@ -12,7 +12,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import type React from "react";
 import { useState } from "react";
 
-export const Route = createFileRoute("/_private/estudante/ajustes")({
+export const Route = createFileRoute("/_private/estudante/perfil")({
     component: EstudanteAjustes,
 });
 
@@ -47,8 +47,8 @@ function EstudanteAjustes() {
 
     return (
         <Box sx={{ p: 3 }}>
-            <Typography variant="h5" sx={{ mb: 2 }}>
-                Ajustes - Estudante
+            <Typography variant="h4" sx={{ mb: 2 }}>
+                Dados do perfil
             </Typography>
             <Box
                 component="form"

@@ -1,6 +1,6 @@
 import { Box } from "@mui/material";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
-import { Layout } from "../-components/main-layout";
+import { Layout, RoleContext } from "../-components/main-layout";
 import { GestorSidebar } from "./-components/sidebar";
 
 export const Route = createFileRoute("/_private/gestor")({
@@ -9,18 +9,20 @@ export const Route = createFileRoute("/_private/gestor")({
 
 function GestorLayout() {
     return (
-        <Layout Sidebar={<GestorSidebar />}>
-            <Box
-                sx={{
-                    flex: 1,
-                    display: "flex",
-                    flexDirection: "column",
-                    p: 3,
-                    bgcolor: "background.default",
-                }}
-            >
-                <Outlet />
-            </Box>
-        </Layout>
+        <RoleContext.Provider value="gestor">
+            <Layout Sidebar={<GestorSidebar />}>
+                <Box
+                    sx={{
+                        flex: 1,
+                        display: "flex",
+                        flexDirection: "column",
+                        p: 3,
+                        bgcolor: "background.default",
+                    }}
+                >
+                    <Outlet />
+                </Box>
+            </Layout>
+        </RoleContext.Provider>
     );
 }

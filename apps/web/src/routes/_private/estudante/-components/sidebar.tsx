@@ -24,7 +24,11 @@ export function EstudanteSidebar() {
             label: "Disciplinas",
             to: "/estudante/disciplinas",
         },
-        { icon: <AssignmentIcon />, label: "Tarefas", to: "/estudante/tarefas" },
+        {
+            icon: <AssignmentIcon />,
+            label: "Tarefas",
+            to: "/estudante/tarefas",
+        },
     ];
 
     const bottom = [

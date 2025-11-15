@@ -17,6 +17,7 @@ import {
 import { Link } from "@tanstack/react-router";
 import * as React from "react";
 import { useColorMode } from "../../../theme-toggle";
+import { RoleContext } from "./main-layout";
 
 export function NavBar() {
     const theme = useTheme();
@@ -47,6 +48,11 @@ export function NavBar() {
     const handleCloseMenu = () => {
         setAnchorEl(null);
     };
+
+    // Função para redirecionar para "{perfil}/ajustes" ao invés de só "/ajustes"
+    // Esse valor é passado no layout.tsx de cada perfil (estudante, educador, gestor)
+    const role = React.useContext(RoleContext);
+    const perfilHref = role !== "publico" ? `/${role}/perfil` : "/perfil";
 
     return (
         <AppBar
@@ -148,7 +154,13 @@ export function NavBar() {
                     anchorOrigin={{ horizontal: "right", vertical: "bottom" }}
                 >
                     <MenuItem disabled>{userName}</MenuItem>
-                    <MenuItem onClick={handleCloseMenu}>Ver perfil</MenuItem>
+                    <MenuItem
+                        component={Link}
+                        to={perfilHref}
+                        onClick={handleCloseMenu}
+                    >
+                        Ver perfil
+                    </MenuItem>
                     <MenuItem onClick={handleCloseMenu}>Configurações</MenuItem>
                     <MenuItem
                         onClick={() => {

@@ -1,6 +1,6 @@
 import { Box } from "@mui/material";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
-import { Layout } from "../-components/main-layout";
+import { Layout, RoleContext } from "../-components/main-layout";
 import { EducadorSidebar } from "./-components/sidebar";
 
 export const Route = createFileRoute("/_private/educador")({
@@ -9,18 +9,20 @@ export const Route = createFileRoute("/_private/educador")({
 
 export default function EducadorLayout() {
     return (
-        <Layout Sidebar={<EducadorSidebar />}>
-            <Box
-                sx={{
-                    flex: 1,
-                    display: "flex",
-                    flexDirection: "column",
-                    p: 3,
-                    bgcolor: "background.default",
-                }}
-            >
-                <Outlet />
-            </Box>
-        </Layout>
+        <RoleContext.Provider value="educador">
+            <Layout Sidebar={<EducadorSidebar />}>
+                <Box
+                    sx={{
+                        flex: 1,
+                        display: "flex",
+                        flexDirection: "column",
+                        p: 3,
+                        bgcolor: "background.default",
+                    }}
+                >
+                    <Outlet />
+                </Box>
+            </Layout>
+        </RoleContext.Provider>
     );
 }

@@ -26,11 +26,23 @@ export function GestorSidebar() {
             label: "Acessibilidade",
             to: "/gestor/ajustes",
         },
-        { icon: <DashboardIcon />, label: "Dashboard", to: "/gestor/dashboard" },
-        { icon: <SchoolIcon />, label: "Disciplinas", to: "/gestor/disciplinas" },
+        {
+            icon: <DashboardIcon />,
+            label: "Dashboard",
+            to: "/gestor/dashboard",
+        },
+        {
+            icon: <SchoolIcon />,
+            label: "Disciplinas",
+            to: "/gestor/disciplinas",
+        },
         { icon: <GroupsIcon />, label: "Usuários", to: "/gestor/usuarios" },
         { icon: <LibraryBooksIcon />, label: "Equipes", to: "/gestor/equipes" },
-        { icon: <SummarizeIcon />, label: "Relatórios", to: "/gestor/relatorios" },
+        {
+            icon: <SummarizeIcon />,
+            label: "Relatórios",
+            to: "/gestor/relatorios",
+        },
     ];
 
     const bottom = [
