@@ -71,8 +71,8 @@ export function NavBar() {
 
                 {/* Instituição */}
                 <Box
-                    component={Link}
-                    to="/instituicao"
+                    // component={Link}
+                    // to="/instituicao"
                     sx={{
                         display: "flex",
                         alignItems: "center",
