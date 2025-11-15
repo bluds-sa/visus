@@ -16,7 +16,12 @@ export default function EducadorAtividades() {
                     <Typography color="textSecondary">
                         Crie e gerencie atividades para suas turmas
                     </Typography>
-                    <Button component={Link} to="criar" variant="contained" sx={{ mt: 2 }}>
+                    <Button
+                        component={Link}
+                        to="criar"
+                        variant="contained"
+                        sx={{ mt: 2 }}
+                    >
                         Nova Atividade
                     </Button>
                 </CardContent>

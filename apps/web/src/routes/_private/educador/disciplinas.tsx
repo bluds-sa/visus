@@ -80,9 +80,9 @@ export default function EducadorDisciplinas() {
                         sx={{ width: 400 }}
                     />
                 </Box>
-                    <Button component={Link} to="criar" variant="contained">
-                        Nova disciplina
-                    </Button>
+                <Button component={Link} to="criar" variant="contained">
+                    Nova disciplina
+                </Button>
             </Box>
 
             <Box
