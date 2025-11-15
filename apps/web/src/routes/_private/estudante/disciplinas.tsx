@@ -157,7 +157,8 @@ export default function EstudanteDisciplinas() {
                             <Button
                                 size="small"
                                 component={Link}
-                                to={`/estudante/disciplinas/${c.id}`}
+                                to={`/estudante/disciplina-especifica`}
+                                //to={`/estudante/disciplinas/${c.id}`}
                             >
                                 Entrar
                             </Button>
