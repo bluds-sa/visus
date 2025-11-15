@@ -1,7 +1,7 @@
-import SearchIcon from "@mui/icons-material/Search";
-import UploadFileIcon from "@mui/icons-material/UploadFile";
 import AttachFileIcon from "@mui/icons-material/AttachFile";
 import CloseIcon from "@mui/icons-material/Close";
+import SearchIcon from "@mui/icons-material/Search";
+import UploadFileIcon from "@mui/icons-material/UploadFile";
 
 import {
     Avatar,
@@ -12,6 +12,10 @@ import {
     CardContent,
     CardHeader,
     Chip,
+    Dialog,
+    DialogActions,
+    DialogContent,
+    DialogTitle,
     Divider,
     IconButton,
     InputAdornment,
@@ -19,10 +23,6 @@ import {
     Tabs,
     TextField,
     Typography,
-    Dialog,
-    DialogContent,
-    DialogTitle,
-    DialogActions,
 } from "@mui/material";
 
 import { createFileRoute } from "@tanstack/react-router";
@@ -200,15 +200,15 @@ export default function EstudanteTarefas() {
                                                 a.status === "open"
                                                     ? "Aberta"
                                                     : a.status === "submitted"
-                                                    ? "Entregue"
-                                                    : "Atrasada"
+                                                      ? "Entregue"
+                                                      : "Atrasada"
                                             }
                                             color={
                                                 a.status === "open"
                                                     ? "primary"
                                                     : a.status === "submitted"
-                                                    ? "success"
-                                                    : "warning"
+                                                      ? "success"
+                                                      : "warning"
                                             }
                                             size="small"
                                         />
@@ -231,7 +231,10 @@ export default function EstudanteTarefas() {
                             <Divider />
 
                             <CardActions sx={{ justifyContent: "flex-end" }}>
-                                <Button size="small" onClick={() => openTask(a)}>
+                                <Button
+                                    size="small"
+                                    onClick={() => openTask(a)}
+                                >
                                     Abrir tarefa
                                 </Button>
                             </CardActions>
@@ -265,7 +268,9 @@ export default function EstudanteTarefas() {
                                 pb: 2,
                             }}
                         >
-                            <Typography variant="h5">{selected.title}</Typography>
+                            <Typography variant="h5">
+                                {selected.title}
+                            </Typography>
 
                             <IconButton onClick={closeTask}>
                                 <CloseIcon />
@@ -278,15 +283,15 @@ export default function EstudanteTarefas() {
                                     selected.status === "open"
                                         ? "Aberta"
                                         : selected.status === "submitted"
-                                        ? "Entregue"
-                                        : "Atrasada"
+                                          ? "Entregue"
+                                          : "Atrasada"
                                 }
                                 color={
                                     selected.status === "open"
                                         ? "primary"
                                         : selected.status === "submitted"
-                                        ? "success"
-                                        : "warning"
+                                          ? "success"
+                                          : "warning"
                                 }
                                 sx={{ mb: 3 }}
                             />
@@ -302,7 +307,9 @@ export default function EstudanteTarefas() {
                             >
                                 Entrega até{" "}
                                 <strong>
-                                    {new Date(selected.dueDate).toLocaleString("pt-BR")}
+                                    {new Date(selected.dueDate).toLocaleString(
+                                        "pt-BR",
+                                    )}
                                 </strong>
                             </Typography>
 
@@ -365,7 +372,9 @@ export default function EstudanteTarefas() {
                 </DialogContent>
 
                 <DialogActions sx={{ p: 2 }}>
-                    <Button onClick={() => setConfirmOpen(false)}>Cancelar</Button>
+                    <Button onClick={() => setConfirmOpen(false)}>
+                        Cancelar
+                    </Button>
                     <Button variant="contained" onClick={finalizarEntrega}>
                         Confirmar entrega
                     </Button>

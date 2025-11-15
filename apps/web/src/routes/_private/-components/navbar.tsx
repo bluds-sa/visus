@@ -53,6 +53,8 @@ export function NavBar() {
     // Esse valor é passado no layout.tsx de cada perfil (estudante, educador, gestor)
     const role = React.useContext(RoleContext);
     const perfilHref = role !== "publico" ? `/${role}/perfil` : "/perfil";
+    // Condicional para "Instituição" ficar com link apenas se for gestor
+    const isGestor = role === "gestor";
 
     return (
         <AppBar
@@ -77,13 +79,19 @@ export function NavBar() {
 
                 {/* Instituição */}
                 <Box
-                    // component={Link}
-                    // to="/instituicao"
+                    component={isGestor ? Link : "div"}
+                    to={isGestor ? "/_private/gestor/instituicao" : undefined}
                     sx={{
                         display: "flex",
                         alignItems: "center",
                         gap: 1,
                         mr: 2,
+                        textDecoration: "none",
+                        color: "inherit",
+                        ...(isGestor && {
+                            cursor: "pointer",
+                            "&:hover": { opacity: 0.9 },
+                        }),
                     }}
                 >
                     <ApartmentIcon sx={{ color: "text.primary" }} />
