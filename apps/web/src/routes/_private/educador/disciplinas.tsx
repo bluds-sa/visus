@@ -148,7 +148,8 @@ export default function EducadorDisciplinas() {
                             <Button
                                 size="small"
                                 component={Link}
-                                to={`/educador/disciplinas/${c.id}`}
+                                to={`/educador/disciplina-especifica`}
+                                //to={`/educador/disciplinas/${c.id}`}
                             >
                                 Acessar
                             </Button>
