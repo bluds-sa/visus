@@ -18,7 +18,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 
 export const Route = createFileRoute(
-    "/_private/estudante/disciplina-especifica"
+    "/_private/estudante/disciplina-especifica",
 )({
     component: DisciplinaEspecificaPage,
 });
@@ -29,13 +29,15 @@ const mockPublicacoes = [
     {
         id: 1,
         autor: "Prof. João Silva",
-        conteudo: "Pessoal, não esqueçam de revisar a matéria de equações lineares.",
+        conteudo:
+            "Pessoal, não esqueçam de revisar a matéria de equações lineares.",
         data: "2025-02-01",
     },
     {
         id: 2,
         autor: "Prof. João Silva",
-        conteudo: "A próxima avaliação será na semana que vem. Material já disponível.",
+        conteudo:
+            "A próxima avaliação será na semana que vem. Material já disponível.",
         data: "2025-02-03",
     },
 ];
@@ -88,7 +90,7 @@ function DisciplinaEspecificaPage() {
                 <Tab label="Publicações" />
                 <Tab label="Arquivos" />
                 <Tab label="Estudantes" />
-                <Tab label="Tarefas" />
+                <Tab label="Atividades" />
             </Tabs>
 
             {/* CONTEÚDO DA ABA */}
@@ -149,9 +151,11 @@ function DisciplinaEspecificaPage() {
                             <CardHeader
                                 title={t.titulo}
                                 subheader={`Prazo: ${new Date(
-                                    t.prazo
+                                    t.prazo,
                                 ).toLocaleDateString()}`}
-                                action={<Chip label={t.status} color="primary" />}
+                                action={
+                                    <Chip label={t.status} color="primary" />
+                                }
                             />
                         </Card>
                     ))}
