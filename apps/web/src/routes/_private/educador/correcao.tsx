@@ -160,44 +160,54 @@ export default function EducadorCorrecao() {
                     </Typography>
 
                     <Table>
-                        <TableHead>
-                            <TableRow>
-                                <TableCell>Estudante</TableCell>
-                                <TableCell>Atividade</TableCell>
-                                <TableCell>Enviado em</TableCell>
-                                <TableCell>Nota</TableCell>
-                                <TableCell align="right">Ações</TableCell>
-                            </TableRow>
-                        </TableHead>
-                        <TableBody>
-                            {submissions.map((s) => (
-                                <TableRow key={s.id} hover>
-                                    <TableCell>{s.studentName}</TableCell>
-                                    <TableCell>{s.assignmentTitle}</TableCell>
-                                    <TableCell>{s.submittedAt}</TableCell>
-                                        <TableCell>
-                                            {isLate(s) ? (
-                                                <Chip label="Atrasado" color="error" size="small" />
-                                            ) : (
-                                                <Chip label="No prazo" color="default" size="small" />
-                                            )}
-                                        </TableCell>
-                                        <TableCell>
-                                            {s.grade != null ? (
-                                                <Chip label={String(s.grade)} color="success" size="small" />
-                                            ) : (
-                                                <Chip label="Sem nota" size="small" />
-                                            )}
-                                        </TableCell>
-                                    <TableCell align="right">
-                                        <Button size="small" onClick={() => openSubmission(s)}>
-                                            Abrir
-                                        </Button>
-                                    </TableCell>
-                                </TableRow>
-                            ))}
-                        </TableBody>
-                    </Table>
+    <TableHead>
+        <TableRow>
+            <TableCell>Estudante</TableCell>
+            <TableCell>Atividade</TableCell>
+            <TableCell>Enviado em</TableCell>
+            <TableCell>Prazo</TableCell> {/* <-- New column */}
+            <TableCell>Status</TableCell>
+            <TableCell>Nota</TableCell>
+            <TableCell align="right">Ações</TableCell>
+        </TableRow>
+    </TableHead>
+
+    <TableBody>
+        {submissions.map((s) => (
+            <TableRow key={s.id} hover>
+                <TableCell>{s.studentName}</TableCell>
+                <TableCell>{s.assignmentTitle}</TableCell>
+                <TableCell>{s.submittedAt}</TableCell>
+
+                {/* New due date column */}
+                <TableCell>{s.dueDate ?? "—"}</TableCell>
+
+                <TableCell>
+                    {isLate(s) ? (
+                        <Chip label="Atrasado" color="error" size="small" />
+                    ) : (
+                        <Chip label="No prazo" color="default" size="small" />
+                    )}
+                </TableCell>
+
+                <TableCell>
+                    {s.grade != null ? (
+                        <Chip label={String(s.grade)} color="success" size="small" />
+                    ) : (
+                        <Chip label="Sem nota" size="small" />
+                    )}
+                </TableCell>
+
+                <TableCell align="right">
+                    <Button size="small" onClick={() => openSubmission(s)}>
+                        Abrir
+                    </Button>
+                </TableCell>
+            </TableRow>
+        ))}
+    </TableBody>
+</Table>
+
                 </CardContent>
             </Card>
 
