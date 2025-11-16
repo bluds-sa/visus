@@ -44,10 +44,7 @@ function PerfilSplitButton({
 }) {
     const [open, setOpen] = useState(false);
     const anchorRef = useRef<HTMLDivElement>(null);
-    const selectedIndex = useMemo(
-        () => perfis.findIndex((p) => p === value),
-        [value],
-    );
+    const selectedIndex = useMemo(() => perfis.indexOf(value), [value]);
 
     const handleToggle = () => setOpen((prev) => !prev);
     const handleClose = (event: Event) => {
@@ -90,7 +87,6 @@ function PerfilSplitButton({
                 sx={{ zIndex: 1200 }}
                 open={open}
                 anchorEl={anchorRef.current}
-                role={undefined}
                 transition
                 disablePortal
             >
