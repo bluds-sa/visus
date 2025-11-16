@@ -29,6 +29,7 @@ import { Route as PrivateGestorEquipesRouteImport } from './routes/_private/gest
 import { Route as PrivateGestorDisciplinasRouteImport } from './routes/_private/gestor/disciplinas'
 import { Route as PrivateGestorDashboardRouteImport } from './routes/_private/gestor/dashboard'
 import { Route as PrivateGestorAjudaRouteImport } from './routes/_private/gestor/ajuda'
+import { Route as PrivateGestorAcessibilidadeRouteImport } from './routes/_private/gestor/acessibilidade'
 import { Route as PrivateEstudanteTarefasRouteImport } from './routes/_private/estudante/tarefas'
 import { Route as PrivateEstudantePerfilRouteImport } from './routes/_private/estudante/perfil'
 import { Route as PrivateEstudanteDisciplinasRouteImport } from './routes/_private/estudante/disciplinas'
@@ -44,6 +45,7 @@ import { Route as PrivateEducadorDisciplinasRouteImport } from './routes/_privat
 import { Route as PrivateEducadorDisciplinaEspecificaRouteImport } from './routes/_private/educador/disciplina-especifica'
 import { Route as PrivateEducadorCorrecaoRouteImport } from './routes/_private/educador/correcao'
 import { Route as PrivateEducadorAjudaRouteImport } from './routes/_private/educador/ajuda'
+import { Route as PrivateEducadorAcessibilidadeRouteImport } from './routes/_private/educador/acessibilidade'
 import { Route as PrivateGestorInstituicaoIndexRouteImport } from './routes/_private/gestor/instituicao/index'
 import { Route as PrivateEducadorAtividadesIndexRouteImport } from './routes/_private/educador/atividades/index'
 import { Route as PrivateGestorInstituicaoEditarRouteImport } from './routes/_private/gestor/instituicao/editar'
@@ -151,6 +153,12 @@ const PrivateGestorAjudaRoute = PrivateGestorAjudaRouteImport.update({
   path: '/ajuda',
   getParentRoute: () => PrivateGestorLayoutRoute,
 } as any)
+const PrivateGestorAcessibilidadeRoute =
+  PrivateGestorAcessibilidadeRouteImport.update({
+    id: '/acessibilidade',
+    path: '/acessibilidade',
+    getParentRoute: () => PrivateGestorLayoutRoute,
+  } as any)
 const PrivateEstudanteTarefasRoute = PrivateEstudanteTarefasRouteImport.update({
   id: '/tarefas',
   path: '/tarefas',
@@ -231,6 +239,12 @@ const PrivateEducadorAjudaRoute = PrivateEducadorAjudaRouteImport.update({
   path: '/ajuda',
   getParentRoute: () => PrivateEducadorLayoutRoute,
 } as any)
+const PrivateEducadorAcessibilidadeRoute =
+  PrivateEducadorAcessibilidadeRouteImport.update({
+    id: '/acessibilidade',
+    path: '/acessibilidade',
+    getParentRoute: () => PrivateEducadorLayoutRoute,
+  } as any)
 const PrivateGestorInstituicaoIndexRoute =
   PrivateGestorInstituicaoIndexRouteImport.update({
     id: '/instituicao/',
@@ -278,6 +292,7 @@ export interface FileRoutesByFullPath {
   '/recuperar-senha': typeof PublicRecuperarSenhaRoute
   '/redefinir-senha': typeof PublicRedefinirSenhaRoute
   '/': typeof PublicIndexRoute
+  '/educador/acessibilidade': typeof PrivateEducadorAcessibilidadeRoute
   '/educador/ajuda': typeof PrivateEducadorAjudaRoute
   '/educador/correcao': typeof PrivateEducadorCorrecaoRoute
   '/educador/disciplina-especifica': typeof PrivateEducadorDisciplinaEspecificaRoute
@@ -293,6 +308,7 @@ export interface FileRoutesByFullPath {
   '/estudante/disciplinas': typeof PrivateEstudanteDisciplinasRoute
   '/estudante/perfil': typeof PrivateEstudantePerfilRoute
   '/estudante/tarefas': typeof PrivateEstudanteTarefasRoute
+  '/gestor/acessibilidade': typeof PrivateGestorAcessibilidadeRoute
   '/gestor/ajuda': typeof PrivateGestorAjudaRoute
   '/gestor/dashboard': typeof PrivateGestorDashboardRoute
   '/gestor/disciplinas': typeof PrivateGestorDisciplinasRoute
@@ -317,6 +333,7 @@ export interface FileRoutesByTo {
   '/recuperar-senha': typeof PublicRecuperarSenhaRoute
   '/redefinir-senha': typeof PublicRedefinirSenhaRoute
   '/': typeof PublicIndexRoute
+  '/educador/acessibilidade': typeof PrivateEducadorAcessibilidadeRoute
   '/educador/ajuda': typeof PrivateEducadorAjudaRoute
   '/educador/correcao': typeof PrivateEducadorCorrecaoRoute
   '/educador/disciplina-especifica': typeof PrivateEducadorDisciplinaEspecificaRoute
@@ -332,6 +349,7 @@ export interface FileRoutesByTo {
   '/estudante/disciplinas': typeof PrivateEstudanteDisciplinasRoute
   '/estudante/perfil': typeof PrivateEstudantePerfilRoute
   '/estudante/tarefas': typeof PrivateEstudanteTarefasRoute
+  '/gestor/acessibilidade': typeof PrivateGestorAcessibilidadeRoute
   '/gestor/ajuda': typeof PrivateGestorAjudaRoute
   '/gestor/dashboard': typeof PrivateGestorDashboardRoute
   '/gestor/disciplinas': typeof PrivateGestorDisciplinasRoute
@@ -361,6 +379,7 @@ export interface FileRoutesById {
   '/_public/recuperar-senha': typeof PublicRecuperarSenhaRoute
   '/_public/redefinir-senha': typeof PublicRedefinirSenhaRoute
   '/_public/': typeof PublicIndexRoute
+  '/_private/educador/acessibilidade': typeof PrivateEducadorAcessibilidadeRoute
   '/_private/educador/ajuda': typeof PrivateEducadorAjudaRoute
   '/_private/educador/correcao': typeof PrivateEducadorCorrecaoRoute
   '/_private/educador/disciplina-especifica': typeof PrivateEducadorDisciplinaEspecificaRoute
@@ -376,6 +395,7 @@ export interface FileRoutesById {
   '/_private/estudante/disciplinas': typeof PrivateEstudanteDisciplinasRoute
   '/_private/estudante/perfil': typeof PrivateEstudantePerfilRoute
   '/_private/estudante/tarefas': typeof PrivateEstudanteTarefasRoute
+  '/_private/gestor/acessibilidade': typeof PrivateGestorAcessibilidadeRoute
   '/_private/gestor/ajuda': typeof PrivateGestorAjudaRoute
   '/_private/gestor/dashboard': typeof PrivateGestorDashboardRoute
   '/_private/gestor/disciplinas': typeof PrivateGestorDisciplinasRoute
@@ -405,6 +425,7 @@ export interface FileRouteTypes {
     | '/recuperar-senha'
     | '/redefinir-senha'
     | '/'
+    | '/educador/acessibilidade'
     | '/educador/ajuda'
     | '/educador/correcao'
     | '/educador/disciplina-especifica'
@@ -420,6 +441,7 @@ export interface FileRouteTypes {
     | '/estudante/disciplinas'
     | '/estudante/perfil'
     | '/estudante/tarefas'
+    | '/gestor/acessibilidade'
     | '/gestor/ajuda'
     | '/gestor/dashboard'
     | '/gestor/disciplinas'
@@ -444,6 +466,7 @@ export interface FileRouteTypes {
     | '/recuperar-senha'
     | '/redefinir-senha'
     | '/'
+    | '/educador/acessibilidade'
     | '/educador/ajuda'
     | '/educador/correcao'
     | '/educador/disciplina-especifica'
@@ -459,6 +482,7 @@ export interface FileRouteTypes {
     | '/estudante/disciplinas'
     | '/estudante/perfil'
     | '/estudante/tarefas'
+    | '/gestor/acessibilidade'
     | '/gestor/ajuda'
     | '/gestor/dashboard'
     | '/gestor/disciplinas'
@@ -487,6 +511,7 @@ export interface FileRouteTypes {
     | '/_public/recuperar-senha'
     | '/_public/redefinir-senha'
     | '/_public/'
+    | '/_private/educador/acessibilidade'
     | '/_private/educador/ajuda'
     | '/_private/educador/correcao'
     | '/_private/educador/disciplina-especifica'
@@ -502,6 +527,7 @@ export interface FileRouteTypes {
     | '/_private/estudante/disciplinas'
     | '/_private/estudante/perfil'
     | '/_private/estudante/tarefas'
+    | '/_private/gestor/acessibilidade'
     | '/_private/gestor/ajuda'
     | '/_private/gestor/dashboard'
     | '/_private/gestor/disciplinas'
@@ -670,6 +696,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivateGestorAjudaRouteImport
       parentRoute: typeof PrivateGestorLayoutRoute
     }
+    '/_private/gestor/acessibilidade': {
+      id: '/_private/gestor/acessibilidade'
+      path: '/acessibilidade'
+      fullPath: '/gestor/acessibilidade'
+      preLoaderRoute: typeof PrivateGestorAcessibilidadeRouteImport
+      parentRoute: typeof PrivateGestorLayoutRoute
+    }
     '/_private/estudante/tarefas': {
       id: '/_private/estudante/tarefas'
       path: '/tarefas'
@@ -775,6 +808,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivateEducadorAjudaRouteImport
       parentRoute: typeof PrivateEducadorLayoutRoute
     }
+    '/_private/educador/acessibilidade': {
+      id: '/_private/educador/acessibilidade'
+      path: '/acessibilidade'
+      fullPath: '/educador/acessibilidade'
+      preLoaderRoute: typeof PrivateEducadorAcessibilidadeRouteImport
+      parentRoute: typeof PrivateEducadorLayoutRoute
+    }
     '/_private/gestor/instituicao/': {
       id: '/_private/gestor/instituicao/'
       path: '/instituicao'
@@ -841,6 +881,7 @@ const PublicLayoutRouteWithChildren = PublicLayoutRoute._addFileChildren(
 )
 
 interface PrivateEducadorLayoutRouteChildren {
+  PrivateEducadorAcessibilidadeRoute: typeof PrivateEducadorAcessibilidadeRoute
   PrivateEducadorAjudaRoute: typeof PrivateEducadorAjudaRoute
   PrivateEducadorCorrecaoRoute: typeof PrivateEducadorCorrecaoRoute
   PrivateEducadorDisciplinaEspecificaRoute: typeof PrivateEducadorDisciplinaEspecificaRoute
@@ -856,6 +897,7 @@ interface PrivateEducadorLayoutRouteChildren {
 }
 
 const PrivateEducadorLayoutRouteChildren: PrivateEducadorLayoutRouteChildren = {
+  PrivateEducadorAcessibilidadeRoute: PrivateEducadorAcessibilidadeRoute,
   PrivateEducadorAjudaRoute: PrivateEducadorAjudaRoute,
   PrivateEducadorCorrecaoRoute: PrivateEducadorCorrecaoRoute,
   PrivateEducadorDisciplinaEspecificaRoute:
@@ -907,6 +949,7 @@ const PrivateEstudanteLayoutRouteWithChildren =
   )
 
 interface PrivateGestorLayoutRouteChildren {
+  PrivateGestorAcessibilidadeRoute: typeof PrivateGestorAcessibilidadeRoute
   PrivateGestorAjudaRoute: typeof PrivateGestorAjudaRoute
   PrivateGestorDashboardRoute: typeof PrivateGestorDashboardRoute
   PrivateGestorDisciplinasRoute: typeof PrivateGestorDisciplinasRoute
@@ -921,6 +964,7 @@ interface PrivateGestorLayoutRouteChildren {
 }
 
 const PrivateGestorLayoutRouteChildren: PrivateGestorLayoutRouteChildren = {
+  PrivateGestorAcessibilidadeRoute: PrivateGestorAcessibilidadeRoute,
   PrivateGestorAjudaRoute: PrivateGestorAjudaRoute,
   PrivateGestorDashboardRoute: PrivateGestorDashboardRoute,
   PrivateGestorDisciplinasRoute: PrivateGestorDisciplinasRoute,

@@ -24,7 +24,7 @@ export function GestorSidebar() {
         {
             icon: <SettingsAccessibilityIcon />,
             label: "Acessibilidade",
-            to: "/gestor/ajustes",
+            to: "/gestor/acessibilidade",
         },
         {
             icon: <DashboardIcon />,

@@ -23,7 +23,7 @@ export function EducadorSidebar() {
         {
             icon: <SettingsAccessibilityIcon />,
             label: "Acessibilidade",
-            to: "/acessibilidade",
+            to: "/educador/acessibilidade",
         },
         {
             icon: <LibraryBooksIcon />,
