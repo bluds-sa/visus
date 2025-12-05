@@ -5,6 +5,10 @@ Stack: **React (Vite) + Material UI (MD3)** na web, **Expo + React Native Paper 
 
 ---
 
+## Tutorial para integração no backend
+
+[😲](https://github.com/bluds-sa/visus/blob/main/integracao-tutorial.md)
+
 ## Estrutura
 
 ```

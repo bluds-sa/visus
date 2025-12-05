@@ -4,9 +4,11 @@ import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
 import Visibility from "@mui/icons-material/Visibility";
 import VisibilityOff from "@mui/icons-material/VisibilityOff";
 import {
+    Alert,
     Box,
     Button,
     ButtonGroup,
+    CircularProgress,
     ClickAwayListener,
     Container,
     FormControl,
@@ -27,20 +29,30 @@ import {
     TextField,
     Typography,
 } from "@mui/material";
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo, useRef, useState } from "react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useAuth } from "../../lib/hooks/useAuth";
+import type { UserTypeEnum, Genero, Periodo, AnoEscolar } from "../../lib/api/types";
 
 type Perfil = "Aluno" | "Educador" | "Gestor";
 const perfis: Perfil[] = ["Aluno", "Educador", "Gestor"];
+
+const perfilToUserType: Record<Perfil, UserTypeEnum> = {
+  Aluno: "ESTUDANTE" as UserTypeEnum,
+  Educador: "EDUCADOR" as UserTypeEnum,
+  Gestor: "GESTOR" as UserTypeEnum,
+};
 
 function PerfilSplitButton({
     value,
     onChange,
     label = "Selecionar perfil",
+    disabled = false,
 }: {
     value: Perfil;
     onChange: (perfil: Perfil) => void;
     label?: string;
+    disabled?: boolean;
 }) {
     const [open, setOpen] = useState(false);
     const anchorRef = useRef<HTMLDivElement>(null);
@@ -68,6 +80,7 @@ function PerfilSplitButton({
                     onClick={() => setOpen(false)}
                     aria-label={`${label}: ${perfis[selectedIndex]}`}
                     sx={{ textTransform: "none" }}
+                    disabled={disabled}
                 >
                     {perfis[selectedIndex]}
                 </Button>
@@ -78,6 +91,7 @@ function PerfilSplitButton({
                     aria-haspopup="menu"
                     aria-label={label}
                     onClick={handleToggle}
+                    disabled={disabled}
                 >
                     <ArrowDropDownIcon />
                 </Button>
@@ -125,6 +139,17 @@ function PerfilSplitButton({
 }
 
 function CadastroPage() {
+    const navigate = useNavigate();
+    const { register, isLoading, error, isAuthenticated } = useAuth();
+    const [localError, setLocalError] = useState<string | null>(null);
+
+    // Redirect if already authenticated
+    useEffect(() => {
+        if (isAuthenticated) {
+            navigate({ to: "/_private/dashboard" });
+        }
+    }, [isAuthenticated, navigate]);
+
     const [perfil, setPerfil] = useState<Perfil>("Aluno");
 
     // Campos comuns
@@ -139,92 +164,100 @@ function CadastroPage() {
     const [telefone, setTelefone] = useState("");
     const [dataNascimento, setDataNascimento] = useState("");
 
-    type Periodo = "MATUTINO" | "VESPERTINO" | "NOTURNO";
     const [periodo, setPeriodo] = useState<Periodo>("MATUTINO");
 
     type AnoEscolarCode =
         | ""
-        | "1F"
-        | "2F"
-        | "3F"
-        | "4F"
-        | "5F"
-        | "6F"
-        | "7F"
-        | "8F"
-        | "9F"
-        | "1M"
-        | "2M"
-        | "3M";
+        | "PRIMEIRO_ANO"
+        | "SEGUNDO_ANO"
+        | "TERCEIRO_ANO";
     const anosEscolares: { value: AnoEscolarCode; label: string }[] = [
-        { value: "1F", label: "1º ano do Fundamental" },
-        { value: "2F", label: "2º ano do Fundamental" },
-        { value: "3F", label: "3º ano do Fundamental" },
-        { value: "4F", label: "4º ano do Fundamental" },
-        { value: "5F", label: "5º ano do Fundamental" },
-        { value: "6F", label: "6º ano do Fundamental" },
-        { value: "7F", label: "7º ano do Fundamental" },
-        { value: "8F", label: "8º ano do Fundamental" },
-        { value: "9F", label: "9º ano do Fundamental" },
-        { value: "1M", label: "1º ano do Ensino Médio" },
-        { value: "2M", label: "2º ano do Ensino Médio" },
-        { value: "3M", label: "3º ano do Ensino Médio" },
+        { value: "PRIMEIRO_ANO", label: "1º ano" },
+        { value: "SEGUNDO_ANO", label: "2º ano" },
+        { value: "TERCEIRO_ANO", label: "3º ano" },
     ];
     const [anoEscolar, setAnoEscolar] = useState<AnoEscolarCode>("");
 
-    type Genero =
-        | ""
-        | "masculino"
-        | "feminino"
-        | "outro"
-        | "prefiro_nao_informar";
-    const generos: { value: Genero; label: string }[] = [
-        { value: "masculino", label: "Masculino" },
-        { value: "feminino", label: "Feminino" },
-        { value: "outro", label: "Outro" },
-        { value: "prefiro_nao_informar", label: "Prefiro não informar" },
+    type GeneroCode = "" | "MASCULINO" | "FEMININO" | "OUTRO";
+    const generos: { value: GeneroCode; label: string }[] = [
+        { value: "MASCULINO", label: "Masculino" },
+        { value: "FEMININO", label: "Feminino" },
+        { value: "OUTRO", label: "Outro" },
     ];
-    const [genero, setGenero] = useState<Genero>("");
+    const [genero, setGenero] = useState<GeneroCode>("");
 
     // ---- EDUCAdOR ----
     const [titulo, setTitulo] = useState("");
-    const [formacao, setFormacao] = useState("");
 
     // ---- GESTOR ----
-    const [matriculaGestor, setMatriculaGestor] = useState("");
     const [cargo, setCargo] = useState("");
 
     function handleSubmit(e: React.FormEvent) {
         e.preventDefault();
+        setLocalError(null);
 
-        const base = { perfil, nome, email, senha };
+        // Validation
+        if (!nome || !email || !senha) {
+            setLocalError("Nome, email e senha são obrigatórios");
+            return;
+        }
 
-        const payload =
-            perfil === "Aluno"
-                ? {
-                      ...base,
-                      cpf,
-                      matricula: matriculaAluno,
-                      telefone,
-                      dataNascimento,
-                      periodo,
-                      anoEscolar,
-                      genero,
-                  }
-                : perfil === "Educador"
-                  ? {
-                        ...base,
-                        titulo,
-                        formacaoAcademica: formacao,
-                    }
-                  : {
-                        ...base,
-                        matricula: matriculaGestor,
-                        cargo,
-                    };
+        const baseData = {
+            nome,
+            email,
+            senha,
+            userType: perfilToUserType[perfil],
+        };
 
-        console.log("Cadastro payload →", payload);
-        // TODO: integrar com back-end
+        if (perfil === "Aluno") {
+            if (!cpf || !matriculaAluno || !telefone || !dataNascimento || !anoEscolar || !genero) {
+                setLocalError("Preencha todos os campos obrigatórios");
+                return;
+            }
+
+            const registroData = {
+                ...baseData,
+                cpf,
+                matricula: matriculaAluno,
+                telefone,
+                dataNascimento,
+                periodo,
+                anoEscolar: anoEscolar as AnoEscolar,
+                genero: genero as Genero,
+            };
+
+            register(registroData).catch(() => {
+                // Error is handled by useAuth
+            });
+        } else if (perfil === "Educador") {
+            if (!titulo) {
+                setLocalError("Título é obrigatório");
+                return;
+            }
+
+            const registroData = {
+                ...baseData,
+                titulo,
+            };
+
+            register(registroData).catch(() => {
+                // Error is handled by useAuth
+            });
+        } else if (perfil === "Gestor") {
+            if (!cargo) {
+                setLocalError("Cargo é obrigatório");
+                return;
+            }
+
+            const registroData = {
+                ...baseData,
+                cargo,
+            };
+
+            register(registroData).catch(() => {
+                // Error is handled by useAuth
+            });
+        }
     }
 
     // Máscaras simples (sem libs)
@@ -261,75 +294,81 @@ function CadastroPage() {
                     </Button>
                 </Typography>
 
+                {(error || localError) && (
+                    <Alert severity="error">{error || localError}</Alert>
+                )}
+
                 <Stack direction="row" spacing={2} alignItems="center">
                     <Typography variant="body1">Perfil:</Typography>
-                    <PerfilSplitButton value={perfil} onChange={setPerfil} />
+                    <PerfilSplitButton value={perfil} onChange={setPerfil} disabled={isLoading} />
                 </Stack>
 
                 <Box component="form" onSubmit={handleSubmit} noValidate>
                     <Stack spacing={2}>
-                        {/* Comuns */}
-                        <TextField
-                            label="Nome completo"
-                            value={nome}
-                            onChange={(e) => setNome(e.target.value)}
-                            fullWidth
-                            required
-                            autoComplete="name"
-                        />
-
-                        <TextField
-                            label="E-mail institucional"
-                            type="email"
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
-                            fullWidth
-                            required
-                            autoComplete="email"
-                            slotProps={{ input: { inputMode: "email" } }}
-                        />
-
-                        <TextField
-                            label="Senha"
-                            type={mostrarSenha ? "text" : "password"}
-                            value={senha}
-                            onChange={(e) => setSenha(e.target.value)}
-                            fullWidth
-                            required
-                            slotProps={{
-                                input: {
-                                    endAdornment: (
-                                        <InputAdornment position="end">
-                                            <IconButton
-                                                aria-label={
-                                                    mostrarSenha
-                                                        ? "Ocultar senha"
-                                                        : "Mostrar senha"
-                                                }
-                                                onClick={() =>
-                                                    setMostrarSenha((s) => !s)
-                                                }
-                                                onMouseDown={(e) =>
-                                                    e.preventDefault()
-                                                }
-                                                edge="end"
-                                            >
-                                                {mostrarSenha ? (
-                                                    <VisibilityOff />
-                                                ) : (
-                                                    <Visibility />
-                                                )}
-                                            </IconButton>
-                                        </InputAdornment>
-                                    ),
-                                    autoComplete: "new-password",
-                                },
-                            }}
-                        />
-
                         {/* Específicos */}
                         {perfil === "Aluno" && (
                             <Stack spacing={2}>
+                                <TextField
+                                    label="Nome completo"
+                                    value={nome}
+                                    onChange={(e) => setNome(e.target.value)}
+                                    fullWidth
+                                    required
+                                    autoComplete="name"
+                                    disabled={isLoading}
+                                />
+
+                                <TextField
+                                    label="E-mail"
+                                    type="email"
+                                    value={email}
+                                    onChange={(e) => setEmail(e.target.value)}
+                                    fullWidth
+                                    required
+                                    autoComplete="email"
+                                    disabled={isLoading}
+                                    slotProps={{ input: { inputMode: "email" } }}
+                                />
+
+                                <TextField
+                                    label="Senha"
+                                    type={mostrarSenha ? "text" : "password"}
+                                    value={senha}
+                                    onChange={(e) => setSenha(e.target.value)}
+                                    fullWidth
+                                    required
+                                    disabled={isLoading}
+                                    slotProps={{
+                                        input: {
+                                            endAdornment: (
+                                                <InputAdornment position="end">
+                                                    <IconButton
+                                                        aria-label={
+                                                            mostrarSenha
+                                                                ? "Ocultar senha"
+                                                                : "Mostrar senha"
+                                                        }
+                                                        onClick={() =>
+                                                            setMostrarSenha((s) => !s)
+                                                        }
+                                                        onMouseDown={(e) =>
+                                                            e.preventDefault()
+                                                        }
+                                                        edge="end"
+                                                        disabled={isLoading}
+                                                    >
+                                                        {mostrarSenha ? (
+                                                            <VisibilityOff />
+                                                        ) : (
+                                                            <Visibility />
+                                                        )}
+                                                    </IconButton>
+                                                </InputAdornment>
+                                            ),
+                                            autoComplete: "new-password",
+                                        },
+                                    }}
+                                />
                                 <TextField
                                     label="CPF"
                                     value={cpf}
@@ -341,6 +380,7 @@ function CadastroPage() {
                                     }}
                                     fullWidth
                                     required
+                                    disabled={isLoading}
                                 />
 
                                 <TextField
@@ -361,9 +401,10 @@ function CadastroPage() {
                                     }}
                                     fullWidth
                                     required
+                                    disabled={isLoading}
                                 />
 
-                                <FormControl>
+                                <FormControl disabled={isLoading}>
                                     <FormLabel id="periodo-label">
                                         Período
                                     </FormLabel>
@@ -393,7 +434,7 @@ function CadastroPage() {
                                     </RadioGroup>
                                 </FormControl>
 
-                                <FormControl fullWidth>
+                                <FormControl fullWidth disabled={isLoading}>
                                     <InputLabel id="ano-label">
                                         Ano escolar
                                     </InputLabel>
@@ -430,9 +471,10 @@ function CadastroPage() {
                                     slotProps={{ input: { inputMode: "tel" } }}
                                     fullWidth
                                     required
+                                    disabled={isLoading}
                                 />
 
-                                <FormControl fullWidth>
+                                <FormControl fullWidth disabled={isLoading}>
                                     <InputLabel id="genero-label">
                                         Gênero
                                     </InputLabel>
@@ -441,7 +483,7 @@ function CadastroPage() {
                                         label="Gênero"
                                         value={genero}
                                         onChange={(e) =>
-                                            setGenero(e.target.value as Genero)
+                                            setGenero(e.target.value as GeneroCode)
                                         }
                                         displayEmpty
                                     >
@@ -466,6 +508,7 @@ function CadastroPage() {
                                     }
                                     fullWidth
                                     required
+                                    disabled={isLoading}
                                     slotProps={{ inputLabel: { shrink: true } }}
                                 />
                             </Stack>
@@ -474,23 +517,116 @@ function CadastroPage() {
                         {perfil === "Educador" && (
                             <Stack spacing={2}>
                                 <TextField
+                                    label="Nome completo"
+                                    value={nome}
+                                    onChange={(e) => setNome(e.target.value)}
+                                    fullWidth
+                                    required
+                                    autoComplete="name"
+                                    disabled={isLoading}
+                                />
+                                <TextField
+                                    label="CPF"
+                                    value={cpf}
+                                    onChange={(e) => setCpf(maskCPF(e.target.value))}
+                                    slotProps={{ input: { inputMode: "numeric" } }}
+                                    fullWidth
+                                    required
+                                    disabled={isLoading}
+                                />
+                                <TextField
+                                    label="E-mail"
+                                    type="email"
+                                    value={email}
+                                    onChange={(e) => setEmail(e.target.value)}
+                                    fullWidth
+                                    required
+                                    autoComplete="email"
+                                    disabled={isLoading}
+                                    slotProps={{ input: { inputMode: "email" } }}
+                                />
+                                <TextField
+                                    label="Telefone"
+                                    value={telefone}
+                                    onChange={(e) => setTelefone(maskPhone(e.target.value))}
+                                    slotProps={{ input: { inputMode: "tel" } }}
+                                    fullWidth
+                                    required
+                                    disabled={isLoading}
+                                />
+                                <FormControl fullWidth disabled={isLoading}>
+                                    <InputLabel id="genero-label">Gênero</InputLabel>
+                                    <Select
+                                        labelId="genero-label"
+                                        label="Gênero"
+                                        value={genero}
+                                        onChange={(e) => setGenero(e.target.value as GeneroCode)}
+                                        displayEmpty
+                                    >
+                                        <MenuItem value="" />
+                                        {generos.map((g) => (
+                                            <MenuItem key={g.value} value={g.value}>
+                                                {g.label}
+                                            </MenuItem>
+                                        ))}
+                                    </Select>
+                                </FormControl>
+                                <TextField
+                                    label="Data de nascimento"
+                                    type="date"
+                                    value={dataNascimento}
+                                    onChange={(e) => setDataNascimento(e.target.value)}
+                                    fullWidth
+                                    required
+                                    disabled={isLoading}
+                                    slotProps={{ inputLabel: { shrink: true } }}
+                                />
+                                <TextField
+                                    label="Senha"
+                                    type={mostrarSenha ? "text" : "password"}
+                                    value={senha}
+                                    onChange={(e) => setSenha(e.target.value)}
+                                    fullWidth
+                                    required
+                                    disabled={isLoading}
+                                    slotProps={{
+                                        input: {
+                                            endAdornment: (
+                                                <InputAdornment position="end">
+                                                    <IconButton
+                                                        aria-label={
+                                                            mostrarSenha
+                                                                ? "Ocultar senha"
+                                                                : "Mostrar senha"
+                                                        }
+                                                        onClick={() =>
+                                                            setMostrarSenha((s) => !s)
+                                                        }
+                                                        onMouseDown={(e) =>
+                                                            e.preventDefault()
+                                                        }
+                                                        edge="end"
+                                                        disabled={isLoading}
+                                                    >
+                                                        {mostrarSenha ? (
+                                                            <VisibilityOff />
+                                                        ) : (
+                                                            <Visibility />
+                                                        )}
+                                                    </IconButton>
+                                                </InputAdornment>
+                                            ),
+                                            autoComplete: "new-password",
+                                        },
+                                    }}
+                                />
+                                <TextField
                                     label="Título (ex.: Doutor, Mestre, Especialista)"
                                     value={titulo}
                                     onChange={(e) => setTitulo(e.target.value)}
                                     fullWidth
                                     required
-                                />
-                                <TextField
-                                    label="Formação acadêmica"
-                                    value={formacao}
-                                    onChange={(e) =>
-                                        setFormacao(e.target.value)
-                                    }
-                                    fullWidth
-                                    required
-                                    multiline
-                                    minRows={3}
-                                    placeholder="Ex.: Licenciatura em Matemática (2015), Mestrado em Educação (2020)"
+                                    disabled={isLoading}
                                 />
                             </Stack>
                         )}
@@ -498,34 +634,21 @@ function CadastroPage() {
                         {perfil === "Gestor" && (
                             <Stack spacing={2}>
                                 <TextField
-                                    label="Matrícula"
-                                    value={matriculaGestor}
-                                    onChange={(e) =>
-                                        setMatriculaGestor(
-                                            e.target.value.replace(/\D/g, ""),
-                                        )
-                                    }
-                                    slotProps={{
-                                        input: { inputMode: "numeric" },
-                                    }}
-                                    fullWidth
-                                    required
-                                />
-                                <TextField
                                     label="Cargo"
                                     value={cargo}
                                     onChange={(e) => setCargo(e.target.value)}
                                     fullWidth
                                     required
+                                    disabled={isLoading}
                                 />
                             </Stack>
                         )}
 
                         <Stack direction="row" spacing={2}>
-                            <Button type="submit" variant="contained">
-                                Criar conta
+                            <Button type="submit" variant="contained" disabled={isLoading}>
+                                {isLoading ? <CircularProgress size={24} /> : "Criar conta"}
                             </Button>
-                            <Button component={Link} to="/" variant="outlined">
+                            <Button component={Link} to="/" variant="outlined" disabled={isLoading}>
                                 Cancelar
                             </Button>
                         </Stack>

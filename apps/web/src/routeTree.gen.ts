@@ -32,6 +32,7 @@ import { Route as PrivateGestorAjudaRouteImport } from './routes/_private/gestor
 import { Route as PrivateGestorAcessibilidadeRouteImport } from './routes/_private/gestor/acessibilidade'
 import { Route as PrivateEstudanteTarefasRouteImport } from './routes/_private/estudante/tarefas'
 import { Route as PrivateEstudantePerfilRouteImport } from './routes/_private/estudante/perfil'
+import { Route as PrivateEstudanteMetricasRouteImport } from './routes/_private/estudante/metricas'
 import { Route as PrivateEstudanteDisciplinasRouteImport } from './routes/_private/estudante/disciplinas'
 import { Route as PrivateEstudanteDisciplinaEspecificaRouteImport } from './routes/_private/estudante/disciplina-especifica'
 import { Route as PrivateEstudanteAjudaRouteImport } from './routes/_private/estudante/ajuda'
@@ -169,6 +170,12 @@ const PrivateEstudantePerfilRoute = PrivateEstudantePerfilRouteImport.update({
   path: '/perfil',
   getParentRoute: () => PrivateEstudanteLayoutRoute,
 } as any)
+const PrivateEstudanteMetricasRoute =
+  PrivateEstudanteMetricasRouteImport.update({
+    id: '/metricas',
+    path: '/metricas',
+    getParentRoute: () => PrivateEstudanteLayoutRoute,
+  } as any)
 const PrivateEstudanteDisciplinasRoute =
   PrivateEstudanteDisciplinasRouteImport.update({
     id: '/disciplinas',
@@ -306,6 +313,7 @@ export interface FileRoutesByFullPath {
   '/estudante/ajuda': typeof PrivateEstudanteAjudaRoute
   '/estudante/disciplina-especifica': typeof PrivateEstudanteDisciplinaEspecificaRoute
   '/estudante/disciplinas': typeof PrivateEstudanteDisciplinasRoute
+  '/estudante/metricas': typeof PrivateEstudanteMetricasRoute
   '/estudante/perfil': typeof PrivateEstudantePerfilRoute
   '/estudante/tarefas': typeof PrivateEstudanteTarefasRoute
   '/gestor/acessibilidade': typeof PrivateGestorAcessibilidadeRoute
@@ -347,6 +355,7 @@ export interface FileRoutesByTo {
   '/estudante/ajuda': typeof PrivateEstudanteAjudaRoute
   '/estudante/disciplina-especifica': typeof PrivateEstudanteDisciplinaEspecificaRoute
   '/estudante/disciplinas': typeof PrivateEstudanteDisciplinasRoute
+  '/estudante/metricas': typeof PrivateEstudanteMetricasRoute
   '/estudante/perfil': typeof PrivateEstudantePerfilRoute
   '/estudante/tarefas': typeof PrivateEstudanteTarefasRoute
   '/gestor/acessibilidade': typeof PrivateGestorAcessibilidadeRoute
@@ -393,6 +402,7 @@ export interface FileRoutesById {
   '/_private/estudante/ajuda': typeof PrivateEstudanteAjudaRoute
   '/_private/estudante/disciplina-especifica': typeof PrivateEstudanteDisciplinaEspecificaRoute
   '/_private/estudante/disciplinas': typeof PrivateEstudanteDisciplinasRoute
+  '/_private/estudante/metricas': typeof PrivateEstudanteMetricasRoute
   '/_private/estudante/perfil': typeof PrivateEstudantePerfilRoute
   '/_private/estudante/tarefas': typeof PrivateEstudanteTarefasRoute
   '/_private/gestor/acessibilidade': typeof PrivateGestorAcessibilidadeRoute
@@ -439,6 +449,7 @@ export interface FileRouteTypes {
     | '/estudante/ajuda'
     | '/estudante/disciplina-especifica'
     | '/estudante/disciplinas'
+    | '/estudante/metricas'
     | '/estudante/perfil'
     | '/estudante/tarefas'
     | '/gestor/acessibilidade'
@@ -480,6 +491,7 @@ export interface FileRouteTypes {
     | '/estudante/ajuda'
     | '/estudante/disciplina-especifica'
     | '/estudante/disciplinas'
+    | '/estudante/metricas'
     | '/estudante/perfil'
     | '/estudante/tarefas'
     | '/gestor/acessibilidade'
@@ -525,6 +537,7 @@ export interface FileRouteTypes {
     | '/_private/estudante/ajuda'
     | '/_private/estudante/disciplina-especifica'
     | '/_private/estudante/disciplinas'
+    | '/_private/estudante/metricas'
     | '/_private/estudante/perfil'
     | '/_private/estudante/tarefas'
     | '/_private/gestor/acessibilidade'
@@ -715,6 +728,13 @@ declare module '@tanstack/react-router' {
       path: '/perfil'
       fullPath: '/estudante/perfil'
       preLoaderRoute: typeof PrivateEstudantePerfilRouteImport
+      parentRoute: typeof PrivateEstudanteLayoutRoute
+    }
+    '/_private/estudante/metricas': {
+      id: '/_private/estudante/metricas'
+      path: '/metricas'
+      fullPath: '/estudante/metricas'
+      preLoaderRoute: typeof PrivateEstudanteMetricasRouteImport
       parentRoute: typeof PrivateEstudanteLayoutRoute
     }
     '/_private/estudante/disciplinas': {
@@ -925,6 +945,7 @@ interface PrivateEstudanteLayoutRouteChildren {
   PrivateEstudanteAjudaRoute: typeof PrivateEstudanteAjudaRoute
   PrivateEstudanteDisciplinaEspecificaRoute: typeof PrivateEstudanteDisciplinaEspecificaRoute
   PrivateEstudanteDisciplinasRoute: typeof PrivateEstudanteDisciplinasRoute
+  PrivateEstudanteMetricasRoute: typeof PrivateEstudanteMetricasRoute
   PrivateEstudantePerfilRoute: typeof PrivateEstudantePerfilRoute
   PrivateEstudanteTarefasRoute: typeof PrivateEstudanteTarefasRoute
   PrivateEstudanteIndexRoute: typeof PrivateEstudanteIndexRoute
@@ -938,6 +959,7 @@ const PrivateEstudanteLayoutRouteChildren: PrivateEstudanteLayoutRouteChildren =
     PrivateEstudanteDisciplinaEspecificaRoute:
       PrivateEstudanteDisciplinaEspecificaRoute,
     PrivateEstudanteDisciplinasRoute: PrivateEstudanteDisciplinasRoute,
+    PrivateEstudanteMetricasRoute: PrivateEstudanteMetricasRoute,
     PrivateEstudantePerfilRoute: PrivateEstudantePerfilRoute,
     PrivateEstudanteTarefasRoute: PrivateEstudanteTarefasRoute,
     PrivateEstudanteIndexRoute: PrivateEstudanteIndexRoute,

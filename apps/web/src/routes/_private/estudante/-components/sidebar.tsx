@@ -5,9 +5,13 @@ import LibraryBooksIcon from "@mui/icons-material/LibraryBooks";
 import LogoutIcon from "@mui/icons-material/Logout";
 import SettingsAccessibilityIcon from "@mui/icons-material/SettingsAccessibility";
 import { Box, IconButton, Tooltip, Typography } from "@mui/material";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { useAuth } from "../../../../lib/hooks/useAuth";
 
 export function EstudanteSidebar() {
+    const { logout } = useAuth();
+    const navigate = useNavigate();
+
     const menu = [
         {
             icon: <HomeIcon />,
@@ -31,9 +35,14 @@ export function EstudanteSidebar() {
         },
     ];
 
+    const handleLogout = () => {
+        logout();
+        navigate({ to: "/" });
+    };
+
     const bottom = [
         { icon: <HelpIcon />, label: "Ajuda", to: "/estudante/ajuda" },
-        { icon: <LogoutIcon />, label: "Sair", to: "/", color: "error.main" },
+        { icon: <LogoutIcon />, label: "Sair", onClick: handleLogout, color: "error.main" },
     ];
 
     return (
@@ -114,48 +123,15 @@ export function EstudanteSidebar() {
             <Box sx={{ flex: 1 }} />
 
             {/* Menu inferior */}
-            {bottom.map((item) => (
+            {bottom.map((item, idx) => (
                 <Tooltip key={item.label} title={item.label} placement="right">
-                    <Box
-                        component={Link}
-                        to={item.to}
-                        sx={{
-                            display: "flex",
-                            flexDirection: "column",
-                            alignItems: "center",
-                            textDecoration: "none",
-                            color: item.color || "text.secondary",
-                            mb: 2,
-                            borderRadius: 2,
-                            px: 1,
-                            py: 0.5,
-                            "&:hover": {
-                                color: item.color
-                                    ? "error.dark"
-                                    : "primary.main",
-                                bgcolor: "action.hover",
-                                transform: "translateY(-2px)",
-                                transition: "all 0.2s ease",
-                            },
-                        }}
+                    <IconButton
+                        color={item.color ? undefined : "primary"}
+                        sx={{ color: item.color }}
+                        onClick={item.onClick ? item.onClick : () => navigate({ to: item.to })}
                     >
-                        <IconButton
-                            color="inherit"
-                            size="large"
-                            sx={{ transition: "color 0.2s ease" }}
-                        >
-                            {item.icon}
-                        </IconButton>
-                        <Typography
-                            variant="caption"
-                            sx={{
-                                fontSize: "0.7rem",
-                                fontWeight: 500,
-                            }}
-                        >
-                            {item.label}
-                        </Typography>
-                    </Box>
+                        {item.icon}
+                    </IconButton>
                 </Tooltip>
             ))}
         </Box>
