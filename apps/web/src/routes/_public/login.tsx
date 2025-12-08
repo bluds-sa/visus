@@ -110,7 +110,7 @@ function LoginPage() {
           Ainda não possui uma conta?{" "}
           <Button
             component={Link}
-            to="/_public/cadastro"
+            to="/cadastro"
             variant="text"
             size="small"
             sx={{ textTransform: "none", px: 0 }}
