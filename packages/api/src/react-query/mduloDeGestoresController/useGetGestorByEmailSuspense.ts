@@ -3,9 +3,9 @@
 * Do not edit manually.
 */
 
-import fetch from "@kubb/plugin-client/clients/axios";
+import fetch from "../client";
+import type { RequestConfig, ResponseErrorConfig } from "../client";
 import type { GetGestorByEmailQueryRequest, GetGestorByEmailQueryResponse, GetGestorByEmail400, GetGestorByEmail404 } from "../../models/GetGestorByEmail.ts";
-import type { RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
 import type { QueryKey, QueryClient, UseSuspenseQueryOptions, UseSuspenseQueryResult } from "@tanstack/react-query";
 import { getGestorByEmail } from "../../client/getGestorByEmail.ts";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";

@@ -3,9 +3,9 @@
 * Do not edit manually.
 */
 
-import fetch from "@kubb/plugin-client/clients/axios";
+import fetch from "../client";
+import type { RequestConfig, ResponseErrorConfig } from "../client";
 import type { GetPerfilByIdQueryResponse, GetPerfilByIdPathParams, GetPerfilById404 } from "../../models/GetPerfilById.ts";
-import type { RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
 import type { QueryKey, QueryClient, QueryObserverOptions, UseQueryResult } from "@tanstack/react-query";
 import { getPerfilById } from "../../client/getPerfilById.ts";
 import { queryOptions, useQuery } from "@tanstack/react-query";

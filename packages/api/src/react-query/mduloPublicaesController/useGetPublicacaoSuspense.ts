@@ -3,9 +3,9 @@
 * Do not edit manually.
 */
 
-import fetch from "@kubb/plugin-client/clients/axios";
+import fetch from "../client";
+import type { RequestConfig, ResponseErrorConfig } from "../client";
 import type { GetPublicacaoQueryResponse, GetPublicacaoPathParams, GetPublicacao404 } from "../../models/GetPublicacao.ts";
-import type { RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
 import type { QueryKey, QueryClient, UseSuspenseQueryOptions, UseSuspenseQueryResult } from "@tanstack/react-query";
 import { getPublicacao } from "../../client/getPublicacao.ts";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";

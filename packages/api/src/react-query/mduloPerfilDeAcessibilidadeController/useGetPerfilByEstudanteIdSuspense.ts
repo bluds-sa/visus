@@ -3,9 +3,9 @@
 * Do not edit manually.
 */
 
-import fetch from "@kubb/plugin-client/clients/axios";
+import fetch from "../client";
+import type { RequestConfig, ResponseErrorConfig } from "../client";
 import type { GetPerfilByEstudanteIdQueryResponse, GetPerfilByEstudanteIdPathParams, GetPerfilByEstudanteId404 } from "../../models/GetPerfilByEstudanteId.ts";
-import type { RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
 import type { QueryKey, QueryClient, UseSuspenseQueryOptions, UseSuspenseQueryResult } from "@tanstack/react-query";
 import { getPerfilByEstudanteId } from "../../client/getPerfilByEstudanteId.ts";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";

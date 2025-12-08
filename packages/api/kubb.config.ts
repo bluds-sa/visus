@@ -26,7 +26,7 @@ export default defineConfig({
       output: { path: 'models' },
     }),
     pluginClient({
-      output: { path: 'client' },
+      output: { path: 'client' },  // <= Gera o client com "createClient"
       // Por padrão usa Axios. Para Fetch, troque para: client: 'fetch'
       client: 'axios',
       // Você pode forçar um baseURL (senão herda do server do OpenAPI):
@@ -36,6 +36,8 @@ export default defineConfig({
       output: { path: 'react-query' },
       // Agrupa por "tag" do OpenAPI (facilita imports):
       group: { type: 'tag' },
+      // Faz os hooks usarem o client gerado acima (sem precisar passar baseUrl toda hora)
+      client: { importPath: '../client' },
       // Se quiser que os hooks retornem data tipada via Zod:
       // parser: 'zod',
     }),

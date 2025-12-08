@@ -3,9 +3,9 @@
 * Do not edit manually.
 */
 
-import fetch from "@kubb/plugin-client/clients/axios";
+import fetch from "../client";
+import type { RequestConfig, ResponseErrorConfig } from "../client";
 import type { RemoveTarefaMutationResponse, RemoveTarefaPathParams } from "../../models/RemoveTarefa.ts";
-import type { RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
 import type { UseMutationOptions, UseMutationResult, QueryClient } from "@tanstack/react-query";
 import { removeTarefa } from "../../client/removeTarefa.ts";
 import { mutationOptions, useMutation } from "@tanstack/react-query";

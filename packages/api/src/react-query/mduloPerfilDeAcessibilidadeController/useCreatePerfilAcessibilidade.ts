@@ -3,9 +3,9 @@
 * Do not edit manually.
 */
 
-import fetch from "@kubb/plugin-client/clients/axios";
+import fetch from "../client";
+import type { RequestConfig, ResponseErrorConfig } from "../client";
 import type { CreatePerfilAcessibilidadeMutationRequest, CreatePerfilAcessibilidadeMutationResponse, CreatePerfilAcessibilidadeQueryParams, CreatePerfilAcessibilidade400, CreatePerfilAcessibilidade404 } from "../../models/CreatePerfilAcessibilidade.ts";
-import type { RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
 import type { UseMutationOptions, UseMutationResult, QueryClient } from "@tanstack/react-query";
 import { createPerfilAcessibilidade } from "../../client/createPerfilAcessibilidade.ts";
 import { mutationOptions, useMutation } from "@tanstack/react-query";

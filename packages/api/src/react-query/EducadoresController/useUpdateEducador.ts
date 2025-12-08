@@ -3,9 +3,9 @@
 * Do not edit manually.
 */
 
-import fetch from "@kubb/plugin-client/clients/axios";
+import fetch from "../client";
+import type { RequestConfig, ResponseErrorConfig } from "../client";
 import type { UpdateEducadorMutationRequest, UpdateEducadorMutationResponse, UpdateEducadorPathParams, UpdateEducador404, UpdateEducador409 } from "../../models/UpdateEducador.ts";
-import type { RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
 import type { UseMutationOptions, UseMutationResult, QueryClient } from "@tanstack/react-query";
 import { updateEducador } from "../../client/updateEducador.ts";
 import { mutationOptions, useMutation } from "@tanstack/react-query";

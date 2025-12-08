@@ -3,9 +3,9 @@
 * Do not edit manually.
 */
 
-import fetch from "@kubb/plugin-client/clients/axios";
+import fetch from "../client";
+import type { RequestConfig, ResponseErrorConfig } from "../client";
 import type { ObterComentariosDaPublicacaoQueryResponse, ObterComentariosDaPublicacaoQueryParams, ObterComentariosDaPublicacao404 } from "../../models/ObterComentariosDaPublicacao.ts";
-import type { RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
 import type { QueryKey, QueryClient, QueryObserverOptions, UseQueryResult } from "@tanstack/react-query";
 import { obterComentariosDaPublicacao } from "../../client/obterComentariosDaPublicacao.ts";
 import { queryOptions, useQuery } from "@tanstack/react-query";

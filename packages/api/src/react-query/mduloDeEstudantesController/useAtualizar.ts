@@ -3,9 +3,9 @@
 * Do not edit manually.
 */
 
-import fetch from "@kubb/plugin-client/clients/axios";
+import fetch from "../client";
+import type { RequestConfig, ResponseErrorConfig } from "../client";
 import type { AtualizarMutationRequest, AtualizarMutationResponse, AtualizarPathParams, Atualizar400, Atualizar404 } from "../../models/Atualizar.ts";
-import type { RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
 import type { UseMutationOptions, UseMutationResult, QueryClient } from "@tanstack/react-query";
 import { atualizar } from "../../client/atualizar.ts";
 import { mutationOptions, useMutation } from "@tanstack/react-query";

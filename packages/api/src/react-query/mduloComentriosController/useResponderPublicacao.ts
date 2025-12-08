@@ -3,9 +3,9 @@
 * Do not edit manually.
 */
 
-import fetch from "@kubb/plugin-client/clients/axios";
+import fetch from "../client";
+import type { RequestConfig, ResponseErrorConfig } from "../client";
 import type { ResponderPublicacaoMutationRequest, ResponderPublicacaoMutationResponse, ResponderPublicacaoQueryParams, ResponderPublicacao404, ResponderPublicacao409 } from "../../models/ResponderPublicacao.ts";
-import type { RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
 import type { UseMutationOptions, UseMutationResult, QueryClient } from "@tanstack/react-query";
 import { responderPublicacao } from "../../client/responderPublicacao.ts";
 import { mutationOptions, useMutation } from "@tanstack/react-query";

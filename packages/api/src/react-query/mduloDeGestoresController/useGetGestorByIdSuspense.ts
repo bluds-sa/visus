@@ -3,9 +3,9 @@
 * Do not edit manually.
 */
 
-import fetch from "@kubb/plugin-client/clients/axios";
+import fetch from "../client";
+import type { RequestConfig, ResponseErrorConfig } from "../client";
 import type { GetGestorByIdQueryResponse, GetGestorByIdPathParams, GetGestorById400, GetGestorById404 } from "../../models/GetGestorById.ts";
-import type { RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
 import type { QueryKey, QueryClient, UseSuspenseQueryOptions, UseSuspenseQueryResult } from "@tanstack/react-query";
 import { getGestorById } from "../../client/getGestorById.ts";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";

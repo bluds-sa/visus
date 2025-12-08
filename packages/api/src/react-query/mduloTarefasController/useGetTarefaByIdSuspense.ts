@@ -3,9 +3,9 @@
 * Do not edit manually.
 */
 
-import fetch from "@kubb/plugin-client/clients/axios";
+import fetch from "../client";
+import type { RequestConfig, ResponseErrorConfig } from "../client";
 import type { GetTarefaByIdQueryResponse, GetTarefaByIdPathParams } from "../../models/GetTarefaById.ts";
-import type { RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
 import type { QueryKey, QueryClient, UseSuspenseQueryOptions, UseSuspenseQueryResult } from "@tanstack/react-query";
 import { getTarefaById } from "../../client/getTarefaById.ts";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";

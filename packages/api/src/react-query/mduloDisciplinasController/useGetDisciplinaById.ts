@@ -3,9 +3,9 @@
 * Do not edit manually.
 */
 
-import fetch from "@kubb/plugin-client/clients/axios";
+import fetch from "../client";
+import type { RequestConfig, ResponseErrorConfig } from "../client";
 import type { GetDisciplinaByIdQueryResponse, GetDisciplinaByIdPathParams, GetDisciplinaById404 } from "../../models/GetDisciplinaById.ts";
-import type { RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
 import type { QueryKey, QueryClient, QueryObserverOptions, UseQueryResult } from "@tanstack/react-query";
 import { getDisciplinaById } from "../../client/getDisciplinaById.ts";
 import { queryOptions, useQuery } from "@tanstack/react-query";

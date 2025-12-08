@@ -5,7 +5,8 @@
   "type": "module",
   "main": "./src/index.ts",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./client": "./src/client/index.ts"
   },
   "types": "./src/index.ts",
   "files": [
@@ -14,7 +15,7 @@
   "devDependencies": {
     "@kubb/cli": "^4.8.1",
     "@kubb/core": "^4.8.1",
-    "@kubb/plugin-client": "^4.8.1",
+    "@kubb/plugin-client": "^4.9.0",
     "@kubb/plugin-oas": "^4.8.1",
     "@kubb/plugin-react-query": "^4.8.1",
     "@kubb/plugin-ts": "^4.8.1",
