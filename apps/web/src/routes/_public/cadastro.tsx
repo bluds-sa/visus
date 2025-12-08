@@ -69,18 +69,18 @@ const maskPhone = (v: string) =>
 
 // opções mostradas no UI (valores iguais às chaves dos enums do backend)
 const anosEscolares = [
-  { label: "1º Fundamental", value: "FUNDAMENTAL_1" },
-  { label: "2º Fundamental", value: "FUNDAMENTAL_2" },
-  { label: "3º Fundamental", value: "FUNDAMENTAL_3" },
-  { label: "4º Fundamental", value: "FUNDAMENTAL_4" },
-  { label: "5º Fundamental", value: "FUNDAMENTAL_5" },
-  { label: "6º Fundamental", value: "FUNDAMENTAL_6" },
-  { label: "7º Fundamental", value: "FUNDAMENTAL_7" },
-  { label: "8º Fundamental", value: "FUNDAMENTAL_8" },
-  { label: "9º Fundamental", value: "FUNDAMENTAL_9" },
-  { label: "1º Médio", value: "MEDIO_1" },
-  { label: "2º Médio", value: "MEDIO_2" },
-  { label: "3º Médio", value: "MEDIO_3" },
+  { label: "1º Fundamental", value: "PRIMEIRO_ANO" },
+  { label: "2º Fundamental", value: "SEGUNDO_ANO" },
+  { label: "3º Fundamental", value: "TERCEIRO_ANO" },
+  { label: "4º Fundamental", value: "QUARTO_ANO" },
+  { label: "5º Fundamental", value: "QUINTO_ANO" },
+  { label: "6º Fundamental", value: "SEXTO_ANO" },
+  { label: "7º Fundamental", value: "SETIMO_ANO" },
+  { label: "8º Fundamental", value: "OITAVO_ANO" },
+  { label: "9º Fundamental", value: "NONO_ANO" },
+  { label: "1º Médio", value: "PRIMEIO_ANO_EM" },
+  { label: "2º Médio", value: "SEGUNDO_ANO_EM" },
+  { label: "3º Médio", value: "TERCEIRO_ANO_EM" },
 ] as const;
 
 const generos = [
@@ -199,7 +199,7 @@ function CadastroPage() {
     mutation: {
       onSuccess: () => {
         // redireciona após sucesso
-        navigate({ to: "/_public/login" });
+        navigate({ to: "/login" });
       },
     },
   });
