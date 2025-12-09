@@ -17,15 +17,16 @@ import {
 import { Link } from "@tanstack/react-router";
 import * as React from "react";
 import { useColorMode } from "../../../theme-toggle";
+import { useAuth } from "../../../contexts/AuthContext";
 import { RoleContext } from "./main-layout";
 
 export function NavBar() {
     const theme = useTheme();
     const paletteMode = theme.palette.mode;
     const { toggle } = useColorMode();
+    const { user } = useAuth();
 
-    const user = JSON.parse(localStorage.getItem("user") || "{}");
-    const userName = user.name || "Usuário";
+    const userName = user?.nome || "Usuário";
 
     const [avatarSrc, setAvatarSrc] = React.useState<string | undefined>(
         undefined,

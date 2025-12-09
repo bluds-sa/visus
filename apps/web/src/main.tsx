@@ -3,11 +3,10 @@ import { StrictMode } from "react";
 import ReactDOM from "react-dom/client";
 import { routeTree } from "./routeTree.gen";
 import { ThemeRoot } from "./theme-toggle";
+import { setupApiClient } from "./config/api-setup";
 
-// 👉 Defina o baseURL global para todas as funções geradas (Axios)
-import axios from "axios";
-axios.defaults.baseURL =
-  import.meta.env.VITE_API_URL ?? "http://localhost:8080";
+// ✅ Configure API client with authentication interceptors
+setupApiClient();
 
 // ✅ React Query (cache/fetch de dados)
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";

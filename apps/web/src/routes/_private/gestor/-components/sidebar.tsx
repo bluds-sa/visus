@@ -10,7 +10,7 @@ import SettingsAccessibilityIcon from "@mui/icons-material/SettingsAccessibility
 import SummarizeIcon from "@mui/icons-material/Summarize";
 import { Box, IconButton, Tooltip, Typography } from "@mui/material";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useAuth } from "../../../../lib/hooks/useAuth";
+import { useAuth } from "../../../../contexts/AuthContext";
 import { useState } from "react";
 
 export function GestorSidebar() {

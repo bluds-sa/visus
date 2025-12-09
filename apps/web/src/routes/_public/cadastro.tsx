@@ -32,8 +32,7 @@ import * as React from "react";
 
 // 👇 imports vindos do Kubb (@visus/api)
 import {
-  useRegister,                 // hook React Query
-  register,                    // função "crua" (opcional; ver comentário no submit)
+  useRegister,
   registerDTOGeneroEnum,
   registerDTOPeriodoEnum,
   registerDTOAnoEscolarEnum,
@@ -44,14 +43,12 @@ import {
 type Perfil = "Aluno" | "Educador" | "Gestor";
 const perfis: Perfil[] = ["Aluno", "Educador", "Gestor"];
 
-// mapeia Perfil → enum do backend
 const perfilToUserType: Record<Perfil, keyof typeof registerDTOUserTypeEnum> = {
   Aluno: "ESTUDANTE",
   Educador: "EDUCADOR",
   Gestor: "GESTOR",
 };
 
-// utilitários de máscara (mantive como você já usa)
 const maskCPF = (v: string) =>
   v
     .replace(/\D/g, "")
@@ -67,20 +64,19 @@ const maskPhone = (v: string) =>
     .replace(/^(\d{2})(\d)/g, "($1) $2")
     .replace(/(\d{5})(\d{1,4})$/, "$1-$2");
 
-// opções mostradas no UI (valores iguais às chaves dos enums do backend)
 const anosEscolares = [
-  { label: "1º Fundamental", value: "PRIMEIRO_ANO" },
-  { label: "2º Fundamental", value: "SEGUNDO_ANO" },
-  { label: "3º Fundamental", value: "TERCEIRO_ANO" },
-  { label: "4º Fundamental", value: "QUARTO_ANO" },
-  { label: "5º Fundamental", value: "QUINTO_ANO" },
-  { label: "6º Fundamental", value: "SEXTO_ANO" },
-  { label: "7º Fundamental", value: "SETIMO_ANO" },
-  { label: "8º Fundamental", value: "OITAVO_ANO" },
-  { label: "9º Fundamental", value: "NONO_ANO" },
-  { label: "1º Médio", value: "PRIMEIO_ANO_EM" },
-  { label: "2º Médio", value: "SEGUNDO_ANO_EM" },
-  { label: "3º Médio", value: "TERCEIRO_ANO_EM" },
+  { label: "1º Fundamental", value: registerDTOAnoEscolarEnum.PRIMEIRO_ANO },
+  { label: "2º Fundamental", value: registerDTOAnoEscolarEnum.SEGUNDO_ANO },
+  { label: "3º Fundamental", value: registerDTOAnoEscolarEnum.TERCEIRO_ANO },
+  { label: "4º Fundamental", value: registerDTOAnoEscolarEnum.QUARTO_ANO },
+  { label: "5º Fundamental", value: registerDTOAnoEscolarEnum.QUINTO_ANO },
+  { label: "6º Fundamental", value: registerDTOAnoEscolarEnum.SEXTO_ANO },
+  { label: "7º Fundamental", value: registerDTOAnoEscolarEnum.SETIMO_ANO },
+  { label: "8º Fundamental", value: registerDTOAnoEscolarEnum.OITAVO_ANO },
+  { label: "9º Fundamental", value: registerDTOAnoEscolarEnum.NONO_ANO },
+  { label: "1º Médio", value: registerDTOAnoEscolarEnum.PRIMEIO_ANO_EM },
+  { label: "2º Médio", value: registerDTOAnoEscolarEnum.SEGUNDO_ANO_EM },
+  { label: "3º Médio", value: registerDTOAnoEscolarEnum.TERCEIRO_ANO_EM },
 ] as const;
 
 const generos = [
@@ -190,19 +186,13 @@ function PerfilSplitButton({
 function CadastroPage() {
   const navigate = useNavigate();
 
-  // hook do Kubb (React Query)
+  // ❌ antes: tinha onSuccess sempre indo pro /login
+  // ✅ agora: vamos controlar o redirect manualmente no handleSubmit
   const {
     mutateAsync: doRegister,
     isPending: isLoading,
     error,
-  } = useRegister({
-    mutation: {
-      onSuccess: () => {
-        // redireciona após sucesso
-        navigate({ to: "/login" });
-      },
-    },
-  });
+  } = useRegister();
 
   const [localError, setLocalError] = React.useState<string | null>(null);
 
@@ -214,7 +204,7 @@ function CadastroPage() {
   const [senha, setSenha] = React.useState("");
   const [mostrarSenha, setMostrarSenha] = React.useState(false);
 
-  // aluno
+  // aluno + educador + gestor (compartilhados)
   const [cpf, setCpf] = React.useState("");
   const [matriculaAluno, setMatriculaAluno] = React.useState("");
   const [telefone, setTelefone] = React.useState("");
@@ -225,10 +215,8 @@ function CadastroPage() {
 
   // educador
   const [titulo, setTitulo] = React.useState("");
-  const [formacaoAcademica, setFormacaoAcademica] = React.useState("");
 
   // gestor
-  const [matriculaGestor, setMatriculaGestor] = React.useState("");
   const [cargo, setCargo] = React.useState("");
 
   const canSubmitCommon = nome.trim() && email.trim() && senha.trim();
@@ -242,7 +230,6 @@ function CadastroPage() {
       return;
     }
 
-    // base do DTO
     const dtoBase: Partial<RegisterDTO> = {
       nome: nome.trim(),
       email: email.trim(),
@@ -262,46 +249,52 @@ function CadastroPage() {
         cpf,
         matricula: Number(matriculaAluno),
         telefone,
-        dataNascimento, // string "YYYY-MM-DD"
+        dataNascimento,
         periodo: registerDTOPeriodoEnum[periodo],
         anoEscolar: registerDTOAnoEscolarEnum[anoEscolar],
         genero: registerDTOGeneroEnum[genero],
       } as RegisterDTO;
     } else if (perfil === "Educador") {
-      if (!cpf || !titulo) {
-        setLocalError("Preencha CPF e Título para Educador.");
+      if (!cpf || !telefone || !dataNascimento || !genero || !titulo) {
+        setLocalError("Preencha CPF, telefone, gênero, data de nascimento e título para Educador.");
         return;
       }
       dto = {
         ...dtoBase,
         cpf,
+        telefone,
+        dataNascimento,
+        genero: registerDTOGeneroEnum[genero],
         titulo,
-        formacaoAcademica: formacaoAcademica || undefined,
       } as RegisterDTO;
     } else {
-      // Gestor
-      if (!matriculaGestor || !cargo) {
-        setLocalError("Preencha Matrícula e Cargo para Gestor.");
+      // Gestor – sem matrícula
+      if (!cpf || !telefone || !dataNascimento || !genero || !cargo) {
+        setLocalError("Preencha CPF, telefone, gênero, data de nascimento e cargo para Gestor.");
         return;
       }
       dto = {
         ...dtoBase,
-        matricula: Number(matriculaGestor),
+        cpf,
+        telefone,
+        dataNascimento,
+        genero: registerDTOGeneroEnum[genero],
         cargo,
       } as RegisterDTO;
     }
 
-    // ✅ usando React Query (hook)
-    await doRegister({ data: dto }).catch(() => {
-      /* erro já cai no `error` do hook */
-    });
-
-    /* ❗ Alternativa sem React Query (cliente “cru”):
     try {
-      await register({ data: dto });
-      navigate({ to: "/_public/login" });
-    } catch (e) {}
-    */
+      await doRegister({ data: dto });
+
+      // ✅ pós-sucesso: redireciono dependendo do perfil
+      if (perfil === "Gestor") {
+        navigate({ to: "/gestor/instituicao/criar" });
+      } else {
+        navigate({ to: "/login" });
+      }
+    } catch {
+      // erro já cai no `error` do hook; não fazemos nada aqui
+    }
   }
 
   const apiError = (error as any)?.message ?? null;
@@ -484,19 +477,52 @@ function CadastroPage() {
                   disabled={isLoading}
                   slotProps={{ input: { inputMode: "numeric" } }}
                 />
+
+                <TextField
+                  label="Telefone"
+                  value={telefone}
+                  onChange={(e) => setTelefone(maskPhone(e.target.value))}
+                  fullWidth
+                  required
+                  disabled={isLoading}
+                  slotProps={{ input: { inputMode: "tel" } }}
+                />
+
+                <FormControl fullWidth required disabled={isLoading}>
+                  <FormLabel>Gênero</FormLabel>
+                  <Select
+                    value={genero}
+                    onChange={(e) => setGenero(e.target.value as any)}
+                    displayEmpty
+                  >
+                    <MenuItem value="">
+                      <em>Selecione…</em>
+                    </MenuItem>
+                    {generos.map((g) => (
+                      <MenuItem key={g.value} value={g.value}>
+                        {g.label}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+
+                <TextField
+                  label="Data de nascimento"
+                  type="date"
+                  value={dataNascimento}
+                  onChange={(e) => setDataNascimento(e.target.value)}
+                  fullWidth
+                  required
+                  disabled={isLoading}
+                  slotProps={{ inputLabel: { shrink: true } }}
+                />
+
                 <TextField
                   label="Título"
                   value={titulo}
                   onChange={(e) => setTitulo(e.target.value)}
                   fullWidth
                   required
-                  disabled={isLoading}
-                />
-                <TextField
-                  label="Formação acadêmica"
-                  value={formacaoAcademica}
-                  onChange={(e) => setFormacaoAcademica(e.target.value)}
-                  fullWidth
                   disabled={isLoading}
                 />
               </Stack>
@@ -506,14 +532,54 @@ function CadastroPage() {
             {perfil === "Gestor" && (
               <Stack spacing={2}>
                 <TextField
-                  label="Matrícula"
-                  value={matriculaGestor}
-                  onChange={(e) => setMatriculaGestor(e.target.value.replace(/\D/g, ""))}
+                  label="CPF"
+                  value={cpf}
+                  onChange={(e) => setCpf(maskCPF(e.target.value))}
                   fullWidth
                   required
                   disabled={isLoading}
                   slotProps={{ input: { inputMode: "numeric" } }}
                 />
+
+                <TextField
+                  label="Telefone"
+                  value={telefone}
+                  onChange={(e) => setTelefone(maskPhone(e.target.value))}
+                  fullWidth
+                  required
+                  disabled={isLoading}
+                  slotProps={{ input: { inputMode: "tel" } }}
+                />
+
+                <FormControl fullWidth required disabled={isLoading}>
+                  <FormLabel>Gênero</FormLabel>
+                  <Select
+                    value={genero}
+                    onChange={(e) => setGenero(e.target.value as any)}
+                    displayEmpty
+                  >
+                    <MenuItem value="">
+                      <em>Selecione…</em>
+                    </MenuItem>
+                    {generos.map((g) => (
+                      <MenuItem key={g.value} value={g.value}>
+                        {g.label}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+
+                <TextField
+                  label="Data de nascimento"
+                  type="date"
+                  value={dataNascimento}
+                  onChange={(e) => setDataNascimento(e.target.value)}
+                  fullWidth
+                  required
+                  disabled={isLoading}
+                  slotProps={{ inputLabel: { shrink: true } }}
+                />
+
                 <TextField
                   label="Cargo"
                   value={cargo}
@@ -538,7 +604,7 @@ function CadastroPage() {
 
         <Typography color="text.secondary" variant="body2">
           Já possui conta?{" "}
-          <Button component={Link} to="/_public/login" size="small">
+          <Button component={Link} to="/login" size="small">
             Entrar
           </Button>
         </Typography>
