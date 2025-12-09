@@ -29,6 +29,8 @@ function EstudanteAjustes() {
     } = useBuscarPorId(estudanteId, {
         query: {
             enabled: estudanteId > 0,
+            refetchOnWindowFocus: false,
+            refetchOnReconnect: false,
         },
     });
 
