@@ -9,6 +9,7 @@ import {
     Typography,
 } from "@mui/material";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useAuth } from "../../../contexts/AuthContext";
 
 export const Route = createFileRoute("/_private/estudante/")({
     component: EstudanteHome,
@@ -28,6 +29,8 @@ const sampleAssignments = [
 ];
 
 export default function EstudanteHome() {
+    const { user }  = useAuth()
+
     const totalClasses = sampleClasses.length;
     const assignmentsOpen = sampleAssignments.filter(
         (a) => a.status === "open",
@@ -42,7 +45,7 @@ export default function EstudanteHome() {
     return (
         <Box sx={{ p: 4 }}>
             <Typography variant="h4" sx={{ mb: 2 }}>
-                Bem-vindo, Gustavo
+                Bem-vindo, {user?.nome?.split(" ")[0] ?? "Aluno"}
             </Typography>
 
             <Typography color="text.secondary" sx={{ mb: 3 }}>

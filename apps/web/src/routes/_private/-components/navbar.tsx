@@ -27,6 +27,7 @@ export function NavBar() {
     const { user } = useAuth();
 
     const userName = user?.nome || "Usuário";
+    const instituicao = user?.instituicao?.nome || "Não vinculado a instituição";
 
     const [avatarSrc, setAvatarSrc] = React.useState<string | undefined>(
         undefined,
@@ -97,7 +98,7 @@ export function NavBar() {
                 >
                     <ApartmentIcon sx={{ color: "text.primary" }} />
                     <Typography variant="body1" sx={{ fontWeight: 500 }}>
-                        Instituição
+                        {instituicao}
                     </Typography>
                 </Box>
 

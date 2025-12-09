@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { useLogin } from '@visus/api';
-import type { LoginMutationRequest, LoginMutationResponse } from '@visus/api';
+import type { InstituicaoDetailsDTO, LoginMutationRequest, LoginMutationResponse } from '@visus/api';
 import { authStorage, isTokenExpired } from '../lib/api/auth';
 
 interface User {
@@ -9,6 +9,7 @@ interface User {
   email: string;
   roles?: string[];
   userType?: string;
+  instituicao?: InstituicaoDetailsDTO | null;
 }
 
 interface AuthContextType {
