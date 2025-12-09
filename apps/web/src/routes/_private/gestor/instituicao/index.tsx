@@ -17,6 +17,7 @@ import {
     Typography,
 } from "@mui/material";
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
+import { useAuth } from "../../../../lib/hooks/useAuth";
 import * as React from "react";
 
 export const Route = createFileRoute("/_private/gestor/instituicao/")({
@@ -76,35 +77,11 @@ type Instituicao = {
 
 function InstituicaoPage() {
     const router = useRouter();
-    const [instituicao, setInstituicao] = React.useState<
-        Instituicao | null | undefined
-    >(undefined);
+    const { user } = useAuth();
+    // user.instituicao is either null or an object
+    const instituicao = user?.instituicao ?? null;
 
-    React.useEffect(() => {
-        // TODO: trocar por GET real
-        const hasInstitution = true; // mude para false para ver o estado "vazio"
-        if (hasInstitution) {
-            setInstituicao({
-                nome: "Colégio Visus",
-                telefone: "11987654321",
-                cnpj: "12345678000190",
-                email: "contato@colegiovisus.edu.br",
-                endereco: {
-                    logradouro: "Rua das Palmeiras",
-                    numero: "123",
-                    bairro: "Centro",
-                    cidade: "São Paulo",
-                    estado: "SP",
-                    cep: "01001000",
-                },
-            });
-        } else {
-            setInstituicao(null);
-        }
-    }, []);
-
-    const goEditar = () =>
-        router.navigate({ to: "/gestor/instituicao/editar" });
+    const goEditar = () => router.navigate({ to: "/gestor/instituicao/editar" });
     const goCriar = () => router.navigate({ to: "/gestor/instituicao/criar" });
 
     return (
