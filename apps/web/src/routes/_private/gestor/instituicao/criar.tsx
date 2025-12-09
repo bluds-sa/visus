@@ -147,7 +147,7 @@ function NovaInstituicaoPage() {
 
                 
                 // redirecionar ou mostrar mensagem de sucesso
-                router.navigate({ to: "/gestor/instituicoes" });
+                router.navigate({ to: "/gestor/instituicao" });
             } catch (error) {
                 console.error("Erro ao criar instituição:", error);
                 // mostrar toast ou alerta
