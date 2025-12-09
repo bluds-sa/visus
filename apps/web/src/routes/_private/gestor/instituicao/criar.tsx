@@ -10,8 +10,10 @@ import {
     TextField,
     Typography,
 } from "@mui/material";
-import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
 import * as React from "react";
+import { createInstituicao, useCreateInstituicao } from "@visus/api";
+import { authStorage } from "../../../../lib/api/auth";
 
 export const Route = createFileRoute("/_private/gestor/instituicao/criar")({
     component: NovaInstituicaoPage,
@@ -82,6 +84,7 @@ const UFs = [
     "TO",
 ];
 
+
 // ---------- Página ----------
 function NovaInstituicaoPage() {
     const router = useRouter();
@@ -110,30 +113,47 @@ function NovaInstituicaoPage() {
         estado.trim() &&
         cep.trim();
 
-    function handleSubmit(e: React.FormEvent) {
-        e.preventDefault();
+        async function handleSubmit(e: React.FormEvent) {
+            e.preventDefault();
+        
+            const payload = {
+                nome: nome.trim(),
+                telefone: onlyDigits(telefone),
+                cnpj: onlyDigits(cnpj),
+                email: email.trim(),
+                endereco: {
+                    logradouro: logradouro.trim(),
+                    numero: numero.trim(),
+                    bairro: bairro.trim(),
+                    cidade: cidade.trim(),
+                    estado: estado.trim(),
+                    cep: onlyDigits(cep),
+                },
+            };
 
-        const payload = {
-            nome: nome.trim(),
-            telefone: onlyDigits(telefone),
-            cnpj: onlyDigits(cnpj),
-            email: email.trim(),
-            endereco: {
-                logradouro: logradouro.trim(),
-                numero: numero.trim(),
-                bairro: bairro.trim(),
-                cidade: cidade.trim(),
-                estado: estado.trim(),
-                cep: onlyDigits(cep),
-            },
-        };
+            const token = authStorage.getToken();
+            if (!token) {
+                console.error("Usuário não autenticado!");
+                return;
+            }
+        
+            try {
+                const response = await createInstituicao(payload, {
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                    },
+                });
+                console.log("Instituição criada:", response);
 
-        // TODO: POST /instituicao
-        console.log("CRIAR INSTITUIÇÃO:", payload);
-
-        // Ajuste o destino conforme seu fluxo
-        router.navigate({ to: "/gestor" });
-    }
+                
+                // redirecionar ou mostrar mensagem de sucesso
+                router.navigate({ to: "/gestor/instituicoes" });
+            } catch (error) {
+                console.error("Erro ao criar instituição:", error);
+                // mostrar toast ou alerta
+            }
+        }
+        
 
     return (
         <Container maxWidth={false} disableGutters sx={{ py: 4 }}>
