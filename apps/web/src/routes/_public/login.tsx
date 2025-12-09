@@ -15,37 +15,7 @@ import {
 } from "@mui/material";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import * as React from "react";
-
-// =========================
-// 🔌 INTEGRAÇÃO COM A API
-// =========================
-
-// (A) — KUBB (quando os hooks gerados existirem, descomente e use)
-// import { useAuthLoginMutation } from "@visus/api/react-query"; // <— ajuste o nome conforme o gerado
-// import { setClient } from "@visus/api/client";
-// setClient({ baseUrl: import.meta.env.VITE_API_URL ?? "http://localhost:8080" });
-
-// (B) — FETCH DIRETO (habilitado por padrão)
-const API_BASE = import.meta.env.VITE_API_URL ?? "http://localhost:8080";
-async function loginViaFetch(params: { email: string; senha: string }) {
-  const res = await fetch(`${API_BASE}/auth/login`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(params),
-  });
-  if (!res.ok) {
-    const msg = await res.text().catch(() => "");
-    throw new Error(msg || `Falha no login (${res.status})`);
-  }
-  const data = await res.json();
-  // Ajuste estas chaves conforme o retorno real do seu back-end
-  const token = data.token ?? data.accessToken ?? "";
-  const user = data.user ?? data;
-
-  if (token) localStorage.setItem("access_token", token);
-  if (user) localStorage.setItem("user", JSON.stringify(user));
-  return user as { roles?: string[] };
-}
+import { useAuth } from "../../contexts/AuthContext";
 
 function getDashboardRoute(user?: { roles?: string[] }) {
   if (!user?.roles) return "/";
@@ -57,25 +27,19 @@ function getDashboardRoute(user?: { roles?: string[] }) {
 
 function LoginPage() {
   const navigate = useNavigate();
+  const { login, isLoading, user } = useAuth();
 
   const [email, setEmail] = React.useState("");
   const [senha, setSenha] = React.useState("");
   const [mostrarSenha, setMostrarSenha] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
-  const [loading, setLoading] = React.useState(false);
 
-  // (A) — KUBB (descomente quando existir)
-//   const loginMutation = useAuthLoginMutation({
-//     onSuccess: (data) => {
-//       // ajuste de chaves conforme o gerado pelo Kubb/back-end
-//       const token = (data as any).token ?? (data as any).accessToken ?? "";
-//       const user = (data as any).user ?? data;
-//       if (token) localStorage.setItem("access_token", token);
-//       if (user) localStorage.setItem("user", JSON.stringify(user));
-//       navigate({ to: getDashboardRoute(user) });
-//     },
-//     onError: (e: any) => setError(e?.message ?? "Erro ao realizar login"),
-//   });
+  // Navigate after user is set in context
+  React.useEffect(() => {
+    if (user) {
+      navigate({ to: getDashboardRoute(user) });
+    }
+  }, [user, navigate]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -86,18 +50,10 @@ function LoginPage() {
       return;
     }
 
-    // (A) — KUBB
-    // return loginMutation.mutate({ body: { email, senha } });
-
-    // (B) — FETCH
     try {
-      setLoading(true);
-      const user = await loginViaFetch({ email, senha });
-      navigate({ to: getDashboardRoute(user) });
+      await login({ email, senha });
     } catch (err: any) {
       setError(err?.message ?? "Erro ao realizar login");
-    } finally {
-      setLoading(false);
     }
   }
 
@@ -131,7 +87,7 @@ function LoginPage() {
               fullWidth
               required
               autoComplete="email"
-              disabled={loading}
+              disabled={isLoading}
               slotProps={{ input: { inputMode: "email" } }}
             />
 
@@ -143,7 +99,7 @@ function LoginPage() {
               fullWidth
               required
               autoComplete="current-password"
-              disabled={loading}
+              disabled={isLoading}
               slotProps={{
                 input: {
                   endAdornment: (
@@ -153,7 +109,7 @@ function LoginPage() {
                         onClick={() => setMostrarSenha((v) => !v)}
                         onMouseDown={(e) => e.preventDefault()}
                         edge="end"
-                        disabled={loading}
+                        disabled={isLoading}
                       >
                         {mostrarSenha ? <VisibilityOff /> : <Visibility />}
                       </IconButton>
@@ -169,13 +125,13 @@ function LoginPage() {
                 to="/recuperar-senha"
                 variant="text"
                 sx={{ textTransform: "none", px: 0 }}
-                disabled={loading}
+                disabled={isLoading}
               >
                 Esqueceu sua senha?
               </Button>
 
-              <Button type="submit" variant="contained" disabled={loading}>
-                {loading ? <CircularProgress size={24} /> : "Entrar"}
+              <Button type="submit" variant="contained" disabled={isLoading}>
+                {isLoading ? <CircularProgress size={24} /> : "Entrar"}
               </Button>
             </Stack>
           </Stack>

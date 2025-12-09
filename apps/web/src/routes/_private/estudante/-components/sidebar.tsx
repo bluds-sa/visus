@@ -6,7 +6,7 @@ import LogoutIcon from "@mui/icons-material/Logout";
 import SettingsAccessibilityIcon from "@mui/icons-material/SettingsAccessibility";
 import { Box, IconButton, Tooltip, Typography } from "@mui/material";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useAuth } from "../../../../lib/hooks/useAuth";
+import { useAuth } from "../../../../contexts/AuthContext";
 
 export function EstudanteSidebar() {
     const { logout } = useAuth();
