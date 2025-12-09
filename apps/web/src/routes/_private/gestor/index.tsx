@@ -16,7 +16,7 @@ export default function GestorHome() {
     // Assume 'instituicaoId' or similar property on user, adjust as needed
     React.useEffect(() => {
         // If user exists and has no instituição allocated, redirect
-        if (user && !user.instituicaoId) {
+        if (user && !user.instituicao) {
             router.navigate({ to: "/gestor/instituicao/criar" });
         }
     }, [user, router]);
