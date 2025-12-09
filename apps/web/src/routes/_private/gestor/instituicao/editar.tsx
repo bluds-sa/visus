@@ -120,7 +120,7 @@ function EditarInstituicaoPage() {
 
                 setNome(instituicao.nome ?? "");
                 setTelefone(formatPhoneBR(instituicao.telefone ?? ""));
-                setCnpj(formatCNPJ(instituicao.cpnj ?? ""));
+                setCnpj(formatCNPJ(instituicao.cnpj ?? ""));
                 setEmail(instituicao.email ?? "");
             
                 setLogradouro(instituicao.endereco?.logradouro ?? "");
