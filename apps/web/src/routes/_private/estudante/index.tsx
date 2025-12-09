@@ -7,7 +7,6 @@ import {
     CardContent,
     Chip,
     Typography,
-    useTheme,
 } from "@mui/material";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useAuth } from "../../../contexts/AuthContext";
@@ -30,9 +29,7 @@ const sampleAssignments = [
 ];
 
 export default function EstudanteHome() {
-    const { user }  = useAuth();
-    const instituicao = user?.instituicao;
-    const theme = useTheme(); 
+    const { user }  = useAuth()
 
     const totalClasses = sampleClasses.length;
     const assignmentsOpen = sampleAssignments.filter(
@@ -46,41 +43,155 @@ export default function EstudanteHome() {
     ).length;
 
     return (
-            
-
         <Box sx={{ p: 4 }}>
-            {!instituicao ? (
-                <Box
-                    sx={{
-                        display: "flex",
-                        justifyContent: "center",
-                        alignItems: "center",
-                        width: "100%",
-                        height: "auto",
-                        flexDirection: "column",
-                    }}
-                >
-                    <Typography variant="h5">
-                        Você não está vinculado a uma Instituição de Ensino
-                    </Typography>
+            <Typography variant="h4" sx={{ mb: 2 }}>
+                Bem-vindo, {user?.nome?.split(" ")[0] ?? "Aluno"}
+            </Typography>
 
-                    <Typography>
-                        Por favor, entre em contato com o Gestor da sua Instituição
-                    </Typography>
-                </Box>
-            ) : (
-                <Box>
-                    <Typography variant="h4" sx={{ mb: 2 }}>
-                        Bem-vindo, {user?.nome?.split(" ")[0] ?? "Aluno"}
-                    </Typography>
+            <Typography color="text.secondary" sx={{ mb: 3 }}>
+                Resumo rápido das suas disciplinas e tarefas
+            </Typography>
 
-                    <Typography color="text.secondary" sx={{ mb: 3 }}>
-                        Resumo rápido das suas disciplinas e tarefas
-                    </Typography>
-                </Box>
+            <Box
+                sx={{
+                    display: "grid",
+                    gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
+                    gap: 16,
+                }}
+            >
+                <Card>
+                    <CardContent>
+                        <Box
+                            sx={{
+                                display: "flex",
+                                alignItems: "center",
+                                gap: 2,
+                            }}
+                        >
+                            <Avatar sx={{ bgcolor: "pink" }}>I</Avatar>
+                            <Box>
+                                <Typography variant="h6">
+                                    Anúncios da Instituição
+                                </Typography>
+                            </Box>
+                        </Box>
 
-                // TODO: Criar cards quando o usuário estiver associado a uma Instituição de Ensino
-            ) }
+                        <Box
+                            sx={{
+                                mt: 2,
+                                display: "flex",
+                                gap: 2,
+                                alignItems: "center",
+                                flexWrap: "wrap",
+                            }}
+                        >
+                            <Typography>
+                                Bom dia alunos, não se esqueçam de que na
+                                próxima semana teremos a semana de provas
+                                finais. Estudem bastante e boa sorte a todos!
+                            </Typography>
+                        </Box>
+                    </CardContent>
+                </Card>
+                <Card>
+                    <CardContent>
+                        <Box
+                            sx={{
+                                display: "flex",
+                                alignItems: "center",
+                                gap: 2,
+                            }}
+                        >
+                            <Avatar sx={{ bgcolor: "primary.main" }}>D</Avatar>
+                            <Box>
+                                <Typography variant="h6">
+                                    Disciplinas
+                                </Typography>
+                                <Typography color="text.secondary">
+                                    Você está matriculado em {totalClasses}{" "}
+                                    disciplinas
+                                </Typography>
+                            </Box>
+                        </Box>
+
+                        <Box
+                            sx={{
+                                mt: 2,
+                                display: "flex",
+                                gap: 1,
+                                flexWrap: "wrap",
+                            }}
+                        >
+                            {sampleClasses.slice(0, 4).map((c) => (
+                                <Chip key={c.id} label={c.title} />
+                            ))}
+                        </Box>
+                    </CardContent>
+                    <CardActions>
+                        <Button
+                            component={Link}
+                            to="/estudante/disciplinas"
+                            size="small"
+                        >
+                            Ver disciplinas
+                        </Button>
+                    </CardActions>
+                </Card>
+
+                <Card>
+                    <CardContent>
+                        <Box
+                            sx={{
+                                display: "flex",
+                                alignItems: "center",
+                                gap: 2,
+                            }}
+                        >
+                            <Avatar sx={{ bgcolor: "secondary.main" }}>
+                                T
+                            </Avatar>
+                            <Box>
+                                <Typography variant="h6">Tarefas</Typography>
+                                <Typography color="text.secondary">
+                                    Resumo das suas tarefas
+                                </Typography>
+                            </Box>
+                        </Box>
+
+                        <Box
+                            sx={{
+                                mt: 2,
+                                display: "flex",
+                                gap: 2,
+                                alignItems: "center",
+                                flexWrap: "wrap",
+                            }}
+                        >
+                            <Chip
+                                label={`Abertas: ${assignmentsOpen}`}
+                                color="primary"
+                            />
+                            <Chip
+                                label={`Entregues: ${assignmentsSubmitted}`}
+                                color="success"
+                            />
+                            <Chip
+                                label={`Atrasadas: ${assignmentsLate}`}
+                                color="warning"
+                            />
+                        </Box>
+                    </CardContent>
+                    <CardActions>
+                        <Button
+                            component={Link}
+                            to="/estudante/tarefas"
+                            size="small"
+                        >
+                            Ver tarefas
+                        </Button>
+                    </CardActions>
+                </Card>
+            </Box>
         </Box>
     );
 }
