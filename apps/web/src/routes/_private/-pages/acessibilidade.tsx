@@ -6,6 +6,7 @@ import {
     Stack,
     Switch,
     Typography,
+    useTheme,
 } from "@mui/material";
 import { useEffect, useState } from "react";
 import { useColorMode } from "../../../theme-toggle";
@@ -18,6 +19,7 @@ type Settings = {
     zoom: number; // percent
     bold: boolean;
     highContrast: boolean;
+    mode: "light" | "dark";
 };
 
 const defaultSettings: Settings = {
@@ -26,6 +28,7 @@ const defaultSettings: Settings = {
     zoom: 100,
     bold: false,
     highContrast: false,
+    mode: "light",
 };
 
 function applySettings(s: Settings) {
@@ -71,6 +74,8 @@ function ensureStyles() {
 
 export default function Acessibilidade() {
     const { toggle } = useColorMode();
+    const theme = useTheme();
+    const themeMode = theme.palette.mode; // "light" | "dark"
 
     const [settings, setSettings] = useState<Settings>(() => {
         try {
@@ -87,6 +92,17 @@ export default function Acessibilidade() {
             localStorage.setItem(LS_KEY, JSON.stringify(settings));
         } catch (_e) {}
     }, [settings]);
+
+    useEffect(() => {
+        if (settings.highContrast && themeMode !== "dark") {
+            toggle();
+            return;
+        }
+    
+        if (!settings.highContrast && themeMode !== settings.mode) {
+            toggle();
+        }
+    }, [settings.highContrast]);
 
     function reset() {
         setSettings(defaultSettings);
@@ -167,10 +183,9 @@ export default function Acessibilidade() {
                     control={
                         <Switch
                             checked={settings.highContrast}
-                            onChange={(_, v) => {
+                            onChange={(_, v) =>
                                 setSettings((s) => ({ ...s, highContrast: v }))
-                                toggle()
-                            }}
+                            }
                         />
                     }
                     label="Alto contraste"
