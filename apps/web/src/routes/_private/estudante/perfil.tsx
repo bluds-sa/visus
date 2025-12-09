@@ -10,13 +10,28 @@ import {
 } from "@mui/material";
 import { createFileRoute } from "@tanstack/react-router";
 import type React from "react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useBuscarPorId } from "@visus/api";
+import { useAuth } from "../../../contexts/AuthContext";
 
 export const Route = createFileRoute("/_private/estudante/perfil")({
     component: EstudanteAjustes,
 });
 
 function EstudanteAjustes() {
+    const { user } = useAuth();
+    const estudanteId = user?.id ?? 0;
+
+    const {
+        data: estudante,
+        isLoading,
+        error,
+    } = useBuscarPorId(estudanteId, {
+        query: {
+            enabled: estudanteId > 0,
+        },
+    });
+
     const [form, setForm] = useState({
         nome: "",
         cpf: "",
@@ -28,6 +43,22 @@ function EstudanteAjustes() {
         genero: "MASCULINO",
         dataNascimento: "",
     });
+
+    useEffect(() => {
+        if (!estudante) return;
+
+        setForm({
+            nome: estudante.nome ?? "",
+            cpf: estudante.cpf ?? "",
+            email: estudante.email ?? "",
+            matricula: estudante.matricula ?? "",
+            periodo: estudante.periodo ?? "MATUTINO",
+            anoEscolar: estudante.anoEscolar ?? "PRIMEIRO_ANO",
+            telefone: estudante.telefone ?? "",
+            genero: estudante.genero ?? "MASCULINO",
+            dataNascimento: estudante.dataNascimento ?? "",
+        });
+    }, [estudante]);
 
     const handleChange = (
         e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
@@ -50,6 +81,14 @@ function EstudanteAjustes() {
             <Typography variant="h4" sx={{ mb: 2 }}>
                 Dados do perfil
             </Typography>
+            {error && (
+                <Typography color="error" sx={{ mb: 2 }}>
+                    Não foi possível carregar os dados do estudante.
+                </Typography>
+            )}
+            {isLoading && (
+                <Typography sx={{ mb: 2 }}>Carregando dados...</Typography>
+            )}
             <Box
                 component="form"
                 onSubmit={handleSubmit}
