@@ -8,6 +8,7 @@ import {
     Typography,
 } from "@mui/material";
 import { useEffect, useState } from "react";
+import { useColorMode } from "../../../theme-toggle";
 
 const LS_KEY = "a11y_settings_v1";
 
@@ -69,6 +70,8 @@ function ensureStyles() {
 }
 
 export default function Acessibilidade() {
+    const { toggle } = useColorMode();
+
     const [settings, setSettings] = useState<Settings>(() => {
         try {
             const raw = localStorage.getItem(LS_KEY);
@@ -164,9 +167,10 @@ export default function Acessibilidade() {
                     control={
                         <Switch
                             checked={settings.highContrast}
-                            onChange={(_, v) =>
+                            onChange={(_, v) => {
                                 setSettings((s) => ({ ...s, highContrast: v }))
-                            }
+                                toggle()
+                            }}
                         />
                     }
                     label="Alto contraste"
