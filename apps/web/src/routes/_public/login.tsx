@@ -166,7 +166,7 @@ function LoginPage() {
             <Stack direction="row" justifyContent="space-between" alignItems="center">
               <Button
                 component={Link}
-                to="/_public/recuperar-senha"
+                to="/recuperar-senha"
                 variant="text"
                 sx={{ textTransform: "none", px: 0 }}
                 disabled={loading}
