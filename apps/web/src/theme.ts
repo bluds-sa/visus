@@ -50,4 +50,7 @@ export const darkTheme = createTheme({
     },
     typography: typographyOverrides,
     shape: { borderRadius: 12 },
+    components: {
+        MuiButton: { defaultProps: { size: "large" } },
+    },
 });
