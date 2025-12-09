@@ -4,8 +4,8 @@
 */
 
 import fetch from "@kubb/plugin-client/clients/axios";
-import type { LoginMutationRequest, LoginMutationResponse, Login400 } from "../models/Login.ts";
 import type { RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
+import type { LoginMutationRequest, LoginMutationResponse, Login400 } from "../models/Login.ts";
 
 function getLoginUrl() {
   const res = { method: 'POST', url: `http://localhost:8080/auth/login` as const }  

@@ -5,10 +5,10 @@
 
 import fetch from "../client";
 import type { RequestConfig, ResponseErrorConfig } from "../client";
-import type { GetGestorByEmailQueryRequest, GetGestorByEmailQueryResponse, GetGestorByEmail400, GetGestorByEmail404 } from "../../models/GetGestorByEmail.ts";
 import type { QueryKey, QueryClient, QueryObserverOptions, UseQueryResult } from "@tanstack/react-query";
-import { getGestorByEmail } from "../../client/getGestorByEmail.ts";
+import type { GetGestorByEmailQueryRequest, GetGestorByEmailQueryResponse, GetGestorByEmail400, GetGestorByEmail404 } from "../../models/GetGestorByEmail.ts";
 import { queryOptions, useQuery } from "@tanstack/react-query";
+import { getGestorByEmail } from "../../client/getGestorByEmail.ts";
 
 export const getGestorByEmailQueryKey = (data: GetGestorByEmailQueryRequest) => [{ url: '/gestor' }, ...(data ? [data] : [])] as const
 

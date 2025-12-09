@@ -5,10 +5,10 @@
 
 import fetch from "../client";
 import type { RequestConfig, ResponseErrorConfig } from "../client";
-import type { GetEducadorQueryResponse, GetEducadorPathParams } from "../../models/GetEducador.ts";
 import type { QueryKey, QueryClient, UseSuspenseQueryOptions, UseSuspenseQueryResult } from "@tanstack/react-query";
-import { getEducador } from "../../client/getEducador.ts";
+import type { GetEducadorQueryResponse, GetEducadorPathParams } from "../../models/GetEducador.ts";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
+import { getEducador } from "../../client/getEducador.ts";
 
 export const getEducadorSuspenseQueryKey = (id: GetEducadorPathParams["id"]) => [{ url: '/educadores/:id', params: {id:id} }] as const
 

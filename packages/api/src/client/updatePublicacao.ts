@@ -4,8 +4,8 @@
 */
 
 import fetch from "@kubb/plugin-client/clients/axios";
-import type { UpdatePublicacaoMutationRequest, UpdatePublicacaoMutationResponse, UpdatePublicacaoPathParams, UpdatePublicacao404, UpdatePublicacao409 } from "../models/UpdatePublicacao.ts";
 import type { RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
+import type { UpdatePublicacaoMutationRequest, UpdatePublicacaoMutationResponse, UpdatePublicacaoPathParams, UpdatePublicacao404, UpdatePublicacao409 } from "../models/UpdatePublicacao.ts";
 
 function getUpdatePublicacaoUrl(publicacaoId: UpdatePublicacaoPathParams["publicacaoId"]) {
   const res = { method: 'PUT', url: `http://localhost:8080/publicacoes/${publicacaoId}` as const }  

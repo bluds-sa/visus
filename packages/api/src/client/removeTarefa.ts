@@ -4,8 +4,8 @@
 */
 
 import fetch from "@kubb/plugin-client/clients/axios";
-import type { RemoveTarefaMutationResponse, RemoveTarefaPathParams } from "../models/RemoveTarefa.ts";
 import type { RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
+import type { RemoveTarefaMutationResponse, RemoveTarefaPathParams } from "../models/RemoveTarefa.ts";
 
 function getRemoveTarefaUrl(id: RemoveTarefaPathParams["id"]) {
   const res = { method: 'DELETE', url: `http://localhost:8080/tarefas/${id}` as const }  

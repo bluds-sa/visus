@@ -4,8 +4,8 @@
 */
 
 import fetch from "@kubb/plugin-client/clients/axios";
-import type { BuscarPorIdQueryResponse, BuscarPorIdPathParams, BuscarPorId404 } from "../models/BuscarPorId.ts";
 import type { RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
+import type { BuscarPorIdQueryResponse, BuscarPorIdPathParams, BuscarPorId404 } from "../models/BuscarPorId.ts";
 
 function getBuscarPorIdUrl(id: BuscarPorIdPathParams["id"]) {
   const res = { method: 'GET', url: `http://localhost:8080/estudantes/${id}` as const }  

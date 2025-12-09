@@ -4,8 +4,8 @@
 */
 
 import fetch from "@kubb/plugin-client/clients/axios";
-import type { RemovePerfilAcessibilidadeMutationResponse, RemovePerfilAcessibilidadePathParams, RemovePerfilAcessibilidade404 } from "../models/RemovePerfilAcessibilidade.ts";
 import type { RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
+import type { RemovePerfilAcessibilidadeMutationResponse, RemovePerfilAcessibilidadePathParams, RemovePerfilAcessibilidade404 } from "../models/RemovePerfilAcessibilidade.ts";
 
 function getRemovePerfilAcessibilidadeUrl(id: RemovePerfilAcessibilidadePathParams["id"]) {
   const res = { method: 'DELETE', url: `http://localhost:8080/acessibilidade/${id}` as const }  

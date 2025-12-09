@@ -5,10 +5,10 @@
 
 import fetch from "../client";
 import type { RequestConfig, ResponseErrorConfig } from "../client";
-import type { DownloadArquivoQueryResponse, DownloadArquivoPathParams } from "../../models/DownloadArquivo.ts";
 import type { QueryKey, QueryClient, UseSuspenseQueryOptions, UseSuspenseQueryResult } from "@tanstack/react-query";
-import { downloadArquivo } from "../../client/downloadArquivo.ts";
+import type { DownloadArquivoQueryResponse, DownloadArquivoPathParams } from "../../models/DownloadArquivo.ts";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
+import { downloadArquivo } from "../../client/downloadArquivo.ts";
 
 export const downloadArquivoSuspenseQueryKey = (arquivoId: DownloadArquivoPathParams["arquivoId"]) => [{ url: '/arquivos/download/:arquivoId', params: {arquivoId:arquivoId} }] as const
 

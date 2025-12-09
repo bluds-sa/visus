@@ -5,10 +5,10 @@
 
 import fetch from "../client";
 import type { RequestConfig, ResponseErrorConfig } from "../client";
-import type { EnviarRespostaMutationRequest, EnviarRespostaMutationResponse } from "../../models/EnviarResposta.ts";
 import type { UseMutationOptions, UseMutationResult, QueryClient } from "@tanstack/react-query";
-import { enviarResposta } from "../../client/enviarResposta.ts";
+import type { EnviarRespostaMutationRequest, EnviarRespostaMutationResponse } from "../../models/EnviarResposta.ts";
 import { mutationOptions, useMutation } from "@tanstack/react-query";
+import { enviarResposta } from "../../client/enviarResposta.ts";
 
 export const enviarRespostaMutationKey = () => [{ url: '/respostas' }] as const
 

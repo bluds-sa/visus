@@ -4,8 +4,8 @@
 */
 
 import fetch from "@kubb/plugin-client/clients/axios";
-import type { UpdateGestorMutationRequest, UpdateGestorMutationResponse, UpdateGestorPathParams, UpdateGestor400, UpdateGestor404 } from "../models/UpdateGestor.ts";
 import type { RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
+import type { UpdateGestorMutationRequest, UpdateGestorMutationResponse, UpdateGestorPathParams, UpdateGestor400, UpdateGestor404 } from "../models/UpdateGestor.ts";
 
 function getUpdateGestorUrl(id: UpdateGestorPathParams["id"]) {
   const res = { method: 'PUT', url: `http://localhost:8080/gestor/${id}` as const }  

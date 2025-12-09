@@ -5,10 +5,10 @@
 
 import fetch from "../client";
 import type { RequestConfig, ResponseErrorConfig } from "../client";
-import type { ForgotPasswordMutationRequest, ForgotPasswordMutationResponse } from "../../models/ForgotPassword.ts";
 import type { UseMutationOptions, UseMutationResult, QueryClient } from "@tanstack/react-query";
-import { forgotPassword } from "../../client/forgotPassword.ts";
+import type { ForgotPasswordMutationRequest, ForgotPasswordMutationResponse } from "../../models/ForgotPassword.ts";
 import { mutationOptions, useMutation } from "@tanstack/react-query";
+import { forgotPassword } from "../../client/forgotPassword.ts";
 
 export const forgotPasswordMutationKey = () => [{ url: '/reset-password/forgot-password' }] as const
 

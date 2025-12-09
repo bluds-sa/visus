@@ -19,6 +19,6 @@ export const registerDTOSchema = z.object({
 "periodo": z.optional(z.enum(["MATUTINO", "VESPERTINO", "NOTURNO"])),
 "anoEscolar": z.optional(z.enum(["PRIMEIRO_ANO", "SEGUNDO_ANO", "TERCEIRO_ANO", "QUARTO_ANO", "QUINTO_ANO", "SEXTO_ANO", "SETIMO_ANO", "OITAVO_ANO", "NONO_ANO", "PRIMEIO_ANO_EM", "SEGUNDO_ANO_EM", "TERCEIRO_ANO_EM"])),
 "cargo": z.optional(z.string()),
-"educadorValido": z.optional(z.boolean()),
-"estudanteValido": z.optional(z.boolean())
+"estudanteValido": z.optional(z.boolean()),
+"educadorValido": z.optional(z.boolean())
     })

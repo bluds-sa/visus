@@ -5,10 +5,10 @@
 
 import fetch from "../client";
 import type { RequestConfig, ResponseErrorConfig } from "../client";
-import type { RemoverComentarioMutationResponse, RemoverComentarioPathParams, RemoverComentario404 } from "../../models/RemoverComentario.ts";
 import type { UseMutationOptions, UseMutationResult, QueryClient } from "@tanstack/react-query";
-import { removerComentario } from "../../client/removerComentario.ts";
+import type { RemoverComentarioMutationResponse, RemoverComentarioPathParams, RemoverComentario404 } from "../../models/RemoverComentario.ts";
 import { mutationOptions, useMutation } from "@tanstack/react-query";
+import { removerComentario } from "../../client/removerComentario.ts";
 
 export const removerComentarioMutationKey = () => [{ url: '/comentarios/:id' }] as const
 

@@ -4,8 +4,8 @@
 */
 
 import fetch from "@kubb/plugin-client/clients/axios";
-import type { GetPublicacaoQueryResponse, GetPublicacaoPathParams, GetPublicacao404 } from "../models/GetPublicacao.ts";
 import type { RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
+import type { GetPublicacaoQueryResponse, GetPublicacaoPathParams, GetPublicacao404 } from "../models/GetPublicacao.ts";
 
 function getGetPublicacaoUrl(publicacaoId: GetPublicacaoPathParams["publicacaoId"]) {
   const res = { method: 'GET', url: `http://localhost:8080/publicacoes/${publicacaoId}` as const }  

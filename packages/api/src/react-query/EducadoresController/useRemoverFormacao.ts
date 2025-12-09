@@ -5,10 +5,10 @@
 
 import fetch from "../client";
 import type { RequestConfig, ResponseErrorConfig } from "../client";
-import type { RemoverFormacaoMutationResponse, RemoverFormacaoPathParams } from "../../models/RemoverFormacao.ts";
 import type { UseMutationOptions, UseMutationResult, QueryClient } from "@tanstack/react-query";
-import { removerFormacao } from "../../client/removerFormacao.ts";
+import type { RemoverFormacaoMutationResponse, RemoverFormacaoPathParams } from "../../models/RemoverFormacao.ts";
 import { mutationOptions, useMutation } from "@tanstack/react-query";
+import { removerFormacao } from "../../client/removerFormacao.ts";
 
 export const removerFormacaoMutationKey = () => [{ url: '/educadores/:id/formacoes/:formacaoId' }] as const
 

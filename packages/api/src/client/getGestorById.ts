@@ -4,8 +4,8 @@
 */
 
 import fetch from "@kubb/plugin-client/clients/axios";
-import type { GetGestorByIdQueryResponse, GetGestorByIdPathParams, GetGestorById400, GetGestorById404 } from "../models/GetGestorById.ts";
 import type { RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
+import type { GetGestorByIdQueryResponse, GetGestorByIdPathParams, GetGestorById400, GetGestorById404 } from "../models/GetGestorById.ts";
 
 function getGetGestorByIdUrl(id: GetGestorByIdPathParams["id"]) {
   const res = { method: 'GET', url: `http://localhost:8080/gestor/${id}` as const }  

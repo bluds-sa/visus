@@ -5,10 +5,10 @@
 
 import fetch from "../client";
 import type { RequestConfig, ResponseErrorConfig } from "../client";
-import type { CreateInstituicaoMutationRequest, CreateInstituicaoMutationResponse, CreateInstituicao409, CreateInstituicao422 } from "../../models/CreateInstituicao.ts";
 import type { UseMutationOptions, UseMutationResult, QueryClient } from "@tanstack/react-query";
-import { createInstituicao } from "../../client/createInstituicao.ts";
+import type { CreateInstituicaoMutationRequest, CreateInstituicaoMutationResponse, CreateInstituicao409, CreateInstituicao422 } from "../../models/CreateInstituicao.ts";
 import { mutationOptions, useMutation } from "@tanstack/react-query";
+import { createInstituicao } from "../../client/createInstituicao.ts";
 
 export const createInstituicaoMutationKey = () => [{ url: '/instituicoes' }] as const
 

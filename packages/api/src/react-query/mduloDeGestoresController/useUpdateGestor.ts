@@ -5,10 +5,10 @@
 
 import fetch from "../client";
 import type { RequestConfig, ResponseErrorConfig } from "../client";
-import type { UpdateGestorMutationRequest, UpdateGestorMutationResponse, UpdateGestorPathParams, UpdateGestor400, UpdateGestor404 } from "../../models/UpdateGestor.ts";
 import type { UseMutationOptions, UseMutationResult, QueryClient } from "@tanstack/react-query";
-import { updateGestor } from "../../client/updateGestor.ts";
+import type { UpdateGestorMutationRequest, UpdateGestorMutationResponse, UpdateGestorPathParams, UpdateGestor400, UpdateGestor404 } from "../../models/UpdateGestor.ts";
 import { mutationOptions, useMutation } from "@tanstack/react-query";
+import { updateGestor } from "../../client/updateGestor.ts";
 
 export const updateGestorMutationKey = () => [{ url: '/gestor/:id' }] as const
 

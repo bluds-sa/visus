@@ -4,8 +4,8 @@
 */
 
 import fetch from "@kubb/plugin-client/clients/axios";
-import type { RemoveEstudanteToDisciplinaMutationResponse, RemoveEstudanteToDisciplinaPathParams, RemoveEstudanteToDisciplinaQueryParams, RemoveEstudanteToDisciplina404 } from "../models/RemoveEstudanteToDisciplina.ts";
 import type { RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
+import type { RemoveEstudanteToDisciplinaMutationResponse, RemoveEstudanteToDisciplinaPathParams, RemoveEstudanteToDisciplinaQueryParams, RemoveEstudanteToDisciplina404 } from "../models/RemoveEstudanteToDisciplina.ts";
 
 function getRemoveEstudanteToDisciplinaUrl(id: RemoveEstudanteToDisciplinaPathParams["id"]) {
   const res = { method: 'DELETE', url: `http://localhost:8080/disciplinas/${id}/estudantes` as const }  

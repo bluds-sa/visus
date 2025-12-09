@@ -4,8 +4,8 @@
 */
 
 import fetch from "@kubb/plugin-client/clients/axios";
-import type { AdicionarFormacaoMutationRequest, AdicionarFormacaoMutationResponse, AdicionarFormacaoPathParams } from "../models/AdicionarFormacao.ts";
 import type { RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
+import type { AdicionarFormacaoMutationRequest, AdicionarFormacaoMutationResponse, AdicionarFormacaoPathParams } from "../models/AdicionarFormacao.ts";
 
 function getAdicionarFormacaoUrl(id: AdicionarFormacaoPathParams["id"]) {
   const res = { method: 'POST', url: `http://localhost:8080/educadores/${id}/formacoes` as const }  

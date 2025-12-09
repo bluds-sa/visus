@@ -4,8 +4,8 @@
 */
 
 import fetch from "@kubb/plugin-client/clients/axios";
-import type { UpdateEducadorMutationRequest, UpdateEducadorMutationResponse, UpdateEducadorPathParams, UpdateEducador404, UpdateEducador409 } from "../models/UpdateEducador.ts";
 import type { RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
+import type { UpdateEducadorMutationRequest, UpdateEducadorMutationResponse, UpdateEducadorPathParams, UpdateEducador404, UpdateEducador409 } from "../models/UpdateEducador.ts";
 
 function getUpdateEducadorUrl(id: UpdateEducadorPathParams["id"]) {
   const res = { method: 'PUT', url: `http://localhost:8080/educadores/${id}` as const }  

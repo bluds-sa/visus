@@ -4,8 +4,8 @@
 */
 
 import fetch from "@kubb/plugin-client/clients/axios";
-import type { UpdateInstituicaoMutationRequest, UpdateInstituicaoMutationResponse, UpdateInstituicaoPathParams, UpdateInstituicao404, UpdateInstituicao422 } from "../models/UpdateInstituicao.ts";
 import type { RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
+import type { UpdateInstituicaoMutationRequest, UpdateInstituicaoMutationResponse, UpdateInstituicaoPathParams, UpdateInstituicao404, UpdateInstituicao422 } from "../models/UpdateInstituicao.ts";
 
 function getUpdateInstituicaoUrl(id: UpdateInstituicaoPathParams["id"]) {
   const res = { method: 'PUT', url: `http://localhost:8080/instituicoes/${id}` as const }  

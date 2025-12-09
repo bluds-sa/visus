@@ -4,8 +4,8 @@
 */
 
 import fetch from "@kubb/plugin-client/clients/axios";
-import type { RemoveUsuarioFromInstituicaoMutationResponse, RemoveUsuarioFromInstituicaoPathParams, RemoveUsuarioFromInstituicao404, RemoveUsuarioFromInstituicao409 } from "../models/RemoveUsuarioFromInstituicao.ts";
 import type { RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
+import type { RemoveUsuarioFromInstituicaoMutationResponse, RemoveUsuarioFromInstituicaoPathParams, RemoveUsuarioFromInstituicao404, RemoveUsuarioFromInstituicao409 } from "../models/RemoveUsuarioFromInstituicao.ts";
 
 function getRemoveUsuarioFromInstituicaoUrl(instituicaoId: RemoveUsuarioFromInstituicaoPathParams["instituicaoId"], usuarioId: RemoveUsuarioFromInstituicaoPathParams["usuarioId"]) {
   const res = { method: 'DELETE', url: `http://localhost:8080/instituicoes/${instituicaoId}/usuarios/${usuarioId}` as const }  

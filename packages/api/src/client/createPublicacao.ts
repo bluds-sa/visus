@@ -4,8 +4,8 @@
 */
 
 import fetch from "@kubb/plugin-client/clients/axios";
-import type { CreatePublicacaoMutationRequest, CreatePublicacaoMutationResponse, CreatePublicacao403, CreatePublicacao404, CreatePublicacao409 } from "../models/CreatePublicacao.ts";
 import type { RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
+import type { CreatePublicacaoMutationRequest, CreatePublicacaoMutationResponse, CreatePublicacao403, CreatePublicacao404, CreatePublicacao409 } from "../models/CreatePublicacao.ts";
 
 function getCreatePublicacaoUrl() {
   const res = { method: 'POST', url: `http://localhost:8080/publicacoes` as const }  

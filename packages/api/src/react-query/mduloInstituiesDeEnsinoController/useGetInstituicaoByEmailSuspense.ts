@@ -5,10 +5,10 @@
 
 import fetch from "../client";
 import type { RequestConfig, ResponseErrorConfig } from "../client";
-import type { GetInstituicaoByEmailQueryRequest, GetInstituicaoByEmailQueryResponse } from "../../models/GetInstituicaoByEmail.ts";
 import type { QueryKey, QueryClient, UseSuspenseQueryOptions, UseSuspenseQueryResult } from "@tanstack/react-query";
-import { getInstituicaoByEmail } from "../../client/getInstituicaoByEmail.ts";
+import type { GetInstituicaoByEmailQueryRequest, GetInstituicaoByEmailQueryResponse } from "../../models/GetInstituicaoByEmail.ts";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
+import { getInstituicaoByEmail } from "../../client/getInstituicaoByEmail.ts";
 
 export const getInstituicaoByEmailSuspenseQueryKey = (data: GetInstituicaoByEmailQueryRequest) => [{ url: '/instituicoes/getByEmail' }, ...(data ? [data] : [])] as const
 

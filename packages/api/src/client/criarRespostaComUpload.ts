@@ -4,8 +4,8 @@
 */
 
 import fetch from "@kubb/plugin-client/clients/axios";
-import type { CriarRespostaComUploadMutationRequest, CriarRespostaComUploadMutationResponse } from "../models/CriarRespostaComUpload.ts";
 import type { RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
+import type { CriarRespostaComUploadMutationRequest, CriarRespostaComUploadMutationResponse } from "../models/CriarRespostaComUpload.ts";
 import { buildFormData } from "../.kubb/config.ts";
 
 function getCriarRespostaComUploadUrl() {

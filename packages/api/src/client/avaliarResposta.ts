@@ -4,8 +4,8 @@
 */
 
 import fetch from "@kubb/plugin-client/clients/axios";
-import type { AvaliarRespostaMutationRequest, AvaliarRespostaMutationResponse, AvaliarRespostaPathParams } from "../models/AvaliarResposta.ts";
 import type { RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
+import type { AvaliarRespostaMutationRequest, AvaliarRespostaMutationResponse, AvaliarRespostaPathParams } from "../models/AvaliarResposta.ts";
 
 function getAvaliarRespostaUrl(id: AvaliarRespostaPathParams["id"]) {
   const res = { method: 'PATCH', url: `http://localhost:8080/respostas/${id}/avaliar` as const }  

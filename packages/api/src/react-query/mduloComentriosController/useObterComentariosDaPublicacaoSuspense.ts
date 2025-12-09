@@ -5,10 +5,10 @@
 
 import fetch from "../client";
 import type { RequestConfig, ResponseErrorConfig } from "../client";
-import type { ObterComentariosDaPublicacaoQueryResponse, ObterComentariosDaPublicacaoQueryParams, ObterComentariosDaPublicacao404 } from "../../models/ObterComentariosDaPublicacao.ts";
 import type { QueryKey, QueryClient, UseSuspenseQueryOptions, UseSuspenseQueryResult } from "@tanstack/react-query";
-import { obterComentariosDaPublicacao } from "../../client/obterComentariosDaPublicacao.ts";
+import type { ObterComentariosDaPublicacaoQueryResponse, ObterComentariosDaPublicacaoQueryParams, ObterComentariosDaPublicacao404 } from "../../models/ObterComentariosDaPublicacao.ts";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
+import { obterComentariosDaPublicacao } from "../../client/obterComentariosDaPublicacao.ts";
 
 export const obterComentariosDaPublicacaoSuspenseQueryKey = (params: ObterComentariosDaPublicacaoQueryParams) => [{ url: '/comentarios/publicacao' }, ...(params ? [params] : [])] as const
 

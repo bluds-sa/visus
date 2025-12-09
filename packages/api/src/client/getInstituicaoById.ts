@@ -4,8 +4,8 @@
 */
 
 import fetch from "@kubb/plugin-client/clients/axios";
-import type { GetInstituicaoByIdQueryResponse, GetInstituicaoByIdPathParams, GetInstituicaoById404 } from "../models/GetInstituicaoById.ts";
 import type { RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
+import type { GetInstituicaoByIdQueryResponse, GetInstituicaoByIdPathParams, GetInstituicaoById404 } from "../models/GetInstituicaoById.ts";
 
 function getGetInstituicaoByIdUrl(id: GetInstituicaoByIdPathParams["id"]) {
   const res = { method: 'GET', url: `http://localhost:8080/instituicoes/${id}` as const }  

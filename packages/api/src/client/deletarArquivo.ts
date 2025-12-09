@@ -4,8 +4,8 @@
 */
 
 import fetch from "@kubb/plugin-client/clients/axios";
-import type { DeletarArquivoMutationResponse, DeletarArquivoPathParams, DeletarArquivoQueryParams } from "../models/DeletarArquivo.ts";
 import type { RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
+import type { DeletarArquivoMutationResponse, DeletarArquivoPathParams, DeletarArquivoQueryParams } from "../models/DeletarArquivo.ts";
 
 function getDeletarArquivoUrl(arquivoId: DeletarArquivoPathParams["arquivoId"]) {
   const res = { method: 'DELETE', url: `http://localhost:8080/arquivos/${arquivoId}` as const }  
