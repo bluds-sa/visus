@@ -64,10 +64,26 @@ function ensureStyles() {
     const style = document.createElement("style");
     style.id = id;
     style.innerHTML = `
-        body.a11y-bold { font-weight: 600 !important; }
-        body.a11y-high-contrast { background: #000 !important; color: #fff !important; }
-        body.a11y-high-contrast a { color: #4fc3f7 !important; }
-        [data-a11y-screenreader="true"] *:focus { outline: 3px solid #1976d2 !important; }
+        :root {
+            --a11y-font-weight: 400;
+        }
+
+        body.a11y-bold {
+            --a11y-font-weight: 700;
+        }
+
+        body.a11y-high-contrast { 
+            background: #000 !important; 
+            color: #fff !important; 
+        }
+
+        body.a11y-high-contrast a { 
+            color: #4fc3f7 !important; 
+        }
+
+        [data-a11y-screenreader="true"] *:focus {
+            outline: 3px solid #1976d2 !important;
+        }
     `;
     document.head.appendChild(style);
 }

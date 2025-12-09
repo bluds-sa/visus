@@ -67,10 +67,32 @@ export function ThemeRoot({ children }: { children: ReactNode }) {
         return () => mediaQuery.removeEventListener("change", handleChange);
     }, []);
 
-    const theme = useMemo(
-        () => (mode === "light" ? lightTheme : darkTheme),
-        [mode],
-    );
+    const theme = useMemo(() => {
+        const base = mode === "light" ? lightTheme : darkTheme;
+    
+        return {
+            ...base,
+            typography: {
+                ...base.typography,
+                allVariants: {
+                    ...base.typography,
+                    h1: { fontWeight: "var(--a11y-font-weight)" },
+                    h2: { fontWeight: "var(--a11y-font-weight)" },
+                    h3: { fontWeight: "var(--a11y-font-weight)" },
+                    h4: { fontWeight: "var(--a11y-font-weight)" },
+                    h5: { fontWeight: "var(--a11y-font-weight)" },
+                    h6: { fontWeight: "var(--a11y-font-weight)" },
+                    subtitle1: { fontWeight: "var(--a11y-font-weight)" },
+                    subtitle2: { fontWeight: "var(--a11y-font-weight)" },
+                    body1: { fontWeight: "var(--a11y-font-weight)" },
+                    body2: { fontWeight: "var(--a11y-font-weight)" },
+                    button: { fontWeight: "var(--a11y-font-weight)" },
+                    caption: { fontWeight: "var(--a11y-font-weight)" },
+                    overline: { fontWeight: "var(--a11y-font-weight)" },
+                },
+            },
+        };
+    }, [mode]);
 
     const toggle = () => {
         setMode((prevMode) => (prevMode === "light" ? "dark" : "light"));
