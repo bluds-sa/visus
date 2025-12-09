@@ -1,6 +1,23 @@
 import { createTheme } from "@mui/material/styles";
 import { dark, light } from "@visus/theme";
 
+
+const typographyOverrides = {
+    h1: { fontWeight: "var(--a11y-font-weight)" },
+    h2: { fontWeight: "var(--a11y-font-weight)" },
+    h3: { fontWeight: "var(--a11y-font-weight)" },
+    h4: { fontWeight: "var(--a11y-font-weight)" },
+    h5: { fontWeight: "var(--a11y-font-weight)" },
+    h6: { fontWeight: "var(--a11y-font-weight)" },
+    subtitle1: { fontWeight: "var(--a11y-font-weight)" },
+    subtitle2: { fontWeight: "var(--a11y-font-weight)" },
+    body1: { fontWeight: "var(--a11y-font-weight)" },
+    body2: { fontWeight: "var(--a11y-font-weight)" },
+    button: { fontWeight: "var(--a11y-font-weight)" },
+    caption: { fontWeight: "var(--a11y-font-weight)" },
+    overline: { fontWeight: "var(--a11y-font-weight)" },
+  };
+
 export const lightTheme = createTheme({
     palette: {
         mode: "light",
@@ -12,6 +29,7 @@ export const lightTheme = createTheme({
         warning: { main: light.status.warning.fg },
         info: { main: light.status.info.fg },
     },
+    typography: typographyOverrides,
     shape: { borderRadius: 12 },
     components: {
         // MuiFocusVisible: {}, // só para lembrar: o MUI já gerencia focus-visible
@@ -30,5 +48,9 @@ export const darkTheme = createTheme({
         warning: { main: dark.status.warning.fg },
         info: { main: dark.status.info.fg },
     },
+    typography: typographyOverrides,
     shape: { borderRadius: 12 },
+    components: {
+        MuiButton: { defaultProps: { size: "large" } },
+    },
 });

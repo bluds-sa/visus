@@ -6,6 +6,7 @@ import {
     Stack,
     Switch,
     Typography,
+    useTheme,
 } from "@mui/material";
 import { useEffect, useState } from "react";
 import { useColorMode } from "../../../theme-toggle";
@@ -18,6 +19,7 @@ type Settings = {
     zoom: number; // percent
     bold: boolean;
     highContrast: boolean;
+    mode: "light" | "dark";
 };
 
 const defaultSettings: Settings = {
@@ -26,6 +28,7 @@ const defaultSettings: Settings = {
     zoom: 100,
     bold: false,
     highContrast: false,
+    mode: "light",
 };
 
 function applySettings(s: Settings) {
@@ -61,16 +64,34 @@ function ensureStyles() {
     const style = document.createElement("style");
     style.id = id;
     style.innerHTML = `
-        body.a11y-bold { font-weight: 600 !important; }
-        body.a11y-high-contrast { background: #000 !important; color: #fff !important; }
-        body.a11y-high-contrast a { color: #4fc3f7 !important; }
-        [data-a11y-screenreader="true"] *:focus { outline: 3px solid #1976d2 !important; }
+        :root {
+            --a11y-font-weight: 400;
+        }
+
+        body.a11y-bold {
+            --a11y-font-weight: 700;
+        }
+
+        body.a11y-high-contrast { 
+            background: #000 !important; 
+            color: #fff !important; 
+        }
+
+        body.a11y-high-contrast a { 
+            color: #4fc3f7 !important; 
+        }
+
+        [data-a11y-screenreader="true"] *:focus {
+            outline: 3px solid #1976d2 !important;
+        }
     `;
     document.head.appendChild(style);
 }
 
 export default function Acessibilidade() {
     const { toggle } = useColorMode();
+    const theme = useTheme();
+    const themeMode = theme.palette.mode; // "light" | "dark"
 
     const [settings, setSettings] = useState<Settings>(() => {
         try {
@@ -87,6 +108,17 @@ export default function Acessibilidade() {
             localStorage.setItem(LS_KEY, JSON.stringify(settings));
         } catch (_e) {}
     }, [settings]);
+
+    useEffect(() => {
+        if (settings.highContrast && themeMode !== "dark") {
+            toggle();
+            return;
+        }
+    
+        if (!settings.highContrast && themeMode !== settings.mode) {
+            toggle();
+        }
+    }, [settings.highContrast]);
 
     function reset() {
         setSettings(defaultSettings);
@@ -167,10 +199,9 @@ export default function Acessibilidade() {
                     control={
                         <Switch
                             checked={settings.highContrast}
-                            onChange={(_, v) => {
+                            onChange={(_, v) =>
                                 setSettings((s) => ({ ...s, highContrast: v }))
-                                toggle()
-                            }}
+                            }
                         />
                     }
                     label="Alto contraste"
