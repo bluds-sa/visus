@@ -5,10 +5,10 @@
 
 import fetch from "../client";
 import type { RequestConfig, ResponseErrorConfig } from "../client";
-import type { UpdateEducadorMutationRequest, UpdateEducadorMutationResponse, UpdateEducadorPathParams, UpdateEducador404, UpdateEducador409 } from "../../models/UpdateEducador.ts";
 import type { UseMutationOptions, UseMutationResult, QueryClient } from "@tanstack/react-query";
-import { updateEducador } from "../../client/updateEducador.ts";
+import type { UpdateEducadorMutationRequest, UpdateEducadorMutationResponse, UpdateEducadorPathParams, UpdateEducador404, UpdateEducador409 } from "../../models/UpdateEducador.ts";
 import { mutationOptions, useMutation } from "@tanstack/react-query";
+import { updateEducador } from "../../client/updateEducador.ts";
 
 export const updateEducadorMutationKey = () => [{ url: '/educadores/:id' }] as const
 

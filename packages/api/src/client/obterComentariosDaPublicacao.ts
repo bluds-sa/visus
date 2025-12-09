@@ -4,8 +4,8 @@
 */
 
 import fetch from "@kubb/plugin-client/clients/axios";
-import type { ObterComentariosDaPublicacaoQueryResponse, ObterComentariosDaPublicacaoQueryParams, ObterComentariosDaPublicacao404 } from "../models/ObterComentariosDaPublicacao.ts";
 import type { RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
+import type { ObterComentariosDaPublicacaoQueryResponse, ObterComentariosDaPublicacaoQueryParams, ObterComentariosDaPublicacao404 } from "../models/ObterComentariosDaPublicacao.ts";
 
 function getObterComentariosDaPublicacaoUrl() {
   const res = { method: 'GET', url: `http://localhost:8080/comentarios/publicacao` as const }  

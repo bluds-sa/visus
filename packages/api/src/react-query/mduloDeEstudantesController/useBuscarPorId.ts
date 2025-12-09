@@ -5,10 +5,10 @@
 
 import fetch from "../client";
 import type { RequestConfig, ResponseErrorConfig } from "../client";
-import type { BuscarPorIdQueryResponse, BuscarPorIdPathParams, BuscarPorId404 } from "../../models/BuscarPorId.ts";
 import type { QueryKey, QueryClient, QueryObserverOptions, UseQueryResult } from "@tanstack/react-query";
-import { buscarPorId } from "../../client/buscarPorId.ts";
+import type { BuscarPorIdQueryResponse, BuscarPorIdPathParams, BuscarPorId404 } from "../../models/BuscarPorId.ts";
 import { queryOptions, useQuery } from "@tanstack/react-query";
+import { buscarPorId } from "../../client/buscarPorId.ts";
 
 export const buscarPorIdQueryKey = (id: BuscarPorIdPathParams["id"]) => [{ url: '/estudantes/:id', params: {id:id} }] as const
 

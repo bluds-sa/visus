@@ -4,8 +4,8 @@
 */
 
 import fetch from "@kubb/plugin-client/clients/axios";
-import type { AddEstudanteToDisciplinaMutationResponse, AddEstudanteToDisciplinaPathParams, AddEstudanteToDisciplinaQueryParams, AddEstudanteToDisciplina404 } from "../models/AddEstudanteToDisciplina.ts";
 import type { RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
+import type { AddEstudanteToDisciplinaMutationResponse, AddEstudanteToDisciplinaPathParams, AddEstudanteToDisciplinaQueryParams, AddEstudanteToDisciplina404 } from "../models/AddEstudanteToDisciplina.ts";
 
 function getAddEstudanteToDisciplinaUrl(id: AddEstudanteToDisciplinaPathParams["id"]) {
   const res = { method: 'POST', url: `http://localhost:8080/disciplinas/${id}/estudantes` as const }  

@@ -5,10 +5,10 @@
 
 import fetch from "../client";
 import type { RequestConfig, ResponseErrorConfig } from "../client";
-import type { RegisterMutationRequest, RegisterMutationResponse, Register400 } from "../../models/Register.ts";
 import type { UseMutationOptions, UseMutationResult, QueryClient } from "@tanstack/react-query";
-import { register } from "../../client/register.ts";
+import type { RegisterMutationRequest, RegisterMutationResponse, Register400 } from "../../models/Register.ts";
 import { mutationOptions, useMutation } from "@tanstack/react-query";
+import { register } from "../../client/register.ts";
 
 export const registerMutationKey = () => [{ url: '/auth/register' }] as const
 

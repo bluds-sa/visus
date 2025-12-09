@@ -5,10 +5,10 @@
 
 import fetch from "../client";
 import type { RequestConfig, ResponseErrorConfig } from "../client";
-import type { GetPublicacoesQueryResponse, GetPublicacoesQueryParams, GetPublicacoes404 } from "../../models/GetPublicacoes.ts";
 import type { QueryKey, QueryClient, QueryObserverOptions, UseQueryResult } from "@tanstack/react-query";
-import { getPublicacoes } from "../../client/getPublicacoes.ts";
+import type { GetPublicacoesQueryResponse, GetPublicacoesQueryParams, GetPublicacoes404 } from "../../models/GetPublicacoes.ts";
 import { queryOptions, useQuery } from "@tanstack/react-query";
+import { getPublicacoes } from "../../client/getPublicacoes.ts";
 
 export const getPublicacoesQueryKey = (params: GetPublicacoesQueryParams) => [{ url: '/publicacoes/disciplina' }, ...(params ? [params] : [])] as const
 

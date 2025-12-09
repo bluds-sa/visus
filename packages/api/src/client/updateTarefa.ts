@@ -4,8 +4,8 @@
 */
 
 import fetch from "@kubb/plugin-client/clients/axios";
-import type { UpdateTarefaMutationRequest, UpdateTarefaMutationResponse, UpdateTarefaPathParams } from "../models/UpdateTarefa.ts";
 import type { RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
+import type { UpdateTarefaMutationRequest, UpdateTarefaMutationResponse, UpdateTarefaPathParams } from "../models/UpdateTarefa.ts";
 
 function getUpdateTarefaUrl(id: UpdateTarefaPathParams["id"]) {
   const res = { method: 'PUT', url: `http://localhost:8080/tarefas/${id}` as const }  

@@ -5,10 +5,10 @@
 
 import fetch from "../client";
 import type { RequestConfig, ResponseErrorConfig } from "../client";
-import type { CreateTarefaMutationRequest, CreateTarefaMutationResponse } from "../../models/CreateTarefa.ts";
 import type { UseMutationOptions, UseMutationResult, QueryClient } from "@tanstack/react-query";
-import { createTarefa } from "../../client/createTarefa.ts";
+import type { CreateTarefaMutationRequest, CreateTarefaMutationResponse } from "../../models/CreateTarefa.ts";
 import { mutationOptions, useMutation } from "@tanstack/react-query";
+import { createTarefa } from "../../client/createTarefa.ts";
 
 export const createTarefaMutationKey = () => [{ url: '/tarefas' }] as const
 

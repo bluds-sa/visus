@@ -5,10 +5,10 @@
 
 import fetch from "../client";
 import type { RequestConfig, ResponseErrorConfig } from "../client";
-import type { DeletarArquivoMutationResponse, DeletarArquivoPathParams, DeletarArquivoQueryParams } from "../../models/DeletarArquivo.ts";
 import type { UseMutationOptions, UseMutationResult, QueryClient } from "@tanstack/react-query";
-import { deletarArquivo } from "../../client/deletarArquivo.ts";
+import type { DeletarArquivoMutationResponse, DeletarArquivoPathParams, DeletarArquivoQueryParams } from "../../models/DeletarArquivo.ts";
 import { mutationOptions, useMutation } from "@tanstack/react-query";
+import { deletarArquivo } from "../../client/deletarArquivo.ts";
 
 export const deletarArquivoMutationKey = () => [{ url: '/arquivos/:arquivoId' }] as const
 

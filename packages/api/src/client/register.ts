@@ -4,8 +4,8 @@
 */
 
 import fetch from "@kubb/plugin-client/clients/axios";
-import type { RegisterMutationRequest, RegisterMutationResponse, Register400 } from "../models/Register.ts";
 import type { RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
+import type { RegisterMutationRequest, RegisterMutationResponse, Register400 } from "../models/Register.ts";
 
 function getRegisterUrl() {
   const res = { method: 'POST', url: `http://localhost:8080/auth/register` as const }  

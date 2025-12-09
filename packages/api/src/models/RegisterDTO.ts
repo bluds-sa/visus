@@ -107,9 +107,9 @@ export type RegisterDTO = {
     /**
      * @type boolean | undefined
     */
-    educadorValido?: boolean;
+    estudanteValido?: boolean;
     /**
      * @type boolean | undefined
     */
-    estudanteValido?: boolean;
+    educadorValido?: boolean;
 };

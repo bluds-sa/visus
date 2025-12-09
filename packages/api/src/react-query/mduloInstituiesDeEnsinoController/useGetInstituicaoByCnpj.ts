@@ -5,10 +5,10 @@
 
 import fetch from "../client";
 import type { RequestConfig, ResponseErrorConfig } from "../client";
-import type { GetInstituicaoByCnpjQueryRequest, GetInstituicaoByCnpjQueryResponse, GetInstituicaoByCnpj404 } from "../../models/GetInstituicaoByCnpj.ts";
 import type { QueryKey, QueryClient, QueryObserverOptions, UseQueryResult } from "@tanstack/react-query";
-import { getInstituicaoByCnpj } from "../../client/getInstituicaoByCnpj.ts";
+import type { GetInstituicaoByCnpjQueryRequest, GetInstituicaoByCnpjQueryResponse, GetInstituicaoByCnpj404 } from "../../models/GetInstituicaoByCnpj.ts";
 import { queryOptions, useQuery } from "@tanstack/react-query";
+import { getInstituicaoByCnpj } from "../../client/getInstituicaoByCnpj.ts";
 
 export const getInstituicaoByCnpjQueryKey = (data: GetInstituicaoByCnpjQueryRequest) => [{ url: '/instituicoes/getByCNPJ' }, ...(data ? [data] : [])] as const
 

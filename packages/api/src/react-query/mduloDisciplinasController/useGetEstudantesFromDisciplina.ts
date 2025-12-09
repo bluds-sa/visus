@@ -5,10 +5,10 @@
 
 import fetch from "../client";
 import type { RequestConfig, ResponseErrorConfig } from "../client";
-import type { GetEstudantesFromDisciplinaQueryResponse, GetEstudantesFromDisciplinaPathParams, GetEstudantesFromDisciplina404 } from "../../models/GetEstudantesFromDisciplina.ts";
 import type { QueryKey, QueryClient, QueryObserverOptions, UseQueryResult } from "@tanstack/react-query";
-import { getEstudantesFromDisciplina } from "../../client/getEstudantesFromDisciplina.ts";
+import type { GetEstudantesFromDisciplinaQueryResponse, GetEstudantesFromDisciplinaPathParams, GetEstudantesFromDisciplina404 } from "../../models/GetEstudantesFromDisciplina.ts";
 import { queryOptions, useQuery } from "@tanstack/react-query";
+import { getEstudantesFromDisciplina } from "../../client/getEstudantesFromDisciplina.ts";
 
 export const getEstudantesFromDisciplinaQueryKey = (id: GetEstudantesFromDisciplinaPathParams["id"]) => [{ url: '/disciplinas/:id/estudantes', params: {id:id} }] as const
 

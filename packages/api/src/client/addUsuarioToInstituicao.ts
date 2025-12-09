@@ -4,8 +4,8 @@
 */
 
 import fetch from "@kubb/plugin-client/clients/axios";
-import type { AddUsuarioToInstituicaoMutationResponse, AddUsuarioToInstituicaoPathParams, AddUsuarioToInstituicao404, AddUsuarioToInstituicao409 } from "../models/AddUsuarioToInstituicao.ts";
 import type { RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
+import type { AddUsuarioToInstituicaoMutationResponse, AddUsuarioToInstituicaoPathParams, AddUsuarioToInstituicao404, AddUsuarioToInstituicao409 } from "../models/AddUsuarioToInstituicao.ts";
 
 function getAddUsuarioToInstituicaoUrl(instituicaoId: AddUsuarioToInstituicaoPathParams["instituicaoId"], usuarioId: AddUsuarioToInstituicaoPathParams["usuarioId"]) {
   const res = { method: 'POST', url: `http://localhost:8080/instituicoes/${instituicaoId}/usuarios/${usuarioId}` as const }  

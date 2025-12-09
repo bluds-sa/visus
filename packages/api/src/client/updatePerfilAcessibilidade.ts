@@ -4,8 +4,8 @@
 */
 
 import fetch from "@kubb/plugin-client/clients/axios";
-import type { UpdatePerfilAcessibilidadeMutationRequest, UpdatePerfilAcessibilidadeMutationResponse, UpdatePerfilAcessibilidadePathParams, UpdatePerfilAcessibilidade400, UpdatePerfilAcessibilidade404 } from "../models/UpdatePerfilAcessibilidade.ts";
 import type { RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
+import type { UpdatePerfilAcessibilidadeMutationRequest, UpdatePerfilAcessibilidadeMutationResponse, UpdatePerfilAcessibilidadePathParams, UpdatePerfilAcessibilidade400, UpdatePerfilAcessibilidade404 } from "../models/UpdatePerfilAcessibilidade.ts";
 
 function getUpdatePerfilAcessibilidadeUrl(id: UpdatePerfilAcessibilidadePathParams["id"]) {
   const res = { method: 'PUT', url: `http://localhost:8080/acessibilidade/${id}` as const }  

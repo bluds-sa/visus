@@ -1,15 +1,3 @@
-import { client } from './client' // nota: agora vem de src/gen
-
-let _client: ReturnType<typeof createClient> | null = null
-export function setClient(cfg: Parameters<typeof createClient>[0]) {
-  _client = createClient(cfg)
-  return _client
-}
-export function getClient() {
-  if (!_client) throw new Error('API client não inicializado. Chame setClient().')
-  return _client
-}
-
 export type { AddEstudanteToDisciplinaPathParams, AddEstudanteToDisciplinaQueryParams, AddEstudanteToDisciplina200, AddEstudanteToDisciplina404, AddEstudanteToDisciplinaMutationResponse, AddEstudanteToDisciplinaMutation } from "./models/AddEstudanteToDisciplina.ts";
 export type { AddUsuarioToInstituicaoPathParams, AddUsuarioToInstituicao200, AddUsuarioToInstituicao404, AddUsuarioToInstituicao409, AddUsuarioToInstituicaoMutationResponse, AddUsuarioToInstituicaoMutation } from "./models/AddUsuarioToInstituicao.ts";
 export type { AdicionarFormacaoPathParams, AdicionarFormacao200, AdicionarFormacaoMutationRequest, AdicionarFormacaoMutationResponse, AdicionarFormacaoMutation } from "./models/AdicionarFormacao.ts";

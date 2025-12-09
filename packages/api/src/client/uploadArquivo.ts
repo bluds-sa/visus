@@ -4,8 +4,8 @@
 */
 
 import fetch from "@kubb/plugin-client/clients/axios";
-import type { UploadArquivoMutationRequest, UploadArquivoMutationResponse, UploadArquivoPathParams, UploadArquivoQueryParams, UploadArquivo400, UploadArquivo404 } from "../models/UploadArquivo.ts";
 import type { RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
+import type { UploadArquivoMutationRequest, UploadArquivoMutationResponse, UploadArquivoPathParams, UploadArquivoQueryParams, UploadArquivo400, UploadArquivo404 } from "../models/UploadArquivo.ts";
 
 function getUploadArquivoUrl(disciplinaId: UploadArquivoPathParams["disciplinaId"]) {
   const res = { method: 'POST', url: `http://localhost:8080/arquivos/upload/${disciplinaId}` as const }  

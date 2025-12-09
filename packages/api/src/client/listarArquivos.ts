@@ -4,8 +4,8 @@
 */
 
 import fetch from "@kubb/plugin-client/clients/axios";
-import type { ListarArquivosQueryResponse, ListarArquivosPathParams } from "../models/ListarArquivos.ts";
 import type { RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
+import type { ListarArquivosQueryResponse, ListarArquivosPathParams } from "../models/ListarArquivos.ts";
 
 function getListarArquivosUrl(disciplinaId: ListarArquivosPathParams["disciplinaId"]) {
   const res = { method: 'GET', url: `http://localhost:8080/arquivos/disciplina/${disciplinaId}` as const }  

@@ -5,10 +5,10 @@
 
 import fetch from "../client";
 import type { RequestConfig, ResponseErrorConfig } from "../client";
-import type { RemoverMutationResponse, RemoverPathParams, Remover404 } from "../../models/Remover.ts";
 import type { UseMutationOptions, UseMutationResult, QueryClient } from "@tanstack/react-query";
-import { remover } from "../../client/remover.ts";
+import type { RemoverMutationResponse, RemoverPathParams, Remover404 } from "../../models/Remover.ts";
 import { mutationOptions, useMutation } from "@tanstack/react-query";
+import { remover } from "../../client/remover.ts";
 
 export const removerMutationKey = () => [{ url: '/estudantes/:id' }] as const
 

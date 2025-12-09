@@ -4,8 +4,8 @@
 */
 
 import fetch from "@kubb/plugin-client/clients/axios";
-import type { CreateTarefaMutationRequest, CreateTarefaMutationResponse } from "../models/CreateTarefa.ts";
 import type { RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
+import type { CreateTarefaMutationRequest, CreateTarefaMutationResponse } from "../models/CreateTarefa.ts";
 
 function getCreateTarefaUrl() {
   const res = { method: 'POST', url: `http://localhost:8080/tarefas` as const }  

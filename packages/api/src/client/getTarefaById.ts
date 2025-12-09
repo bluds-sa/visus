@@ -4,8 +4,8 @@
 */
 
 import fetch from "@kubb/plugin-client/clients/axios";
-import type { GetTarefaByIdQueryResponse, GetTarefaByIdPathParams } from "../models/GetTarefaById.ts";
 import type { RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
+import type { GetTarefaByIdQueryResponse, GetTarefaByIdPathParams } from "../models/GetTarefaById.ts";
 
 function getGetTarefaByIdUrl(id: GetTarefaByIdPathParams["id"]) {
   const res = { method: 'GET', url: `http://localhost:8080/tarefas/${id}` as const }  

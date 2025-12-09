@@ -4,8 +4,8 @@
 */
 
 import fetch from "@kubb/plugin-client/clients/axios";
-import type { ResponderComentarioMutationRequest, ResponderComentarioMutationResponse, ResponderComentarioQueryParams, ResponderComentario404, ResponderComentario409 } from "../models/ResponderComentario.ts";
 import type { RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
+import type { ResponderComentarioMutationRequest, ResponderComentarioMutationResponse, ResponderComentarioQueryParams, ResponderComentario404, ResponderComentario409 } from "../models/ResponderComentario.ts";
 
 function getResponderComentarioUrl() {
   const res = { method: 'POST', url: `http://localhost:8080/comentarios/responder/comentario` as const }  

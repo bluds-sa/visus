@@ -4,8 +4,8 @@
 */
 
 import fetch from "@kubb/plugin-client/clients/axios";
-import type { UpdatePasswordMutationRequest, UpdatePasswordMutationResponse, UpdatePassword400 } from "../models/UpdatePassword.ts";
 import type { RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
+import type { UpdatePasswordMutationRequest, UpdatePasswordMutationResponse, UpdatePassword400 } from "../models/UpdatePassword.ts";
 
 function getUpdatePasswordUrl() {
   const res = { method: 'PUT', url: `http://localhost:8080/reset-password` as const }  

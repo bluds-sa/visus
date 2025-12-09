@@ -5,10 +5,10 @@
 
 import fetch from "../client";
 import type { RequestConfig, ResponseErrorConfig } from "../client";
-import type { GetInstituicoesQueryResponse } from "../../models/GetInstituicoes.ts";
 import type { QueryKey, QueryClient, UseSuspenseQueryOptions, UseSuspenseQueryResult } from "@tanstack/react-query";
-import { getInstituicoes } from "../../client/getInstituicoes.ts";
+import type { GetInstituicoesQueryResponse } from "../../models/GetInstituicoes.ts";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
+import { getInstituicoes } from "../../client/getInstituicoes.ts";
 
 export const getInstituicoesSuspenseQueryKey = () => [{ url: '/instituicoes' }] as const
 

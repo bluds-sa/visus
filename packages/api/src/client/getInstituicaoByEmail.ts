@@ -4,8 +4,8 @@
 */
 
 import fetch from "@kubb/plugin-client/clients/axios";
-import type { GetInstituicaoByEmailQueryRequest, GetInstituicaoByEmailQueryResponse } from "../models/GetInstituicaoByEmail.ts";
 import type { RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
+import type { GetInstituicaoByEmailQueryRequest, GetInstituicaoByEmailQueryResponse } from "../models/GetInstituicaoByEmail.ts";
 
 function getGetInstituicaoByEmailUrl() {
   const res = { method: 'GET', url: `http://localhost:8080/instituicoes/getByEmail` as const }  

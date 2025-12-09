@@ -4,8 +4,8 @@
 */
 
 import fetch from "@kubb/plugin-client/clients/axios";
-import type { ResponderPublicacaoMutationRequest, ResponderPublicacaoMutationResponse, ResponderPublicacaoQueryParams, ResponderPublicacao404, ResponderPublicacao409 } from "../models/ResponderPublicacao.ts";
 import type { RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
+import type { ResponderPublicacaoMutationRequest, ResponderPublicacaoMutationResponse, ResponderPublicacaoQueryParams, ResponderPublicacao404, ResponderPublicacao409 } from "../models/ResponderPublicacao.ts";
 
 function getResponderPublicacaoUrl() {
   const res = { method: 'POST', url: `http://localhost:8080/comentarios/responder/publicacao` as const }  

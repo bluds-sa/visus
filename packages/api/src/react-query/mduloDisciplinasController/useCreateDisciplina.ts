@@ -5,10 +5,10 @@
 
 import fetch from "../client";
 import type { RequestConfig, ResponseErrorConfig } from "../client";
-import type { CreateDisciplinaMutationRequest, CreateDisciplinaMutationResponse, CreateDisciplina404, CreateDisciplina409 } from "../../models/CreateDisciplina.ts";
 import type { UseMutationOptions, UseMutationResult, QueryClient } from "@tanstack/react-query";
-import { createDisciplina } from "../../client/createDisciplina.ts";
+import type { CreateDisciplinaMutationRequest, CreateDisciplinaMutationResponse, CreateDisciplina404, CreateDisciplina409 } from "../../models/CreateDisciplina.ts";
 import { mutationOptions, useMutation } from "@tanstack/react-query";
+import { createDisciplina } from "../../client/createDisciplina.ts";
 
 export const createDisciplinaMutationKey = () => [{ url: '/disciplinas' }] as const
 

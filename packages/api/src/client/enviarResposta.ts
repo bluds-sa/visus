@@ -4,8 +4,8 @@
 */
 
 import fetch from "@kubb/plugin-client/clients/axios";
-import type { EnviarRespostaMutationRequest, EnviarRespostaMutationResponse } from "../models/EnviarResposta.ts";
 import type { RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
+import type { EnviarRespostaMutationRequest, EnviarRespostaMutationResponse } from "../models/EnviarResposta.ts";
 
 function getEnviarRespostaUrl() {
   const res = { method: 'POST', url: `http://localhost:8080/respostas` as const }  

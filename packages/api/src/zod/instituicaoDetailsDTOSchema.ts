@@ -11,7 +11,7 @@ export const instituicaoDetailsDTOSchema = z.object({
 "nome": z.optional(z.string()),
 "telefone": z.optional(z.string()),
 "email": z.optional(z.string()),
-"cpnj": z.optional(z.string()),
+"cnpj": z.optional(z.string()),
 get "endereco"(){
                 return enderecoSchema.optional()
               }

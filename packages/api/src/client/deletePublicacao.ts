@@ -4,8 +4,8 @@
 */
 
 import fetch from "@kubb/plugin-client/clients/axios";
-import type { DeletePublicacaoMutationResponse, DeletePublicacaoPathParams, DeletePublicacao404 } from "../models/DeletePublicacao.ts";
 import type { RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
+import type { DeletePublicacaoMutationResponse, DeletePublicacaoPathParams, DeletePublicacao404 } from "../models/DeletePublicacao.ts";
 
 function getDeletePublicacaoUrl(publicacaoId: DeletePublicacaoPathParams["publicacaoId"]) {
   const res = { method: 'DELETE', url: `http://localhost:8080/publicacoes/${publicacaoId}` as const }  

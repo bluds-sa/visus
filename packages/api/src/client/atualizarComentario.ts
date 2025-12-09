@@ -4,8 +4,8 @@
 */
 
 import fetch from "@kubb/plugin-client/clients/axios";
-import type { AtualizarComentarioMutationRequest, AtualizarComentarioMutationResponse, AtualizarComentarioPathParams, AtualizarComentario404 } from "../models/AtualizarComentario.ts";
 import type { RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
+import type { AtualizarComentarioMutationRequest, AtualizarComentarioMutationResponse, AtualizarComentarioPathParams, AtualizarComentario404 } from "../models/AtualizarComentario.ts";
 
 function getAtualizarComentarioUrl(id: AtualizarComentarioPathParams["id"]) {
   const res = { method: 'PUT', url: `http://localhost:8080/comentarios/${id}` as const }  

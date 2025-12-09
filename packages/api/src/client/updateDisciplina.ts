@@ -4,8 +4,8 @@
 */
 
 import fetch from "@kubb/plugin-client/clients/axios";
-import type { UpdateDisciplinaMutationRequest, UpdateDisciplinaMutationResponse, UpdateDisciplinaPathParams, UpdateDisciplina404, UpdateDisciplina409 } from "../models/UpdateDisciplina.ts";
 import type { RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
+import type { UpdateDisciplinaMutationRequest, UpdateDisciplinaMutationResponse, UpdateDisciplinaPathParams, UpdateDisciplina404, UpdateDisciplina409 } from "../models/UpdateDisciplina.ts";
 
 function getUpdateDisciplinaUrl(id: UpdateDisciplinaPathParams["id"]) {
   const res = { method: 'PUT', url: `http://localhost:8080/disciplinas/${id}` as const }  

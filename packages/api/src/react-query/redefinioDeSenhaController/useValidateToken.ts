@@ -5,10 +5,10 @@
 
 import fetch from "../client";
 import type { RequestConfig, ResponseErrorConfig } from "../client";
-import type { ValidateTokenMutationResponse, ValidateTokenQueryParams, ValidateToken400 } from "../../models/ValidateToken.ts";
 import type { UseMutationOptions, UseMutationResult, QueryClient } from "@tanstack/react-query";
-import { validateToken } from "../../client/validateToken.ts";
+import type { ValidateTokenMutationResponse, ValidateTokenQueryParams, ValidateToken400 } from "../../models/ValidateToken.ts";
 import { mutationOptions, useMutation } from "@tanstack/react-query";
+import { validateToken } from "../../client/validateToken.ts";
 
 export const validateTokenMutationKey = () => [{ url: '/reset-password/validate' }] as const
 

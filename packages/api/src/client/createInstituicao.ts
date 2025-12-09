@@ -4,8 +4,8 @@
 */
 
 import fetch from "@kubb/plugin-client/clients/axios";
-import type { CreateInstituicaoMutationRequest, CreateInstituicaoMutationResponse, CreateInstituicao409, CreateInstituicao422 } from "../models/CreateInstituicao.ts";
 import type { RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
+import type { CreateInstituicaoMutationRequest, CreateInstituicaoMutationResponse, CreateInstituicao409, CreateInstituicao422 } from "../models/CreateInstituicao.ts";
 
 function getCreateInstituicaoUrl() {
   const res = { method: 'POST', url: `http://localhost:8080/instituicoes` as const }  
