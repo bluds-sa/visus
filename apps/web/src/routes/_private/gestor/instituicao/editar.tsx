@@ -12,6 +12,12 @@ import {
 } from "@mui/material";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import * as React from "react";
+import { useAuth } from "../../../../contexts/AuthContext";
+import { 
+    getInstituicaoById,
+    updateInstituicao,
+    type InstituicaoDetailsDTO
+} from "@visus/api";
 
 export const Route = createFileRoute("/_private/gestor/instituicao/editar")({
     component: EditarInstituicaoPage,
@@ -85,6 +91,9 @@ const UFs = [
 // ---------- Página ----------
 function EditarInstituicaoPage() {
     const router = useRouter();
+    const { user, token } = useAuth();
+
+    const instituicaoId = user?.instituicao?.id;
 
     // estados
     const [nome, setNome] = React.useState("");
@@ -99,35 +108,35 @@ function EditarInstituicaoPage() {
     const [estado, setEstado] = React.useState("");
     const [cep, setCep] = React.useState("");
 
-    // Mock: carregar dados com base no usuário do gestor (substituir por GET real)
+    // ---------- GET para carregar a instituição ----------
     React.useEffect(() => {
-        // TODO: GET /instituicao-do-gestor (ex.: via token/usuário logado)
-        const exemplo = {
-            nome: "Colégio Visus",
-            telefone: "11987654321",
-            cnpj: "12345678000190",
-            email: "contato@colegiovisus.edu.br",
-            endereco: {
-                logradouro: "Rua das Palmeiras",
-                numero: "123",
-                bairro: "Centro",
-                cidade: "São Paulo",
-                estado: "SP",
-                cep: "01001000",
-            },
+        if (!instituicaoId || !token) return;
+
+        const load = async () => {
+            try {
+                const instituicao: InstituicaoDetailsDTO = await getInstituicaoById(instituicaoId, {
+                    headers: { Authorization: `Bearer ${token}` },
+                });
+
+                setNome(instituicao.nome ?? "");
+                setTelefone(formatPhoneBR(instituicao.telefone ?? ""));
+                setCnpj(formatCNPJ(instituicao.cpnj ?? ""));
+                setEmail(instituicao.email ?? "");
+            
+                setLogradouro(instituicao.endereco?.logradouro ?? "");
+                setNumero(instituicao.endereco?.numero ?? "");
+                setBairro(instituicao.endereco?.bairro ?? "");
+                setCidade(instituicao.endereco?.cidade ?? "");
+                setEstado(instituicao.endereco?.estado ?? "");
+                setCep(formatCEP(instituicao.endereco?.cep ?? ""));
+
+            } catch (err) {
+                console.error("Erro ao buscar instituição:", err);
+            }
         };
 
-        setNome(exemplo.nome);
-        setTelefone(formatPhoneBR(exemplo.telefone));
-        setCnpj(formatCNPJ(exemplo.cnpj));
-        setEmail(exemplo.email);
-        setLogradouro(exemplo.endereco.logradouro);
-        setNumero(exemplo.endereco.numero);
-        setBairro(exemplo.endereco.bairro);
-        setCidade(exemplo.endereco.cidade);
-        setEstado(exemplo.endereco.estado);
-        setCep(formatCEP(exemplo.endereco.cep));
-    }, []);
+        load();
+    }, [instituicaoId, token]);
 
     const canSubmit =
         nome.trim() &&
@@ -141,7 +150,7 @@ function EditarInstituicaoPage() {
         estado.trim() &&
         cep.trim();
 
-    function handleSubmit(e: React.FormEvent) {
+    async function handleSubmit(e: React.FormEvent) {
         e.preventDefault();
 
         const payload = {
@@ -159,10 +168,18 @@ function EditarInstituicaoPage() {
             },
         };
 
-        // TODO: PUT /instituicao-do-gestor
-        console.log("ATUALIZAR INSTITUIÇÃO:", payload);
-
-        router.navigate({ to: "/gestor" });
+        try {
+            if (!user?.instituicao?.id) throw new Error('ID da instituição não encontrado');
+        
+            await updateInstituicao(user.instituicao.id, payload, {
+              headers: { Authorization: `Bearer ${token}` },
+            });
+        
+            console.log('Instituição atualizada com sucesso');
+            router.navigate({ to: '/gestor' });
+          } catch (err) {
+            console.error('Erro ao atualizar instituição:', err);
+          }
     }
 
     return (
