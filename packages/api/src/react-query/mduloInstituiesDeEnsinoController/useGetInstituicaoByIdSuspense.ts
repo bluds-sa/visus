@@ -5,10 +5,10 @@
 
 import fetch from "../client";
 import type { RequestConfig, ResponseErrorConfig } from "../client";
-import type { GetInstituicaoByIdQueryResponse, GetInstituicaoByIdPathParams, GetInstituicaoById404 } from "../../models/GetInstituicaoById.ts";
 import type { QueryKey, QueryClient, UseSuspenseQueryOptions, UseSuspenseQueryResult } from "@tanstack/react-query";
-import { getInstituicaoById } from "../../client/getInstituicaoById.ts";
+import type { GetInstituicaoByIdQueryResponse, GetInstituicaoByIdPathParams, GetInstituicaoById404 } from "../../models/GetInstituicaoById.ts";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
+import { getInstituicaoById } from "../../client/getInstituicaoById.ts";
 
 export const getInstituicaoByIdSuspenseQueryKey = (id: GetInstituicaoByIdPathParams["id"]) => [{ url: '/instituicoes/:id', params: {id:id} }] as const
 

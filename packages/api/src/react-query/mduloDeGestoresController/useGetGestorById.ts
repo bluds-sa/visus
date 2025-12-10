@@ -5,10 +5,10 @@
 
 import fetch from "../client";
 import type { RequestConfig, ResponseErrorConfig } from "../client";
-import type { GetGestorByIdQueryResponse, GetGestorByIdPathParams, GetGestorById400, GetGestorById404 } from "../../models/GetGestorById.ts";
 import type { QueryKey, QueryClient, QueryObserverOptions, UseQueryResult } from "@tanstack/react-query";
-import { getGestorById } from "../../client/getGestorById.ts";
+import type { GetGestorByIdQueryResponse, GetGestorByIdPathParams, GetGestorById400, GetGestorById404 } from "../../models/GetGestorById.ts";
 import { queryOptions, useQuery } from "@tanstack/react-query";
+import { getGestorById } from "../../client/getGestorById.ts";
 
 export const getGestorByIdQueryKey = (id: GetGestorByIdPathParams["id"]) => [{ url: '/gestor/:id', params: {id:id} }] as const
 

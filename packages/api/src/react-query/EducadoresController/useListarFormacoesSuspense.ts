@@ -5,10 +5,10 @@
 
 import fetch from "../client";
 import type { RequestConfig, ResponseErrorConfig } from "../client";
-import type { ListarFormacoesQueryResponse, ListarFormacoesPathParams } from "../../models/ListarFormacoes.ts";
 import type { QueryKey, QueryClient, UseSuspenseQueryOptions, UseSuspenseQueryResult } from "@tanstack/react-query";
-import { listarFormacoes } from "../../client/listarFormacoes.ts";
+import type { ListarFormacoesQueryResponse, ListarFormacoesPathParams } from "../../models/ListarFormacoes.ts";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
+import { listarFormacoes } from "../../client/listarFormacoes.ts";
 
 export const listarFormacoesSuspenseQueryKey = (id: ListarFormacoesPathParams["id"]) => [{ url: '/educadores/:id/formacoes', params: {id:id} }] as const
 

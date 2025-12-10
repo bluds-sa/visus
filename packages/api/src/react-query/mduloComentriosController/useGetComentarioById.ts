@@ -5,10 +5,10 @@
 
 import fetch from "../client";
 import type { RequestConfig, ResponseErrorConfig } from "../client";
-import type { GetComentarioByIdQueryResponse, GetComentarioByIdPathParams, GetComentarioById404 } from "../../models/GetComentarioById.ts";
 import type { QueryKey, QueryClient, QueryObserverOptions, UseQueryResult } from "@tanstack/react-query";
-import { getComentarioById } from "../../client/getComentarioById.ts";
+import type { GetComentarioByIdQueryResponse, GetComentarioByIdPathParams, GetComentarioById404 } from "../../models/GetComentarioById.ts";
 import { queryOptions, useQuery } from "@tanstack/react-query";
+import { getComentarioById } from "../../client/getComentarioById.ts";
 
 export const getComentarioByIdQueryKey = (id: GetComentarioByIdPathParams["id"]) => [{ url: '/comentarios/:id', params: {id:id} }] as const
 

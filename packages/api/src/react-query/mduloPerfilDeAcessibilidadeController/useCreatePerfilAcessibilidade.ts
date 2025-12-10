@@ -5,10 +5,10 @@
 
 import fetch from "../client";
 import type { RequestConfig, ResponseErrorConfig } from "../client";
-import type { CreatePerfilAcessibilidadeMutationRequest, CreatePerfilAcessibilidadeMutationResponse, CreatePerfilAcessibilidadeQueryParams, CreatePerfilAcessibilidade400, CreatePerfilAcessibilidade404 } from "../../models/CreatePerfilAcessibilidade.ts";
 import type { UseMutationOptions, UseMutationResult, QueryClient } from "@tanstack/react-query";
-import { createPerfilAcessibilidade } from "../../client/createPerfilAcessibilidade.ts";
+import type { CreatePerfilAcessibilidadeMutationRequest, CreatePerfilAcessibilidadeMutationResponse, CreatePerfilAcessibilidadeQueryParams, CreatePerfilAcessibilidade400, CreatePerfilAcessibilidade404 } from "../../models/CreatePerfilAcessibilidade.ts";
 import { mutationOptions, useMutation } from "@tanstack/react-query";
+import { createPerfilAcessibilidade } from "../../client/createPerfilAcessibilidade.ts";
 
 export const createPerfilAcessibilidadeMutationKey = () => [{ url: '/acessibilidade/estudante' }] as const
 

@@ -4,8 +4,8 @@
 */
 
 import fetch from "@kubb/plugin-client/clients/axios";
-import type { GetPerfilByIdQueryResponse, GetPerfilByIdPathParams, GetPerfilById404 } from "../models/GetPerfilById.ts";
 import type { RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
+import type { GetPerfilByIdQueryResponse, GetPerfilByIdPathParams, GetPerfilById404 } from "../models/GetPerfilById.ts";
 
 function getGetPerfilByIdUrl(id: GetPerfilByIdPathParams["id"]) {
   const res = { method: 'GET', url: `http://localhost:8080/acessibilidade/${id}` as const }  

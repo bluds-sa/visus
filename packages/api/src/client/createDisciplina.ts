@@ -4,8 +4,8 @@
 */
 
 import fetch from "@kubb/plugin-client/clients/axios";
-import type { CreateDisciplinaMutationRequest, CreateDisciplinaMutationResponse, CreateDisciplina404, CreateDisciplina409 } from "../models/CreateDisciplina.ts";
 import type { RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
+import type { CreateDisciplinaMutationRequest, CreateDisciplinaMutationResponse, CreateDisciplina404, CreateDisciplina409 } from "../models/CreateDisciplina.ts";
 
 function getCreateDisciplinaUrl() {
   const res = { method: 'POST', url: `http://localhost:8080/disciplinas` as const }  

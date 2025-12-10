@@ -5,10 +5,10 @@
 
 import fetch from "../client";
 import type { RequestConfig, ResponseErrorConfig } from "../client";
-import type { CreatePublicacaoMutationRequest, CreatePublicacaoMutationResponse, CreatePublicacao403, CreatePublicacao404, CreatePublicacao409 } from "../../models/CreatePublicacao.ts";
 import type { UseMutationOptions, UseMutationResult, QueryClient } from "@tanstack/react-query";
-import { createPublicacao } from "../../client/createPublicacao.ts";
+import type { CreatePublicacaoMutationRequest, CreatePublicacaoMutationResponse, CreatePublicacao403, CreatePublicacao404, CreatePublicacao409 } from "../../models/CreatePublicacao.ts";
 import { mutationOptions, useMutation } from "@tanstack/react-query";
+import { createPublicacao } from "../../client/createPublicacao.ts";
 
 export const createPublicacaoMutationKey = () => [{ url: '/publicacoes' }] as const
 

@@ -5,10 +5,10 @@
 
 import fetch from "../client";
 import type { RequestConfig, ResponseErrorConfig } from "../client";
-import type { LoginMutationRequest, LoginMutationResponse, Login400 } from "../../models/Login.ts";
 import type { UseMutationOptions, UseMutationResult, QueryClient } from "@tanstack/react-query";
-import { login } from "../../client/login.ts";
+import type { LoginMutationRequest, LoginMutationResponse, Login400 } from "../../models/Login.ts";
 import { mutationOptions, useMutation } from "@tanstack/react-query";
+import { login } from "../../client/login.ts";
 
 export const loginMutationKey = () => [{ url: '/auth/login' }] as const
 

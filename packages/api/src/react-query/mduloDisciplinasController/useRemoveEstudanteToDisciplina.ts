@@ -5,10 +5,10 @@
 
 import fetch from "../client";
 import type { RequestConfig, ResponseErrorConfig } from "../client";
-import type { RemoveEstudanteToDisciplinaMutationResponse, RemoveEstudanteToDisciplinaPathParams, RemoveEstudanteToDisciplinaQueryParams, RemoveEstudanteToDisciplina404 } from "../../models/RemoveEstudanteToDisciplina.ts";
 import type { UseMutationOptions, UseMutationResult, QueryClient } from "@tanstack/react-query";
-import { removeEstudanteToDisciplina } from "../../client/removeEstudanteToDisciplina.ts";
+import type { RemoveEstudanteToDisciplinaMutationResponse, RemoveEstudanteToDisciplinaPathParams, RemoveEstudanteToDisciplinaQueryParams, RemoveEstudanteToDisciplina404 } from "../../models/RemoveEstudanteToDisciplina.ts";
 import { mutationOptions, useMutation } from "@tanstack/react-query";
+import { removeEstudanteToDisciplina } from "../../client/removeEstudanteToDisciplina.ts";
 
 export const removeEstudanteToDisciplinaMutationKey = () => [{ url: '/disciplinas/:id/estudantes' }] as const
 

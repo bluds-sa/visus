@@ -4,8 +4,8 @@
 */
 
 import fetch from "@kubb/plugin-client/clients/axios";
-import type { GetInstituicaoByCnpjQueryRequest, GetInstituicaoByCnpjQueryResponse, GetInstituicaoByCnpj404 } from "../models/GetInstituicaoByCnpj.ts";
 import type { RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
+import type { GetInstituicaoByCnpjQueryRequest, GetInstituicaoByCnpjQueryResponse, GetInstituicaoByCnpj404 } from "../models/GetInstituicaoByCnpj.ts";
 
 function getGetInstituicaoByCnpjUrl() {
   const res = { method: 'GET', url: `http://localhost:8080/instituicoes/getByCNPJ` as const }  

@@ -5,10 +5,10 @@
 
 import fetch from "../client";
 import type { RequestConfig, ResponseErrorConfig } from "../client";
-import type { RemovePerfilAcessibilidadeMutationResponse, RemovePerfilAcessibilidadePathParams, RemovePerfilAcessibilidade404 } from "../../models/RemovePerfilAcessibilidade.ts";
 import type { UseMutationOptions, UseMutationResult, QueryClient } from "@tanstack/react-query";
-import { removePerfilAcessibilidade } from "../../client/removePerfilAcessibilidade.ts";
+import type { RemovePerfilAcessibilidadeMutationResponse, RemovePerfilAcessibilidadePathParams, RemovePerfilAcessibilidade404 } from "../../models/RemovePerfilAcessibilidade.ts";
 import { mutationOptions, useMutation } from "@tanstack/react-query";
+import { removePerfilAcessibilidade } from "../../client/removePerfilAcessibilidade.ts";
 
 export const removePerfilAcessibilidadeMutationKey = () => [{ url: '/acessibilidade/:id' }] as const
 

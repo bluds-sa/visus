@@ -5,10 +5,10 @@
 
 import fetch from "../client";
 import type { RequestConfig, ResponseErrorConfig } from "../client";
-import type { GetUsuariosFromInstituicaoQueryResponse, GetUsuariosFromInstituicaoPathParams, GetUsuariosFromInstituicao404 } from "../../models/GetUsuariosFromInstituicao.ts";
 import type { QueryKey, QueryClient, QueryObserverOptions, UseQueryResult } from "@tanstack/react-query";
-import { getUsuariosFromInstituicao } from "../../client/getUsuariosFromInstituicao.ts";
+import type { GetUsuariosFromInstituicaoQueryResponse, GetUsuariosFromInstituicaoPathParams, GetUsuariosFromInstituicao404 } from "../../models/GetUsuariosFromInstituicao.ts";
 import { queryOptions, useQuery } from "@tanstack/react-query";
+import { getUsuariosFromInstituicao } from "../../client/getUsuariosFromInstituicao.ts";
 
 export const getUsuariosFromInstituicaoQueryKey = (instituicaoId: GetUsuariosFromInstituicaoPathParams["instituicaoId"]) => [{ url: '/instituicoes/:instituicaoId/usuarios', params: {instituicaoId:instituicaoId} }] as const
 

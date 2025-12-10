@@ -4,8 +4,8 @@
 */
 
 import fetch from "@kubb/plugin-client/clients/axios";
-import type { ForgotPasswordMutationRequest, ForgotPasswordMutationResponse } from "../models/ForgotPassword.ts";
 import type { RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
+import type { ForgotPasswordMutationRequest, ForgotPasswordMutationResponse } from "../models/ForgotPassword.ts";
 
 function getForgotPasswordUrl() {
   const res = { method: 'POST', url: `http://localhost:8080/reset-password/forgot-password` as const }  

@@ -5,10 +5,10 @@
 
 import fetch from "../client";
 import type { RequestConfig, ResponseErrorConfig } from "../client";
-import type { GetTarefaByIdQueryResponse, GetTarefaByIdPathParams } from "../../models/GetTarefaById.ts";
 import type { QueryKey, QueryClient, UseSuspenseQueryOptions, UseSuspenseQueryResult } from "@tanstack/react-query";
-import { getTarefaById } from "../../client/getTarefaById.ts";
+import type { GetTarefaByIdQueryResponse, GetTarefaByIdPathParams } from "../../models/GetTarefaById.ts";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
+import { getTarefaById } from "../../client/getTarefaById.ts";
 
 export const getTarefaByIdSuspenseQueryKey = (id: GetTarefaByIdPathParams["id"]) => [{ url: '/tarefas/:id', params: {id:id} }] as const
 

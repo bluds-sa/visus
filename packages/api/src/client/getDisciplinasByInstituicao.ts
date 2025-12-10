@@ -4,8 +4,8 @@
 */
 
 import fetch from "@kubb/plugin-client/clients/axios";
-import type { GetDisciplinasByInstituicaoQueryResponse, GetDisciplinasByInstituicaoQueryParams, GetDisciplinasByInstituicao404 } from "../models/GetDisciplinasByInstituicao.ts";
 import type { RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
+import type { GetDisciplinasByInstituicaoQueryResponse, GetDisciplinasByInstituicaoQueryParams, GetDisciplinasByInstituicao404 } from "../models/GetDisciplinasByInstituicao.ts";
 
 function getGetDisciplinasByInstituicaoUrl() {
   const res = { method: 'GET', url: `http://localhost:8080/disciplinas/instituicao` as const }  

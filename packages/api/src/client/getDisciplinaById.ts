@@ -4,8 +4,8 @@
 */
 
 import fetch from "@kubb/plugin-client/clients/axios";
-import type { GetDisciplinaByIdQueryResponse, GetDisciplinaByIdPathParams, GetDisciplinaById404 } from "../models/GetDisciplinaById.ts";
 import type { RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
+import type { GetDisciplinaByIdQueryResponse, GetDisciplinaByIdPathParams, GetDisciplinaById404 } from "../models/GetDisciplinaById.ts";
 
 function getGetDisciplinaByIdUrl(id: GetDisciplinaByIdPathParams["id"]) {
   const res = { method: 'GET', url: `http://localhost:8080/disciplinas/${id}` as const }  

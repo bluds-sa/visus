@@ -5,10 +5,10 @@
 
 import fetch from "../client";
 import type { RequestConfig, ResponseErrorConfig } from "../client";
-import type { RemoveTarefaMutationResponse, RemoveTarefaPathParams } from "../../models/RemoveTarefa.ts";
 import type { UseMutationOptions, UseMutationResult, QueryClient } from "@tanstack/react-query";
-import { removeTarefa } from "../../client/removeTarefa.ts";
+import type { RemoveTarefaMutationResponse, RemoveTarefaPathParams } from "../../models/RemoveTarefa.ts";
 import { mutationOptions, useMutation } from "@tanstack/react-query";
+import { removeTarefa } from "../../client/removeTarefa.ts";
 
 export const removeTarefaMutationKey = () => [{ url: '/tarefas/:id' }] as const
 

@@ -5,10 +5,10 @@
 
 import fetch from "../client";
 import type { RequestConfig, ResponseErrorConfig } from "../client";
-import type { GetPublicacaoQueryResponse, GetPublicacaoPathParams, GetPublicacao404 } from "../../models/GetPublicacao.ts";
 import type { QueryKey, QueryClient, UseSuspenseQueryOptions, UseSuspenseQueryResult } from "@tanstack/react-query";
-import { getPublicacao } from "../../client/getPublicacao.ts";
+import type { GetPublicacaoQueryResponse, GetPublicacaoPathParams, GetPublicacao404 } from "../../models/GetPublicacao.ts";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
+import { getPublicacao } from "../../client/getPublicacao.ts";
 
 export const getPublicacaoSuspenseQueryKey = (publicacaoId: GetPublicacaoPathParams["publicacaoId"]) => [{ url: '/publicacoes/:publicacaoId', params: {publicacaoId:publicacaoId} }] as const
 

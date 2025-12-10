@@ -5,10 +5,10 @@
 
 import fetch from "../client";
 import type { RequestConfig, ResponseErrorConfig } from "../client";
-import type { ListarArquivosQueryResponse, ListarArquivosPathParams } from "../../models/ListarArquivos.ts";
 import type { QueryKey, QueryClient, QueryObserverOptions, UseQueryResult } from "@tanstack/react-query";
-import { listarArquivos } from "../../client/listarArquivos.ts";
+import type { ListarArquivosQueryResponse, ListarArquivosPathParams } from "../../models/ListarArquivos.ts";
 import { queryOptions, useQuery } from "@tanstack/react-query";
+import { listarArquivos } from "../../client/listarArquivos.ts";
 
 export const listarArquivosQueryKey = (disciplinaId: ListarArquivosPathParams["disciplinaId"]) => [{ url: '/arquivos/disciplina/:disciplinaId', params: {disciplinaId:disciplinaId} }] as const
 

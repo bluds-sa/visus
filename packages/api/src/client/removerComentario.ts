@@ -4,8 +4,8 @@
 */
 
 import fetch from "@kubb/plugin-client/clients/axios";
-import type { RemoverComentarioMutationResponse, RemoverComentarioPathParams, RemoverComentario404 } from "../models/RemoverComentario.ts";
 import type { RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
+import type { RemoverComentarioMutationResponse, RemoverComentarioPathParams, RemoverComentario404 } from "../models/RemoverComentario.ts";
 
 function getRemoverComentarioUrl(id: RemoverComentarioPathParams["id"]) {
   const res = { method: 'DELETE', url: `http://localhost:8080/comentarios/${id}` as const }  

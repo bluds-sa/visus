@@ -4,8 +4,8 @@
 */
 
 import fetch from "@kubb/plugin-client/clients/axios";
-import type { AtualizarMutationRequest, AtualizarMutationResponse, AtualizarPathParams, Atualizar400, Atualizar404 } from "../models/Atualizar.ts";
 import type { RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
+import type { AtualizarMutationRequest, AtualizarMutationResponse, AtualizarPathParams, Atualizar400, Atualizar404 } from "../models/Atualizar.ts";
 
 function getAtualizarUrl(id: AtualizarPathParams["id"]) {
   const res = { method: 'PUT', url: `http://localhost:8080/estudantes/${id}` as const }  

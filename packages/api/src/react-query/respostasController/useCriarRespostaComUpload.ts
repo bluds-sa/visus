@@ -5,10 +5,10 @@
 
 import fetch from "../client";
 import type { RequestConfig, ResponseErrorConfig } from "../client";
-import type { CriarRespostaComUploadMutationRequest, CriarRespostaComUploadMutationResponse } from "../../models/CriarRespostaComUpload.ts";
 import type { UseMutationOptions, UseMutationResult, QueryClient } from "@tanstack/react-query";
-import { criarRespostaComUpload } from "../../client/criarRespostaComUpload.ts";
+import type { CriarRespostaComUploadMutationRequest, CriarRespostaComUploadMutationResponse } from "../../models/CriarRespostaComUpload.ts";
 import { mutationOptions, useMutation } from "@tanstack/react-query";
+import { criarRespostaComUpload } from "../../client/criarRespostaComUpload.ts";
 
 export const criarRespostaComUploadMutationKey = () => [{ url: '/respostas/upload' }] as const
 

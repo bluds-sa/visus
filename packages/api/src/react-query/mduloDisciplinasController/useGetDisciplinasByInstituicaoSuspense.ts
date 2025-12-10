@@ -5,10 +5,10 @@
 
 import fetch from "../client";
 import type { RequestConfig, ResponseErrorConfig } from "../client";
-import type { GetDisciplinasByInstituicaoQueryResponse, GetDisciplinasByInstituicaoQueryParams, GetDisciplinasByInstituicao404 } from "../../models/GetDisciplinasByInstituicao.ts";
 import type { QueryKey, QueryClient, UseSuspenseQueryOptions, UseSuspenseQueryResult } from "@tanstack/react-query";
-import { getDisciplinasByInstituicao } from "../../client/getDisciplinasByInstituicao.ts";
+import type { GetDisciplinasByInstituicaoQueryResponse, GetDisciplinasByInstituicaoQueryParams, GetDisciplinasByInstituicao404 } from "../../models/GetDisciplinasByInstituicao.ts";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
+import { getDisciplinasByInstituicao } from "../../client/getDisciplinasByInstituicao.ts";
 
 export const getDisciplinasByInstituicaoSuspenseQueryKey = (params: GetDisciplinasByInstituicaoQueryParams) => [{ url: '/disciplinas/instituicao' }, ...(params ? [params] : [])] as const
 

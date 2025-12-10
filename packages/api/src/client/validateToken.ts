@@ -4,8 +4,8 @@
 */
 
 import fetch from "@kubb/plugin-client/clients/axios";
-import type { ValidateTokenMutationResponse, ValidateTokenQueryParams, ValidateToken400 } from "../models/ValidateToken.ts";
 import type { RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
+import type { ValidateTokenMutationResponse, ValidateTokenQueryParams, ValidateToken400 } from "../models/ValidateToken.ts";
 
 function getValidateTokenUrl() {
   const res = { method: 'POST', url: `http://localhost:8080/reset-password/validate` as const }  

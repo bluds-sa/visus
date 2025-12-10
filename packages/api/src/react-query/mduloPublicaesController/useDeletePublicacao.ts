@@ -5,10 +5,10 @@
 
 import fetch from "../client";
 import type { RequestConfig, ResponseErrorConfig } from "../client";
-import type { DeletePublicacaoMutationResponse, DeletePublicacaoPathParams, DeletePublicacao404 } from "../../models/DeletePublicacao.ts";
 import type { UseMutationOptions, UseMutationResult, QueryClient } from "@tanstack/react-query";
-import { deletePublicacao } from "../../client/deletePublicacao.ts";
+import type { DeletePublicacaoMutationResponse, DeletePublicacaoPathParams, DeletePublicacao404 } from "../../models/DeletePublicacao.ts";
 import { mutationOptions, useMutation } from "@tanstack/react-query";
+import { deletePublicacao } from "../../client/deletePublicacao.ts";
 
 export const deletePublicacaoMutationKey = () => [{ url: '/publicacoes/:publicacaoId' }] as const
 

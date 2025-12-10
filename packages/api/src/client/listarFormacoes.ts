@@ -4,8 +4,8 @@
 */
 
 import fetch from "@kubb/plugin-client/clients/axios";
-import type { ListarFormacoesQueryResponse, ListarFormacoesPathParams } from "../models/ListarFormacoes.ts";
 import type { RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
+import type { ListarFormacoesQueryResponse, ListarFormacoesPathParams } from "../models/ListarFormacoes.ts";
 
 function getListarFormacoesUrl(id: ListarFormacoesPathParams["id"]) {
   const res = { method: 'GET', url: `http://localhost:8080/educadores/${id}/formacoes` as const }  

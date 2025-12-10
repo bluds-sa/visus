@@ -4,8 +4,8 @@
 */
 
 import fetch from "@kubb/plugin-client/clients/axios";
-import type { CreatePerfilAcessibilidadeMutationRequest, CreatePerfilAcessibilidadeMutationResponse, CreatePerfilAcessibilidadeQueryParams, CreatePerfilAcessibilidade400, CreatePerfilAcessibilidade404 } from "../models/CreatePerfilAcessibilidade.ts";
 import type { RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
+import type { CreatePerfilAcessibilidadeMutationRequest, CreatePerfilAcessibilidadeMutationResponse, CreatePerfilAcessibilidadeQueryParams, CreatePerfilAcessibilidade400, CreatePerfilAcessibilidade404 } from "../models/CreatePerfilAcessibilidade.ts";
 
 function getCreatePerfilAcessibilidadeUrl() {
   const res = { method: 'POST', url: `http://localhost:8080/acessibilidade/estudante` as const }  

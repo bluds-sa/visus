@@ -5,10 +5,10 @@
 
 import fetch from "../client";
 import type { RequestConfig, ResponseErrorConfig } from "../client";
-import type { GetPerfilByIdQueryResponse, GetPerfilByIdPathParams, GetPerfilById404 } from "../../models/GetPerfilById.ts";
 import type { QueryKey, QueryClient, UseSuspenseQueryOptions, UseSuspenseQueryResult } from "@tanstack/react-query";
-import { getPerfilById } from "../../client/getPerfilById.ts";
+import type { GetPerfilByIdQueryResponse, GetPerfilByIdPathParams, GetPerfilById404 } from "../../models/GetPerfilById.ts";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
+import { getPerfilById } from "../../client/getPerfilById.ts";
 
 export const getPerfilByIdSuspenseQueryKey = (id: GetPerfilByIdPathParams["id"]) => [{ url: '/acessibilidade/:id', params: {id:id} }] as const
 

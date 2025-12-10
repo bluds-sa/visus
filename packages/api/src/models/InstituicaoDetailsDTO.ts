@@ -25,7 +25,7 @@ export type InstituicaoDetailsDTO = {
     /**
      * @type string | undefined
     */
-    cpnj?: string;
+    cnpj?: string;
     /**
      * @type object | undefined
     */

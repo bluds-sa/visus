@@ -4,8 +4,8 @@
 */
 
 import fetch from "@kubb/plugin-client/clients/axios";
-import type { RemoverMutationResponse, RemoverPathParams, Remover404 } from "../models/Remover.ts";
 import type { RequestConfig, ResponseErrorConfig } from "@kubb/plugin-client/clients/axios";
+import type { RemoverMutationResponse, RemoverPathParams, Remover404 } from "../models/Remover.ts";
 
 function getRemoverUrl(id: RemoverPathParams["id"]) {
   const res = { method: 'DELETE', url: `http://localhost:8080/estudantes/${id}` as const }  

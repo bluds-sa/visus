@@ -5,10 +5,10 @@
 
 import fetch from "../client";
 import type { RequestConfig, ResponseErrorConfig } from "../client";
-import type { ListarQueryResponse, ListarQueryParams, Listar404 } from "../../models/Listar.ts";
 import type { QueryKey, QueryClient, QueryObserverOptions, UseQueryResult } from "@tanstack/react-query";
-import { listar } from "../../client/listar.ts";
+import type { ListarQueryResponse, ListarQueryParams, Listar404 } from "../../models/Listar.ts";
 import { queryOptions, useQuery } from "@tanstack/react-query";
+import { listar } from "../../client/listar.ts";
 
 export const listarQueryKey = (params?: ListarQueryParams) => [{ url: '/estudantes' }, ...(params ? [params] : [])] as const
 
