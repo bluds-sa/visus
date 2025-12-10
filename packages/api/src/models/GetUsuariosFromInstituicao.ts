@@ -3,6 +3,7 @@
 * Do not edit manually.
 */
 
+import type { UsuarioSummaryDTO } from "./UsuarioSummaryDTO.ts";
 
 export type GetUsuariosFromInstituicaoPathParams = {
     /**
@@ -14,17 +15,17 @@ export type GetUsuariosFromInstituicaoPathParams = {
 /**
  * @description Dados listados com sucesso
 */
-export type GetUsuariosFromInstituicao200 = object;
+export type GetUsuariosFromInstituicao200 = UsuarioSummaryDTO[];
 
 /**
  * @description Nenhum usuário para listar
 */
-export type GetUsuariosFromInstituicao204 = object;
+export type GetUsuariosFromInstituicao204 = UsuarioSummaryDTO[];
 
 /**
  * @description Instituição não encontrada
 */
-export type GetUsuariosFromInstituicao404 = object;
+export type GetUsuariosFromInstituicao404 = UsuarioSummaryDTO[];
 
 export type GetUsuariosFromInstituicaoQueryResponse = (GetUsuariosFromInstituicao200 | GetUsuariosFromInstituicao204);
 

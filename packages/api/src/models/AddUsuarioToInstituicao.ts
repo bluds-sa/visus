@@ -3,6 +3,7 @@
 * Do not edit manually.
 */
 
+import type { UsuarioSummaryDTO } from "./UsuarioSummaryDTO.ts";
 
 export type AddUsuarioToInstituicaoPathParams = {
     /**
@@ -18,17 +19,17 @@ export type AddUsuarioToInstituicaoPathParams = {
 /**
  * @description Usuário adicionado com sucesso
 */
-export type AddUsuarioToInstituicao200 = object;
+export type AddUsuarioToInstituicao200 = UsuarioSummaryDTO[];
 
 /**
  * @description Instituição ou Usuário não encontrados
 */
-export type AddUsuarioToInstituicao404 = object;
+export type AddUsuarioToInstituicao404 = UsuarioSummaryDTO[];
 
 /**
  * @description Usuário já vinculado a uma Instituição de Ensino
 */
-export type AddUsuarioToInstituicao409 = object;
+export type AddUsuarioToInstituicao409 = UsuarioSummaryDTO[];
 
 export type AddUsuarioToInstituicaoMutationResponse = AddUsuarioToInstituicao200;
 

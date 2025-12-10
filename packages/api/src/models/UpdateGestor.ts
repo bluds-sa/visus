@@ -3,6 +3,7 @@
 * Do not edit manually.
 */
 
+import type { GestorDetailsDTO } from "./GestorDetailsDTO.ts";
 import type { UpdateGestorDTO } from "./UpdateGestorDTO.ts";
 
 export type UpdateGestorPathParams = {
@@ -15,17 +16,17 @@ export type UpdateGestorPathParams = {
 /**
  * @description Gestor obtido com sucesso
 */
-export type UpdateGestor200 = object;
+export type UpdateGestor200 = GestorDetailsDTO;
 
 /**
  * @description Ocorreu erro durante o processamento da requsição
 */
-export type UpdateGestor400 = object;
+export type UpdateGestor400 = GestorDetailsDTO;
 
 /**
  * @description Não foi possível obter o Gestor com o ID especificado
 */
-export type UpdateGestor404 = object;
+export type UpdateGestor404 = GestorDetailsDTO;
 
 export type UpdateGestorMutationRequest = UpdateGestorDTO;
 

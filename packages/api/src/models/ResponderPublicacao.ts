@@ -3,6 +3,7 @@
 * Do not edit manually.
 */
 
+import type { ComentarioSummaryDTO } from "./ComentarioSummaryDTO.ts";
 import type { CreateComentarioDTO } from "./CreateComentarioDTO.ts";
 
 export type ResponderPublicacaoQueryParams = {
@@ -15,17 +16,17 @@ export type ResponderPublicacaoQueryParams = {
 /**
  * @description Comentário criado com sucesso
 */
-export type ResponderPublicacao201 = object;
+export type ResponderPublicacao201 = ComentarioSummaryDTO;
 
 /**
  * @description Publicação ou Usuário Autenticado não encontrados
 */
-export type ResponderPublicacao404 = object;
+export type ResponderPublicacao404 = ComentarioSummaryDTO;
 
 /**
  * @description Dados inválidos ou conflitantes
 */
-export type ResponderPublicacao409 = object;
+export type ResponderPublicacao409 = ComentarioSummaryDTO;
 
 export type ResponderPublicacaoMutationRequest = CreateComentarioDTO;
 

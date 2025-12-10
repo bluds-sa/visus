@@ -4,28 +4,23 @@
 */
 
 import { createInstituicaoDTOSchema } from "./createInstituicaoDTOSchema.ts";
+import { instituicaoDetailsDTOSchema } from "./instituicaoDetailsDTOSchema.ts";
 import { z } from "zod/v4";
 
 /**
  * @description Instituição de Ensino criada com sucesso
  */
-export const createInstituicao201Schema = z.object({
-    
-    })
+export const createInstituicao201Schema = z.lazy(() => instituicaoDetailsDTOSchema)
 
 /**
  * @description Email ou CNPJ já cadastrados
  */
-export const createInstituicao409Schema = z.object({
-    
-    })
+export const createInstituicao409Schema = z.lazy(() => instituicaoDetailsDTOSchema)
 
 /**
  * @description Dados inválidos ou ausentes
  */
-export const createInstituicao422Schema = z.object({
-    
-    })
+export const createInstituicao422Schema = z.lazy(() => instituicaoDetailsDTOSchema)
 
 export const createInstituicaoMutationRequestSchema = z.lazy(() => createInstituicaoDTOSchema)
 

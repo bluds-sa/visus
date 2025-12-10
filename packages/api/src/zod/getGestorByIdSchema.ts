@@ -3,6 +3,7 @@
 * Do not edit manually.
 */
 
+import { gestorDetailsDTOSchema } from "./gestorDetailsDTOSchema.ts";
 import { z } from "zod/v4";
 
 export const getGestorByIdPathParamsSchema = z.object({
@@ -12,22 +13,16 @@ export const getGestorByIdPathParamsSchema = z.object({
 /**
  * @description Gestor obtido com sucesso
  */
-export const getGestorById200Schema = z.object({
-    
-    })
+export const getGestorById200Schema = z.lazy(() => gestorDetailsDTOSchema)
 
 /**
  * @description Ocorreu erro durante o processamento da requsição
  */
-export const getGestorById400Schema = z.object({
-    
-    })
+export const getGestorById400Schema = z.lazy(() => gestorDetailsDTOSchema)
 
 /**
  * @description Não foi possível obter o Gestor com o ID especificado
  */
-export const getGestorById404Schema = z.object({
-    
-    })
+export const getGestorById404Schema = z.lazy(() => gestorDetailsDTOSchema)
 
 export const getGestorByIdQueryResponseSchema = z.lazy(() => getGestorById200Schema)

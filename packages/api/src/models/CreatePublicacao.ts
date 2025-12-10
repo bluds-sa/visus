@@ -4,26 +4,27 @@
 */
 
 import type { CreatePublicacaoDTO } from "./CreatePublicacaoDTO.ts";
+import type { PublicacaoSummaryDTO } from "./PublicacaoSummaryDTO.ts";
 
 /**
  * @description Publicação criada com sucesso
 */
-export type CreatePublicacao201 = object;
+export type CreatePublicacao201 = PublicacaoSummaryDTO;
 
 /**
  * @description O Educador que está realizando a Publicação não é o responsável pela Disciplina
 */
-export type CreatePublicacao403 = object;
+export type CreatePublicacao403 = PublicacaoSummaryDTO;
 
 /**
  * @description Disciplina não encontrada
 */
-export type CreatePublicacao404 = object;
+export type CreatePublicacao404 = PublicacaoSummaryDTO;
 
 /**
  * @description Dados inválidos ou conflitantes
 */
-export type CreatePublicacao409 = object;
+export type CreatePublicacao409 = PublicacaoSummaryDTO;
 
 export type CreatePublicacaoMutationRequest = CreatePublicacaoDTO;
 

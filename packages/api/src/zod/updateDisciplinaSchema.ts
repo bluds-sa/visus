@@ -3,6 +3,7 @@
 * Do not edit manually.
 */
 
+import { disciplinaSummaryDTOSchema } from "./disciplinaSummaryDTOSchema.ts";
 import { updateDisciplinaDTOSchema } from "./updateDisciplinaDTOSchema.ts";
 import { z } from "zod/v4";
 
@@ -13,23 +14,17 @@ export const updateDisciplinaPathParamsSchema = z.object({
 /**
  * @description Disciplina atualizada com sucesso
  */
-export const updateDisciplina200Schema = z.object({
-    
-    })
+export const updateDisciplina200Schema = z.lazy(() => disciplinaSummaryDTOSchema)
 
 /**
  * @description Disciplina ou Educador responsável não encontrados
  */
-export const updateDisciplina404Schema = z.object({
-    
-    })
+export const updateDisciplina404Schema = z.lazy(() => disciplinaSummaryDTOSchema)
 
 /**
  * @description Dados inválidos ou conflitantes
  */
-export const updateDisciplina409Schema = z.object({
-    
-    })
+export const updateDisciplina409Schema = z.lazy(() => disciplinaSummaryDTOSchema)
 
 export const updateDisciplinaMutationRequestSchema = z.lazy(() => updateDisciplinaDTOSchema)
 

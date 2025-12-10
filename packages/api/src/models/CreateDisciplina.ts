@@ -4,21 +4,22 @@
 */
 
 import type { CreateDisciplinaDTO } from "./CreateDisciplinaDTO.ts";
+import type { DisciplinaSummaryDTO } from "./DisciplinaSummaryDTO.ts";
 
 /**
  * @description Disciplina criada com sucesso
 */
-export type CreateDisciplina201 = object;
+export type CreateDisciplina201 = DisciplinaSummaryDTO;
 
 /**
  * @description Instituição de Ensino ou Educador não encontrados
 */
-export type CreateDisciplina404 = object;
+export type CreateDisciplina404 = DisciplinaSummaryDTO;
 
 /**
  * @description Dados inválidos ou conflitantes
 */
-export type CreateDisciplina409 = object;
+export type CreateDisciplina409 = DisciplinaSummaryDTO;
 
 export type CreateDisciplinaMutationRequest = CreateDisciplinaDTO;
 

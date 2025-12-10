@@ -3,6 +3,7 @@
 * Do not edit manually.
 */
 
+import type { PublicacaoDetailsDTO } from "./PublicacaoDetailsDTO.ts";
 
 export type GetPublicacaoPathParams = {
     /**
@@ -14,12 +15,12 @@ export type GetPublicacaoPathParams = {
 /**
  * @description Publicação obtida com sucesso
 */
-export type GetPublicacao200 = object;
+export type GetPublicacao200 = PublicacaoDetailsDTO;
 
 /**
  * @description Publicação não encontrada
 */
-export type GetPublicacao404 = object;
+export type GetPublicacao404 = PublicacaoDetailsDTO;
 
 export type GetPublicacaoQueryResponse = GetPublicacao200;
 

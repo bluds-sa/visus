@@ -3,6 +3,7 @@
 * Do not edit manually.
 */
 
+import type { InstituicaoDetailsDTO } from "./InstituicaoDetailsDTO.ts";
 
 export type GetInstituicaoByIdPathParams = {
     /**
@@ -14,12 +15,12 @@ export type GetInstituicaoByIdPathParams = {
 /**
  * @description Instituição de Ensino encontrada com sucesso
 */
-export type GetInstituicaoById200 = object;
+export type GetInstituicaoById200 = InstituicaoDetailsDTO;
 
 /**
  * @description Instituição de Ensino não encontrada
 */
-export type GetInstituicaoById404 = object;
+export type GetInstituicaoById404 = InstituicaoDetailsDTO;
 
 export type GetInstituicaoByIdQueryResponse = GetInstituicaoById200;
 

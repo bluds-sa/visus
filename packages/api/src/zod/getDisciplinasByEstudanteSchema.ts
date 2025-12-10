@@ -3,6 +3,7 @@
 * Do not edit manually.
 */
 
+import { disciplinaSummaryDTOSchema } from "./disciplinaSummaryDTOSchema.ts";
 import { z } from "zod/v4";
 
 export const getDisciplinasByEstudanteQueryParamsSchema = z.object({
@@ -12,22 +13,16 @@ export const getDisciplinasByEstudanteQueryParamsSchema = z.object({
 /**
  * @description Disciplinas obtidas com sucesso
  */
-export const getDisciplinasByEstudante200Schema = z.object({
-    
-    })
+export const getDisciplinasByEstudante200Schema = z.array(z.lazy(() => disciplinaSummaryDTOSchema))
 
 /**
  * @description O estudante não está matriculado em nenhuma disciplina
  */
-export const getDisciplinasByEstudante204Schema = z.object({
-    
-    })
+export const getDisciplinasByEstudante204Schema = z.array(z.lazy(() => disciplinaSummaryDTOSchema))
 
 /**
  * @description Estudante não encontrado
  */
-export const getDisciplinasByEstudante404Schema = z.object({
-    
-    })
+export const getDisciplinasByEstudante404Schema = z.array(z.lazy(() => disciplinaSummaryDTOSchema))
 
 export const getDisciplinasByEstudanteQueryResponseSchema = z.union([z.lazy(() => getDisciplinasByEstudante200Schema), z.lazy(() => getDisciplinasByEstudante204Schema)])

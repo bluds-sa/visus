@@ -3,6 +3,7 @@
 * Do not edit manually.
 */
 
+import type { DisciplinaSummaryDTO } from "./DisciplinaSummaryDTO.ts";
 import type { UpdateDisciplinaDTO } from "./UpdateDisciplinaDTO.ts";
 
 export type UpdateDisciplinaPathParams = {
@@ -15,17 +16,17 @@ export type UpdateDisciplinaPathParams = {
 /**
  * @description Disciplina atualizada com sucesso
 */
-export type UpdateDisciplina200 = object;
+export type UpdateDisciplina200 = DisciplinaSummaryDTO;
 
 /**
  * @description Disciplina ou Educador responsável não encontrados
 */
-export type UpdateDisciplina404 = object;
+export type UpdateDisciplina404 = DisciplinaSummaryDTO;
 
 /**
  * @description Dados inválidos ou conflitantes
 */
-export type UpdateDisciplina409 = object;
+export type UpdateDisciplina409 = DisciplinaSummaryDTO;
 
 export type UpdateDisciplinaMutationRequest = UpdateDisciplinaDTO;
 

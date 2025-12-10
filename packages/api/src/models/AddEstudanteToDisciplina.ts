@@ -3,6 +3,7 @@
 * Do not edit manually.
 */
 
+import type { EstudanteSummaryDTO } from "./EstudanteSummaryDTO.ts";
 
 export type AddEstudanteToDisciplinaPathParams = {
     /**
@@ -21,12 +22,12 @@ export type AddEstudanteToDisciplinaQueryParams = {
 /**
  * @description Estudante adicionado com sucesso
 */
-export type AddEstudanteToDisciplina200 = object;
+export type AddEstudanteToDisciplina200 = EstudanteSummaryDTO[];
 
 /**
  * @description Estudante ou Disciplina não encontrados
 */
-export type AddEstudanteToDisciplina404 = object;
+export type AddEstudanteToDisciplina404 = EstudanteSummaryDTO[];
 
 export type AddEstudanteToDisciplinaMutationResponse = AddEstudanteToDisciplina200;
 

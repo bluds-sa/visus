@@ -3,6 +3,7 @@
 * Do not edit manually.
 */
 
+import { comentarioSummaryDTOSchema } from "./comentarioSummaryDTOSchema.ts";
 import { z } from "zod/v4";
 
 export const obterComentariosDaPublicacaoQueryParamsSchema = z.object({
@@ -12,22 +13,16 @@ export const obterComentariosDaPublicacaoQueryParamsSchema = z.object({
 /**
  * @description Comentário obtidos com sucesso
  */
-export const obterComentariosDaPublicacao200Schema = z.object({
-    
-    })
+export const obterComentariosDaPublicacao200Schema = z.array(z.lazy(() => comentarioSummaryDTOSchema))
 
 /**
  * @description Publicação não possui comentários
  */
-export const obterComentariosDaPublicacao204Schema = z.object({
-    
-    })
+export const obterComentariosDaPublicacao204Schema = z.array(z.lazy(() => comentarioSummaryDTOSchema))
 
 /**
  * @description Publicação não encontrada
  */
-export const obterComentariosDaPublicacao404Schema = z.object({
-    
-    })
+export const obterComentariosDaPublicacao404Schema = z.array(z.lazy(() => comentarioSummaryDTOSchema))
 
 export const obterComentariosDaPublicacaoQueryResponseSchema = z.union([z.lazy(() => obterComentariosDaPublicacao200Schema), z.lazy(() => obterComentariosDaPublicacao204Schema)])

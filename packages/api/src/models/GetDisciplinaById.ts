@@ -3,6 +3,7 @@
 * Do not edit manually.
 */
 
+import type { DisciplinaSummaryDTO } from "./DisciplinaSummaryDTO.ts";
 
 export type GetDisciplinaByIdPathParams = {
     /**
@@ -14,12 +15,12 @@ export type GetDisciplinaByIdPathParams = {
 /**
  * @description Disciplina obtida com sucesso
 */
-export type GetDisciplinaById200 = object;
+export type GetDisciplinaById200 = DisciplinaSummaryDTO;
 
 /**
  * @description Disciplina não encontrada
 */
-export type GetDisciplinaById404 = object;
+export type GetDisciplinaById404 = DisciplinaSummaryDTO;
 
 export type GetDisciplinaByIdQueryResponse = GetDisciplinaById200;
 

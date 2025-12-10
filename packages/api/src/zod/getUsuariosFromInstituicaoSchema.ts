@@ -3,6 +3,7 @@
 * Do not edit manually.
 */
 
+import { usuarioSummaryDTOSchema } from "./usuarioSummaryDTOSchema.ts";
 import { z } from "zod/v4";
 
 export const getUsuariosFromInstituicaoPathParamsSchema = z.object({
@@ -12,22 +13,16 @@ export const getUsuariosFromInstituicaoPathParamsSchema = z.object({
 /**
  * @description Dados listados com sucesso
  */
-export const getUsuariosFromInstituicao200Schema = z.object({
-    
-    })
+export const getUsuariosFromInstituicao200Schema = z.array(z.lazy(() => usuarioSummaryDTOSchema).describe("Sumário de usuários"))
 
 /**
  * @description Nenhum usuário para listar
  */
-export const getUsuariosFromInstituicao204Schema = z.object({
-    
-    })
+export const getUsuariosFromInstituicao204Schema = z.array(z.lazy(() => usuarioSummaryDTOSchema).describe("Sumário de usuários"))
 
 /**
  * @description Instituição não encontrada
  */
-export const getUsuariosFromInstituicao404Schema = z.object({
-    
-    })
+export const getUsuariosFromInstituicao404Schema = z.array(z.lazy(() => usuarioSummaryDTOSchema).describe("Sumário de usuários"))
 
 export const getUsuariosFromInstituicaoQueryResponseSchema = z.union([z.lazy(() => getUsuariosFromInstituicao200Schema), z.lazy(() => getUsuariosFromInstituicao204Schema)])

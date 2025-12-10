@@ -3,6 +3,7 @@
 * Do not edit manually.
 */
 
+import { publicacaoDetailsDTOSchema } from "./publicacaoDetailsDTOSchema.ts";
 import { z } from "zod/v4";
 
 export const getPublicacaoPathParamsSchema = z.object({
@@ -12,15 +13,11 @@ export const getPublicacaoPathParamsSchema = z.object({
 /**
  * @description Publicação obtida com sucesso
  */
-export const getPublicacao200Schema = z.object({
-    
-    })
+export const getPublicacao200Schema = z.lazy(() => publicacaoDetailsDTOSchema)
 
 /**
  * @description Publicação não encontrada
  */
-export const getPublicacao404Schema = z.object({
-    
-    })
+export const getPublicacao404Schema = z.lazy(() => publicacaoDetailsDTOSchema)
 
 export const getPublicacaoQueryResponseSchema = z.lazy(() => getPublicacao200Schema)

@@ -3,6 +3,7 @@
 * Do not edit manually.
 */
 
+import type { UsuarioSummaryDTO } from "./UsuarioSummaryDTO.ts";
 
 export type RemoveUsuarioFromInstituicaoPathParams = {
     /**
@@ -18,17 +19,17 @@ export type RemoveUsuarioFromInstituicaoPathParams = {
 /**
  * @description Usuário removidos com sucesso
 */
-export type RemoveUsuarioFromInstituicao200 = object;
+export type RemoveUsuarioFromInstituicao200 = UsuarioSummaryDTO[];
 
 /**
  * @description Instituição ou Usuário não encontrados
 */
-export type RemoveUsuarioFromInstituicao404 = object;
+export type RemoveUsuarioFromInstituicao404 = UsuarioSummaryDTO[];
 
 /**
  * @description Usuário não está associado a Instituição de Ensino
 */
-export type RemoveUsuarioFromInstituicao409 = object;
+export type RemoveUsuarioFromInstituicao409 = UsuarioSummaryDTO[];
 
 export type RemoveUsuarioFromInstituicaoMutationResponse = RemoveUsuarioFromInstituicao200;
 

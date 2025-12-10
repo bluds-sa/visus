@@ -3,6 +3,7 @@
 * Do not edit manually.
 */
 
+import type { EstudanteSummaryDTO } from "./EstudanteSummaryDTO.ts";
 
 export type GetEstudantesFromDisciplinaPathParams = {
     /**
@@ -14,17 +15,17 @@ export type GetEstudantesFromDisciplinaPathParams = {
 /**
  * @description Estudantes obtidos com sucesso
 */
-export type GetEstudantesFromDisciplina200 = object;
+export type GetEstudantesFromDisciplina200 = EstudanteSummaryDTO[];
 
 /**
  * @description Nenhum Estudante está matriculado nesta Disciplina
 */
-export type GetEstudantesFromDisciplina204 = object;
+export type GetEstudantesFromDisciplina204 = EstudanteSummaryDTO[];
 
 /**
  * @description Disciplina não encontrada
 */
-export type GetEstudantesFromDisciplina404 = object;
+export type GetEstudantesFromDisciplina404 = EstudanteSummaryDTO[];
 
 export type GetEstudantesFromDisciplinaQueryResponse = (GetEstudantesFromDisciplina200 | GetEstudantesFromDisciplina204);
 

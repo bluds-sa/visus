@@ -3,6 +3,7 @@
 * Do not edit manually.
 */
 
+import type { ComentarioSummaryDTO } from "./ComentarioSummaryDTO.ts";
 
 export type ObterComentariosDaPublicacaoQueryParams = {
     /**
@@ -14,17 +15,17 @@ export type ObterComentariosDaPublicacaoQueryParams = {
 /**
  * @description Comentário obtidos com sucesso
 */
-export type ObterComentariosDaPublicacao200 = object;
+export type ObterComentariosDaPublicacao200 = ComentarioSummaryDTO[];
 
 /**
  * @description Publicação não possui comentários
 */
-export type ObterComentariosDaPublicacao204 = object;
+export type ObterComentariosDaPublicacao204 = ComentarioSummaryDTO[];
 
 /**
  * @description Publicação não encontrada
 */
-export type ObterComentariosDaPublicacao404 = object;
+export type ObterComentariosDaPublicacao404 = ComentarioSummaryDTO[];
 
 export type ObterComentariosDaPublicacaoQueryResponse = (ObterComentariosDaPublicacao200 | ObterComentariosDaPublicacao204);
 

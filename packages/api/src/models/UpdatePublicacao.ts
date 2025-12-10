@@ -3,6 +3,7 @@
 * Do not edit manually.
 */
 
+import type { PublicacaoDetailsDTO } from "./PublicacaoDetailsDTO.ts";
 import type { UpdatePublicacaoDTO } from "./UpdatePublicacaoDTO.ts";
 
 export type UpdatePublicacaoPathParams = {
@@ -15,17 +16,17 @@ export type UpdatePublicacaoPathParams = {
 /**
  * @description Publicação atualizada com sucesso
 */
-export type UpdatePublicacao200 = object;
+export type UpdatePublicacao200 = PublicacaoDetailsDTO;
 
 /**
  * @description Disciplina não encontrada
 */
-export type UpdatePublicacao404 = object;
+export type UpdatePublicacao404 = PublicacaoDetailsDTO;
 
 /**
  * @description Dados inválidos ou conflitantes
 */
-export type UpdatePublicacao409 = object;
+export type UpdatePublicacao409 = PublicacaoDetailsDTO;
 
 export type UpdatePublicacaoMutationRequest = UpdatePublicacaoDTO;
 

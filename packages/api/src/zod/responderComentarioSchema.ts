@@ -3,6 +3,7 @@
 * Do not edit manually.
 */
 
+import { comentarioSummaryDTOSchema } from "./comentarioSummaryDTOSchema.ts";
 import { createComentarioDTOSchema } from "./createComentarioDTOSchema.ts";
 import { z } from "zod/v4";
 
@@ -13,23 +14,17 @@ export const responderComentarioQueryParamsSchema = z.object({
 /**
  * @description Comentário criado com sucesso
  */
-export const responderComentario200Schema = z.object({
-    
-    })
+export const responderComentario200Schema = z.lazy(() => comentarioSummaryDTOSchema)
 
 /**
  * @description Comentário, Publicação ou Usuário Autenticado não encontrados
  */
-export const responderComentario404Schema = z.object({
-    
-    })
+export const responderComentario404Schema = z.lazy(() => comentarioSummaryDTOSchema)
 
 /**
  * @description Dados inválidos ou conflitantes
  */
-export const responderComentario409Schema = z.object({
-    
-    })
+export const responderComentario409Schema = z.lazy(() => comentarioSummaryDTOSchema)
 
 export const responderComentarioMutationRequestSchema = z.lazy(() => createComentarioDTOSchema)
 

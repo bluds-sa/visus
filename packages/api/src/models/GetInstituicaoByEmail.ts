@@ -3,12 +3,13 @@
 * Do not edit manually.
 */
 
+import type { InstituicaoDetailsDTO } from "./InstituicaoDetailsDTO.ts";
 import type { InstituicaoEmailDTO } from "./InstituicaoEmailDTO.ts";
 
 /**
  * @description OK
 */
-export type GetInstituicaoByEmail200 = object;
+export type GetInstituicaoByEmail200 = InstituicaoDetailsDTO;
 
 export type GetInstituicaoByEmailQueryRequest = InstituicaoEmailDTO;
 

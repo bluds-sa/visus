@@ -3,15 +3,14 @@
 * Do not edit manually.
 */
 
+import { instituicaoDetailsDTOSchema } from "./instituicaoDetailsDTOSchema.ts";
 import { instituicaoEmailDTOSchema } from "./instituicaoEmailDTOSchema.ts";
 import { z } from "zod/v4";
 
 /**
  * @description OK
  */
-export const getInstituicaoByEmail200Schema = z.object({
-    
-    })
+export const getInstituicaoByEmail200Schema = z.lazy(() => instituicaoDetailsDTOSchema)
 
 export const getInstituicaoByEmailQueryRequestSchema = z.lazy(() => instituicaoEmailDTOSchema)
 
