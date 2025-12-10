@@ -1,200 +1,328 @@
+// apps/web/src/routes/_private/estudante/perfil.tsx
+
+import * as React from "react";
 import {
-    Box,
-    Button,
-    FormControl,
-    InputLabel,
-    MenuItem,
-    Select,
-    TextField,
-    Typography,
+  Alert,
+  Box,
+  Button,
+  Container,
+  Grid,
+  MenuItem,
+  Paper,
+  Stack,
+  TextField,
+  Typography,
 } from "@mui/material";
 import { createFileRoute } from "@tanstack/react-router";
-import type React from "react";
-import { useEffect, useState } from "react";
-import { useBuscarPorId } from "@visus/api";
-import { useAuth } from "../../../contexts/AuthContext";
+import { useBuscarPorId, useAtualizar, type EstudanteUpdateDTO } from "@visus/api";
+
+// Helpers para labels amigáveis
+const periodoLabel: Record<string, string> = {
+  MATUTINO: "Matutino",
+  VESPERTINO: "Vespertino",
+  NOTURNO: "Noturno",
+};
+
+const anoEscolarLabel: Record<string, string> = {
+  PRIMEIRO_ANO: "1º ano",
+  SEGUNDO_ANO: "2º ano",
+  TERCEIRO_ANO: "3º ano",
+  QUARTO_ANO: "4º ano",
+  QUINTO_ANO: "5º ano",
+  SEXTO_ANO: "6º ano",
+  SETIMO_ANO: "7º ano",
+  OITAVO_ANO: "8º ano",
+  NONO_ANO: "9º ano",
+  PRIMEIRO_ANO_EM: "1º ano do EM",
+  SEGUNDO_ANO_EM: "2º ano do EM",
+  PRIMEIO_ANO_EM: "1º ano do EM", // tem um typo no contrato, mantemos para não quebrar
+};
+
+const generoOptions = [
+  { value: "MASCULINO", label: "Masculino" },
+  { value: "FEMININO", label: "Feminino" },
+  { value: "OUTRO", label: "Outro" },
+  { value: "PREFIRO_NAO_INFORMAR", label: "Prefiro não informar" },
+];
 
 export const Route = createFileRoute("/_private/estudante/perfil")({
-    component: EstudanteAjustes,
+  component: EstudantePerfilPage,
 });
 
-function EstudanteAjustes() {
-    const { user } = useAuth();
-    const estudanteId = user?.id ?? 0;
+function EstudantePerfilPage() {
+  // 1) Recupera usuário logado do localStorage
+  const rawUser = typeof window !== "undefined" ? localStorage.getItem("auth_user") : null;
+  const authUser = rawUser ? JSON.parse(rawUser) : null;
+  const estudanteId: number | null =
+    authUser && typeof authUser.id === "number" ? authUser.id : null;
 
-    const {
-        data: estudante,
-        isLoading,
-        error,
-    } = useBuscarPorId(estudanteId, {
-        query: {
-            enabled: estudanteId > 0,
-        },
-    });
+  const token =
+    typeof window !== "undefined" ? localStorage.getItem("auth_token") ?? "" : "";
 
-    const [form, setForm] = useState({
-        nome: "",
-        cpf: "",
-        email: "",
-        matricula: "",
-        periodo: "MATUTINO",
-        anoEscolar: "PRIMEIRO_ANO",
-        telefone: "",
-        genero: "MASCULINO",
-        dataNascimento: "",
-    });
+  // Config comum para o Kubb (manda o JWT no header)
+  const authClient = React.useMemo(
+    () => ({
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    }),
+    [token],
+  );
 
-    useEffect(() => {
-        if (!estudante) return;
+  // 2) Busca os dados do estudante
+  const {
+    data,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useBuscarPorId(estudanteId as number, {
+    client: authClient,
+    query: {
+      enabled: !!estudanteId && !!token,
+    },
+  });
 
-        setForm({
-            nome: estudante.nome ?? "",
-            cpf: estudante.cpf ?? "",
-            email: estudante.email ?? "",
-            matricula: estudante.matricula ?? "",
-            periodo: estudante.periodo ?? "MATUTINO",
-            anoEscolar: estudante.anoEscolar ?? "PRIMEIRO_ANO",
-            telefone: estudante.telefone ?? "",
-            genero: estudante.genero ?? "MASCULINO",
-            dataNascimento: estudante.dataNascimento ?? "",
-        });
-    }, [estudante]);
+  // 3) Estados do formulário (apenas campos editáveis no back-end)
+  const [form, setForm] = React.useState({
+    nome: "",
+    email: "",
+    telefone: "",
+    genero: "",
+    dataNascimento: "",
+  });
 
-    const handleChange = (
-        e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-    ) => {
-        setForm({ ...form, [e.target.name]: e.target.value });
+  const [saveError, setSaveError] = React.useState<string | null>(null);
+  const [saveSuccess, setSaveSuccess] = React.useState(false);
+
+  // 4) Preenche o formulário quando os dados chegam
+  React.useEffect(() => {
+    if (data) {
+      setForm({
+        nome: data.nome ?? "",
+        email: data.email ?? "",
+        telefone: data.telefone ?? "",
+        genero: data.genero ?? "",
+        // já vem como "YYYY-MM-DD", serve direto para <input type="date" />
+        dataNascimento: data.dataNascimento ?? "",
+      });
+    }
+  }, [data]);
+
+  // 5) Mutation de atualização
+  const updateMutation = useAtualizar({
+    client: authClient,
+  });
+
+  function handleChangeField<K extends keyof typeof form>(field: K, value: (typeof form)[K]) {
+    setForm((prev) => ({ ...prev, [field]: value }));
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!estudanteId) return;
+
+    setSaveError(null);
+    setSaveSuccess(false);
+
+    // Monta o payload conforme EstudanteUpdateDTO
+    const payload: EstudanteUpdateDTO = {
+      nome: form.nome.trim(),
+      email: form.email.trim(),
+      telefone: form.telefone.trim(),
+      genero: form.genero as EstudanteUpdateDTO["genero"],
+      dataNascimento: form.dataNascimento, // "YYYY-MM-DD" conforme contrato
     };
 
-    const handleSelect = (name: string, value: string) => {
-        setForm({ ...form, [name]: value });
-    };
+    try {
+      await updateMutation.mutateAsync({
+        id: estudanteId,
+        data: payload,
+      });
+      setSaveSuccess(true);
+      // Atualiza dados na tela
+      refetch();
+    } catch (err: any) {
+      console.error(err);
+      setSaveError("Não foi possível salvar as alterações. Tente novamente.");
+    }
+  }
 
-    const handleSubmit = (e: React.FormEvent) => {
-        e.preventDefault();
-        // TODO: send form to API
-        console.log("Submit estudante ajustes", form);
-    };
-
+  // 6) Tratativas de erro de contexto / auth
+  if (!authUser || authUser.roles !== "ESTUDANTE") {
     return (
-        <Box sx={{ p: 3 }}>
-            <Typography variant="h4" sx={{ mb: 2 }}>
-                Dados do perfil
-            </Typography>
-            {error && (
-                <Typography color="error" sx={{ mb: 2 }}>
-                    Não foi possível carregar os dados do estudante.
-                </Typography>
-            )}
-            {isLoading && (
-                <Typography sx={{ mb: 2 }}>Carregando dados...</Typography>
-            )}
-            <Box
-                component="form"
-                onSubmit={handleSubmit}
-                sx={{
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: 2,
-                    maxWidth: 600,
-                }}
-            >
-                <TextField
-                    label="Nome"
-                    name="nome"
-                    value={form.nome}
-                    onChange={handleChange}
-                    fullWidth
-                />
-                <TextField
-                    label="CPF"
-                    name="cpf"
-                    value={form.cpf}
-                    onChange={handleChange}
-                    fullWidth
-                />
-                <TextField
-                    label="E-mail"
-                    name="email"
-                    value={form.email}
-                    onChange={handleChange}
-                    fullWidth
-                />
-                <TextField
-                    label="Matrícula"
-                    name="matricula"
-                    value={form.matricula}
-                    onChange={handleChange}
-                    fullWidth
-                />
-
-                <FormControl fullWidth>
-                    <InputLabel id="periodo-label">Período</InputLabel>
-                    <Select
-                        labelId="periodo-label"
-                        value={form.periodo}
-                        label="Período"
-                        onChange={(e) =>
-                            handleSelect("periodo", e.target.value)
-                        }
-                    >
-                        <MenuItem value="MATUTINO">Matutino</MenuItem>
-                        <MenuItem value="VESPERTINO">Vespertino</MenuItem>
-                        <MenuItem value="NOTURNO">Noturno</MenuItem>
-                    </Select>
-                </FormControl>
-
-                <FormControl fullWidth>
-                    <InputLabel id="ano-label">Ano escolar</InputLabel>
-                    <Select
-                        labelId="ano-label"
-                        value={form.anoEscolar}
-                        label="Ano escolar"
-                        onChange={(e) =>
-                            handleSelect("anoEscolar", e.target.value)
-                        }
-                    >
-                        <MenuItem value="PRIMEIRO_ANO">Primeiro ano</MenuItem>
-                        <MenuItem value="SEGUNDO_ANO">Segundo ano</MenuItem>
-                        <MenuItem value="TERCEIRO_ANO">Terceiro ano</MenuItem>
-                    </Select>
-                </FormControl>
-
-                <TextField
-                    label="Telefone"
-                    name="telefone"
-                    value={form.telefone}
-                    onChange={handleChange}
-                    fullWidth
-                />
-
-                <FormControl fullWidth>
-                    <InputLabel id="genero-label">Gênero</InputLabel>
-                    <Select
-                        labelId="genero-label"
-                        value={form.genero}
-                        label="Gênero"
-                        onChange={(e) => handleSelect("genero", e.target.value)}
-                    >
-                        <MenuItem value="MASCULINO">Masculino</MenuItem>
-                        <MenuItem value="FEMININO">Feminino</MenuItem>
-                        <MenuItem value="OUTRO">Outro</MenuItem>
-                    </Select>
-                </FormControl>
-
-                <TextField
-                    label="Data de Nascimento"
-                    name="dataNascimento"
-                    type="date"
-                    value={form.dataNascimento}
-                    onChange={handleChange}
-                    InputLabelProps={{ shrink: true }}
-                />
-
-                <Button type="submit" variant="contained">
-                    Salvar
-                </Button>
-            </Box>
-        </Box>
+      <Container maxWidth="md" sx={{ py: 4 }}>
+        <Alert severity="error">
+          Não foi possível identificar o estudante logado. Verifique se o usuário
+          (auth_user) está correto no localStorage e se o perfil é ESTUDANTE.
+        </Alert>
+      </Container>
     );
+  }
+
+  return (
+    <Container maxWidth="md" sx={{ py: 4 }}>
+      <Typography variant="h4" component="h1" fontWeight={700} gutterBottom>
+        Meu perfil
+      </Typography>
+
+      {isLoading && <Typography>Carregando dados…</Typography>}
+
+      {isError && (
+        <Alert severity="error" sx={{ mb: 2 }}>
+          Erro ao carregar os dados do estudante.
+        </Alert>
+      )}
+
+      {saveError && (
+        <Alert severity="error" sx={{ mb: 2 }}>
+          {saveError}
+        </Alert>
+      )}
+
+      {saveSuccess && (
+        <Alert severity="success" sx={{ mb: 2 }}>
+          Dados atualizados com sucesso.
+        </Alert>
+      )}
+
+      {data && (
+        <Paper
+          variant="outlined"
+          sx={{
+            p: { xs: 2, sm: 3 },
+            mt: 2,
+          }}
+        >
+          <Box component="form" onSubmit={handleSubmit} noValidate>
+            <Stack spacing={3}>
+              {/* DADOS BÁSICOS */}
+              <Box>
+                <Typography variant="h6" gutterBottom>
+                  Dados pessoais
+                </Typography>
+                <Grid container spacing={2}>
+                  <Grid item xs={12}>
+                    <TextField
+                      label="Nome completo"
+                      fullWidth
+                      value={form.nome}
+                      onChange={(e) => handleChangeField("nome", e.target.value)}
+                    />
+                  </Grid>
+
+                  <Grid item xs={12} sm={6}>
+                    <TextField
+                      label="E-mail"
+                      type="email"
+                      fullWidth
+                      value={form.email}
+                      onChange={(e) => handleChangeField("email", e.target.value)}
+                    />
+                  </Grid>
+
+                  <Grid item xs={12} sm={6}>
+                    <TextField
+                      label="Telefone"
+                      fullWidth
+                      value={form.telefone}
+                      onChange={(e) => handleChangeField("telefone", e.target.value)}
+                    />
+                  </Grid>
+
+                  <Grid item xs={12} sm={6}>
+                    <TextField
+                      select
+                      label="Gênero"
+                      fullWidth
+                      value={form.genero}
+                      onChange={(e) => handleChangeField("genero", e.target.value)}
+                    >
+                      {generoOptions.map((opt) => (
+                        <MenuItem key={opt.value} value={opt.value}>
+                          {opt.label}
+                        </MenuItem>
+                      ))}
+                    </TextField>
+                  </Grid>
+
+                  <Grid item xs={12} sm={6}>
+                    <TextField
+                      label="Data de nascimento"
+                      type="date"
+                      fullWidth
+                      value={form.dataNascimento}
+                      onChange={(e) =>
+                        handleChangeField("dataNascimento", e.target.value)
+                      }
+                      InputLabelProps={{ shrink: true }}
+                    />
+                  </Grid>
+                </Grid>
+              </Box>
+
+              {/* DADOS ESCOLARES / FIXOS */}
+              <Box>
+                <Typography variant="h6" gutterBottom>
+                  Dados escolares
+                </Typography>
+                <Grid container spacing={2}>
+                  <Grid item xs={12} sm={6}>
+                    <TextField
+                      label="CPF"
+                      fullWidth
+                      value={data.cpf ?? ""}
+                      disabled
+                    />
+                  </Grid>
+
+                  <Grid item xs={12} sm={6}>
+                    <TextField
+                      label="Matrícula"
+                      fullWidth
+                      value={data.matricula ?? ""}
+                      disabled
+                    />
+                  </Grid>
+
+                  <Grid item xs={12} sm={6}>
+                    <TextField
+                      label="Período"
+                      fullWidth
+                      value={
+                        (data.periodo && periodoLabel[data.periodo]) || data.periodo || ""
+                      }
+                      disabled
+                    />
+                  </Grid>
+
+                  <Grid item xs={12} sm={6}>
+                    <TextField
+                      label="Ano escolar"
+                      fullWidth
+                      value={
+                        (data.anoEscolar && anoEscolarLabel[data.anoEscolar]) ||
+                        data.anoEscolar ||
+                        ""
+                      }
+                      disabled
+                    />
+                  </Grid>
+                </Grid>
+              </Box>
+
+              {/* AÇÕES */}
+              <Stack direction="row" spacing={2} justifyContent="flex-end">
+                <Button
+                  type="submit"
+                  variant="contained"
+                  disabled={updateMutation.isPending}
+                >
+                  {updateMutation.isPending ? "Salvando…" : "Salvar alterações"}
+                </Button>
+              </Stack>
+            </Stack>
+          </Box>
+        </Paper>
+      )}
+    </Container>
+  );
 }
