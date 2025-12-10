@@ -39,17 +39,13 @@ import {
   CircularProgress,
 } from "@mui/material";
 import { createFileRoute } from "@tanstack/react-router";
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 
 import { useAuth } from "../../../contexts/AuthContext";
 
-// KUBB hooks (assumindo que @visus/api exporta as hooks mostradas)
-import {
-  useGetUsuariosFromInstituicao,
-  useRemoveUsuarioFromInstituicao,
-} from "@visus/api";
+// hook Kubb para DELETE /instituicoes/{instituicaoId}/usuarios/{usuarioId}
+import { useRemoveUsuarioFromInstituicao } from "@visus/api";
 
-// 🔥 IMPORTS CORRETOS DOS COMPONENTES (existentes no seu projeto)
 import { UsuarioGridCard } from "../gestor/-components/userGridCard";
 import { UsuarioListRow } from "../gestor/-components/userListRow";
 
@@ -70,6 +66,8 @@ interface UsuarioInstituicao {
   avatarUrl?: string;
 }
 
+const API_BASE_URL = "http://localhost:8080"; // ajuste se seu backend estiver em outro host/porta
+
 const getTipoUsuarioLabel = (tipo: UserRole): string => {
   switch (tipo) {
     case "ESTUDANTE":
@@ -85,37 +83,29 @@ const getTipoUsuarioLabel = (tipo: UserRole): string => {
 
 export default function GestorUsuarios() {
   const { user, token } = useAuth();
-  const instituicaoId = user?.instituicao?.id;
 
-  // Query Kubb para listar usuários da instituição
-  const usuariosQuery = useGetUsuariosFromInstituicao(instituicaoId ?? 0, {
-    query: {
-      enabled: !!instituicaoId,
-    },
-  });
+  // 🔹 estado vindo do GET /usuarios
+  const [usuariosSistema, setUsuariosSistema] = useState<any[]>([]);
+  const [instituicaoIdFromApi, setInstituicaoIdFromApi] =
+    useState<number | null>(null);
+  const [loadingUsuariosSistema, setLoadingUsuariosSistema] = useState(false);
 
-  // Mutation Kubb para remover usuário da instituição
-  const removeUsuarioMutation = useRemoveUsuarioFromInstituicao();
-
-  // Estados locais da interface (filtros / diálogos / snackbar)
+  // 🔹 estados da UI
   const [filtroBusca, setFiltroBusca] = useState("");
   const [filtroRole, setFiltroRole] = useState<UserRole | "TODOS">("TODOS");
   const [apenasVinculados, setApenasVinculados] = useState(true);
-
   const [viewMode, setViewMode] = useState<"list" | "grid">("list");
 
-  // Diálogo "Vincular por e-mail"
   const [dialogNovoUsuarioOpen, setDialogNovoUsuarioOpen] = useState(false);
   const [novoUsuarioEmail, setNovoUsuarioEmail] = useState("");
-  const [novoUsuarioRole, setNovoUsuarioRole] = useState<UserRole>("ESTUDANTE"); // info only
+  const [novoUsuarioRole, setNovoUsuarioRole] =
+    useState<UserRole>("ESTUDANTE"); // só informativo
 
-  // Diálogo de desvincular usuário
   const [dialogDesvincularOpen, setDialogDesvincularOpen] = useState(false);
   const [usuarioSelecionado, setUsuarioSelecionado] =
     useState<UsuarioInstituicao | null>(null);
   const [textoConfirmacao, setTextoConfirmacao] = useState("");
 
-  // Snackbar
   const [snackbar, setSnackbar] = useState<{
     open: boolean;
     message: string;
@@ -126,31 +116,140 @@ export default function GestorUsuarios() {
     severity: "success",
   });
 
-  // Derived: usuários da API (mapeados para a interface local)
-  const usuariosFromApiRaw = usuariosQuery.data ?? [];
+  // ✅ mutation Kubb para remover usuário da instituição (já com Authorization)
+  const removeUsuarioMutation = useRemoveUsuarioFromInstituicao({
+    client: {
+      headers: {
+        Authorization: token ? `Bearer ${token}` : "",
+      },
+    },
+  });
 
-  // mapear para o formato esperado pelo UI. Ajuste se o shape real for diferente.
-  const usuarios: UsuarioInstituicao[] = (Array.isArray(usuariosFromApiRaw)
-    ? usuariosFromApiRaw
-    : []
-  ).map((u: any) => ({
-    id: Number(u.id),
-    nome: u.nome ?? u.nomeCompleto ?? u.nomeUsuario ?? (u.email ?? "—"),
-    email: u.email ?? (u.usuarioEmail ?? ""),
-    tipoUsuario: (u.roles ?? u.tipoUsuario ?? u.role ?? "ESTUDANTE") as UserRole,
-    matricula: u.matricula ?? undefined,
-    cpf: u.cpf ?? undefined,
-    vinculoAtivo: typeof u.vinculoAtivo === "boolean" ? u.vinculoAtivo : true,
-    avatarUrl: u.avatarUrl ?? u.foto ?? undefined,
-  }));
+  function abrirSnackbar(
+    message: string,
+    severity: "success" | "error" | "info" | "warning" = "success",
+  ) {
+    setSnackbar({ open: true, message, severity });
+  }
 
-  // filtros
+  // 🔹 helper para extrair o id da instituição do usuário vindo do /usuarios
+  function extrairInstituicaoId(usuarioBackend: any): number | null {
+    if (!usuarioBackend) return null;
+
+    const inst =
+      usuarioBackend.instituicao ??
+      usuarioBackend.instituicaoDTO ??
+      (Array.isArray(usuarioBackend.instituicoes)
+        ? usuarioBackend.instituicoes[0]
+        : undefined);
+
+    if (!inst) return null;
+
+    const id = inst.id ?? inst.instituicaoId ?? inst.idInstituicao ?? null;
+
+    return typeof id === "number" ? id : id != null ? Number(id) : null;
+  }
+
+  // 🔹 carrega TODOS os usuários do sistema via GET /usuarios (backend)
+  async function carregarUsuariosSistema(): Promise<any[]> {
+    if (!token) return [];
+
+    setLoadingUsuariosSistema(true);
+    try {
+      const res = await fetch(`${API_BASE_URL}/usuarios`, {
+        method: "GET",
+        headers: {
+          Accept: "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (!res.ok) {
+        throw new Error(
+          `Falha ao buscar usuários do sistema (status ${res.status})`,
+        );
+      }
+
+      const data = await res.json();
+      const lista = Array.isArray(data) ? data : [];
+
+      setUsuariosSistema(lista);
+
+      // tenta achar o usuário logado nessa lista
+      const authUserId = (user as any)?.id;
+      const authUserEmail = (user as any)?.email?.toLowerCase?.();
+
+      let usuarioLogadoBackend: any | undefined;
+
+      if (authUserId != null) {
+        usuarioLogadoBackend = lista.find(
+          (u: any) => Number(u.id) === Number(authUserId),
+        );
+      }
+
+      if (!usuarioLogadoBackend && authUserEmail) {
+        usuarioLogadoBackend = lista.find((u: any) => {
+          const emailApi = (u.email ?? u.usuarioEmail ?? "")
+            .toString()
+            .toLowerCase();
+          return emailApi === authUserEmail;
+        });
+      }
+
+      const instId = extrairInstituicaoId(usuarioLogadoBackend);
+      if (!instId) {
+        console.warn(
+          "Não foi possível extrair id da instituição do usuário logado via /usuarios",
+        );
+      } else {
+        setInstituicaoIdFromApi(instId);
+      }
+
+      return lista;
+    } catch (err) {
+      console.error("Erro ao carregar /usuarios:", err);
+      abrirSnackbar(
+        "Falha ao carregar lista de usuários do sistema (GET /usuarios).",
+        "error",
+      );
+      return [];
+    } finally {
+      setLoadingUsuariosSistema(false);
+    }
+  }
+
+  // 🔹 carrega /usuarios na montagem (ou quando login/token mudar)
+  useEffect(() => {
+    if (!user || !token) return;
+    void carregarUsuariosSistema();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user, token]);
+
+  // 🔹 mapeia usuariosSistema -> apenas usuários que pertencem à instituição do gestor
+  const usuarios: UsuarioInstituicao[] = useMemo(() => {
+    if (!instituicaoIdFromApi) return [];
+
+    const listaFiltrada = usuariosSistema.filter((u: any) => {
+      const instIdUser = extrairInstituicaoId(u);
+      return instIdUser === instituicaoIdFromApi;
+    });
+
+    return listaFiltrada.map((u: any) => ({
+      id: Number(u.id),
+      nome: u.nome ?? u.nomeCompleto ?? u.nomeUsuario ?? (u.email ?? "—"),
+      email: u.email ?? u.usuarioEmail ?? "",
+      tipoUsuario: (u.roles ?? u.tipoUsuario ?? u.role ?? "ESTUDANTE") as UserRole,
+      matricula: u.matricula ?? undefined,
+      cpf: u.cpf ?? undefined,
+      vinculoAtivo:
+        typeof u.vinculoAtivo === "boolean" ? u.vinculoAtivo : true,
+      avatarUrl: u.avatarUrl ?? u.foto ?? undefined,
+    }));
+  }, [usuariosSistema, instituicaoIdFromApi]);
+
+  // 🔹 filtros em cima dos usuários da instituição
   const usuariosFiltrados = useMemo(() => {
     return usuarios.filter((u) => {
-      if (apenasVinculados && !u.vinculoAtiva && !u.vinculoAtivo) {
-        // tratamento genérico caso API use 'vinculoAtiva' ou 'vinculoAtivo'
-        return false;
-      }
       if (apenasVinculados && !u.vinculoAtivo) return false;
       if (filtroRole !== "TODOS" && u.tipoUsuario !== filtroRole) return false;
 
@@ -168,31 +267,21 @@ export default function GestorUsuarios() {
 
   const totalUsuarios = usuarios.filter((u) => u.vinculoAtivo).length;
   const totalEstudantes = usuarios.filter(
-    (u) => u.vinculoAtivo && u.tipoUsuario === "ESTUDANTE"
+    (u) => u.vinculoAtivo && u.tipoUsuario === "ESTUDANTE",
   ).length;
   const totalEducadores = usuarios.filter(
-    (u) => u.vinculoAtivo && u.tipoUsuario === "EDUCADOR"
+    (u) => u.vinculoAtivo && u.tipoUsuario === "EDUCADOR",
   ).length;
   const totalGestores = usuarios.filter(
-    (u) => u.vinculoAtivo && u.tipoUsuario === "GESTOR"
+    (u) => u.vinculoAtivo && u.tipoUsuario === "GESTOR",
   ).length;
 
-  // helpers snackbar
-  function abrirSnackbar(
-    message: string,
-    severity: "success" | "error" | "info" | "warning" = "success"
-  ) {
-    setSnackbar({ open: true, message, severity });
-  }
-
-  // reset filtros
   const handleResetFiltros = () => {
     setFiltroBusca("");
     setFiltroRole("TODOS");
     setApenasVinculados(true);
   };
 
-  // abrir / fechar diálogo novo usuário
   const handleAbrirNovoUsuario = () => setDialogNovoUsuarioOpen(true);
   const handleFecharNovoUsuario = () => {
     setDialogNovoUsuarioOpen(false);
@@ -200,113 +289,93 @@ export default function GestorUsuarios() {
     setNovoUsuarioRole("ESTUDANTE");
   };
 
-  // ------------------------------------------------------------------------------------------------
-  // BUSCA DE USER ID POR E-MAIL (tenta endpoints comuns). Retorna id numeric ou null.
-  // Ajuste a lista `tries` se sua API expuser um endpoint específico.
-  // ------------------------------------------------------------------------------------------------
-  async function lookupUserIdByEmail(email: string): Promise<number | null> {
-    if (!email) return null;
-    const tries = [
-      // endpoints possíveis — personalize se souber o path exato do seu backend
-      `/usuarios?email=${encodeURIComponent(email)}`,
-      `/usuarios/email/${encodeURIComponent(email)}`,
-      `/usuarios/by-email?email=${encodeURIComponent(email)}`,
-      `/auth/users?email=${encodeURIComponent(email)}`,
-      `/usuarios/search?email=${encodeURIComponent(email)}`,
-    ];
-
-    const headers: Record<string, string> = {
-      Accept: "application/json",
-    };
-    if (token) headers["Authorization"] = `Bearer ${token}`;
-
-    for (const path of tries) {
-      try {
-        const res = await fetch(path, { method: "GET", headers });
-        if (!res.ok) {
-          // se 404 ou outro código, pular para a próxima tentativa
-          continue;
-        }
-        const data = await res.json();
-
-        // Possíveis formatos:
-        // 1) array -> take first
-        if (Array.isArray(data) && data.length > 0 && data[0].id) {
-          return Number(data[0].id);
-        }
-        // 2) objeto direto com id
-        if (data && typeof data === "object") {
-          const candidate = data.user ?? data.usuario ?? data;
-          if (candidate && (candidate.id || candidate.userId || candidate.usuarioId)) {
-            // tentar extrair id
-            return Number(candidate.id ?? candidate.userId ?? candidate.usuarioId);
-          }
-          // alguns endpoints retornam { results: [...] }
-          if (Array.isArray(data.results) && data.results.length > 0 && data.results[0].id) {
-            return Number(data.results[0].id);
-          }
-        }
-      } catch (err) {
-        // ignora e tenta o próximo endpoint
-        // console.debug("lookupUserIdByEmail error", err);
-        continue;
-      }
-    }
-    return null;
-  }
-
-  // Handler para vincular usuário por e-mail
+  // 🔹 handler de vincular por e-mail:
+  // usa SOMENTE GET /usuarios para descobrir:
+  //  - id da instituição (já descoberto antes)
+  //  - id do usuário cujo e-mail bate
   async function handleSalvarNovoUsuarioPorEmail() {
-    if (!instituicaoId) {
-      abrirSnackbar("Instituição não encontrada no usuário (auth).", "error");
+    if (!instituicaoIdFromApi) {
+      abrirSnackbar(
+        "Não foi possível determinar o id da instituição a partir de /usuarios.",
+        "error",
+      );
       return;
     }
-    const email = novoUsuarioEmail.trim();
+
+    const email = novoUsuarioEmail.trim().toLowerCase();
     if (!email) {
       abrirSnackbar("Informe um e-mail válido.", "error");
       return;
     }
 
     try {
-      abrirSnackbar("Procurando usuário pelo e-mail...", "info");
-      const userId = await lookupUserIdByEmail(email);
+      // garante que temos a lista de /usuarios em memória
+      let lista = usuariosSistema;
+      if (!lista || lista.length === 0) {
+        lista = await carregarUsuariosSistema();
+      }
 
-      if (!userId) {
+      // acha o usuário pelo e-mail (só em memória, com base no GET /usuarios)
+      const usuarioAlvo = lista.find((u: any) => {
+        const emailApi = (u.email ?? u.usuarioEmail ?? "")
+          .toString()
+          .toLowerCase();
+        return emailApi === email;
+      });
+
+      if (!usuarioAlvo) {
         abrirSnackbar(
-          `Nenhum usuário encontrado para o e-mail "${email}". Verifique no sistema ou cadastre o usuário primeiro.`,
-          "error"
+          `Nenhum usuário encontrado para o e-mail "${novoUsuarioEmail}". Verifique se ele está cadastrado no sistema.`,
+          "error",
         );
         return;
       }
 
-      // Vincular via endpoint padrão POST /instituicoes/{instituicaoId}/usuarios/{usuarioId}
-      const url = `/instituicoes/${instituicaoId}/usuarios/${userId}`;
-      const headers: Record<string, string> = {
-        "Content-Type": "application/json",
-      };
-      if (token) headers["Authorization"] = `Bearer ${token}`;
-
-      const res = await fetch(url, {
-        method: "POST",
-        headers,
-      });
-
-      if (!res.ok) {
-        const text = await res.text().catch(() => "");
-        throw new Error(`Falha ao vincular (status ${res.status}) ${text}`);
+      const usuarioId = Number(usuarioAlvo.id);
+      if (Number.isNaN(usuarioId)) {
+        abrirSnackbar(
+          "Usuário encontrado, mas o id não é numérico. Verifique o backend.",
+          "error",
+        );
+        return;
       }
 
-      // atualizar listagem
-      usuariosQuery.refetch?.();
-      abrirSnackbar(`Usuário ${email} vinculado com sucesso (id=${userId}).`, "success");
+      // 🔥 Chama diretamente o endpoint de vínculo:
+      // POST /instituicoes/{idInstituicao}/usuarios/{idUsuario}
+      const res = await fetch(
+        `${API_BASE_URL}/instituicoes/${instituicaoIdFromApi}/usuarios/${usuarioId}`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: token ? `Bearer ${token}` : "",
+          },
+        },
+      );
+
+      if (!res.ok) {
+        const texto = await res.text().catch(() => "");
+        throw new Error(
+          `Falha ao vincular usuário (status ${res.status}) ${texto}`,
+        );
+      }
+
+      // recarrega a lista dos usuários do sistema (e, por tabela, da instituição)
+      await carregarUsuariosSistema();
+
+      abrirSnackbar(
+        `Usuário ${novoUsuarioEmail} vinculado com sucesso (id=${usuarioId}).`,
+        "success",
+      );
       handleFecharNovoUsuario();
     } catch (err: any) {
       console.error("Erro ao vincular usuário:", err);
-      abrirSnackbar(err?.message ?? "Erro desconhecido ao vincular usuário.", "error");
+      abrirSnackbar(
+        err?.message ?? "Erro desconhecido ao vincular usuário.",
+        "error",
+      );
     }
   }
 
-  // abrir diálogo de desvincular (preenche usuarioSelecionado / limpa confirmação)
   const abrirDialogDesvincular = (usuario: UsuarioInstituicao) => {
     setUsuarioSelecionado(usuario);
     setTextoConfirmacao("");
@@ -319,29 +388,34 @@ export default function GestorUsuarios() {
     setTextoConfirmacao("");
   };
 
-  // efetiva a remoção (usa mutation Kubb)
+  // 🔹 handler de DESVINCULAR usando o hook Kubb
   const handleDesvincularUsuario = async () => {
     if (!usuarioSelecionado) return;
-    if (!instituicaoId) {
-      abrirSnackbar("Instituição não encontrada.", "error");
+    if (!instituicaoIdFromApi) {
+      abrirSnackbar("Instituição não encontrada (via /usuarios).", "error");
       return;
     }
 
     try {
-      // Quando usar a mutation Kubb, ela espera { instituicaoId, usuarioId } path params.
       await removeUsuarioMutation.mutateAsync({
-        instituicaoId: Number(instituicaoId),
+        instituicaoId: Number(instituicaoIdFromApi),
         usuarioId: Number(usuarioSelecionado.id),
       });
 
-      // refetch
-      usuariosQuery.refetch?.();
+      // recarrega lista com base no GET /usuarios
+      await carregarUsuariosSistema();
 
-      abrirSnackbar(`Usuário "${usuarioSelecionado.nome}" desvinculado.`, "success");
+      abrirSnackbar(
+        `Usuário "${usuarioSelecionado.nome}" desvinculado.`,
+        "success",
+      );
       fecharDialogDesvincular();
     } catch (err: any) {
       console.error("Erro ao desvincular:", err);
-      abrirSnackbar(err?.message ?? "Falha ao desvincular usuário.", "error");
+      abrirSnackbar(
+        err?.message ?? "Falha ao desvincular usuário.",
+        "error",
+      );
     }
   };
 
@@ -351,10 +425,11 @@ export default function GestorUsuarios() {
   }, [usuarioSelecionado]);
 
   const confirmacaoValida =
-    usuarioSelecionado &&
-    textoConfirmacao.trim().toLowerCase() === textoConfirmacaoEsperado.toLowerCase();
+    !!usuarioSelecionado &&
+    textoConfirmacao.trim().toLowerCase() ===
+      textoConfirmacaoEsperado.toLowerCase();
 
-  // RENDER
+  // 🔹 RENDER
   return (
     <Box sx={{ p: 4, display: "flex", flexDirection: "column", gap: 3 }}>
       <Stack direction="row" justifyContent="space-between" alignItems="center">
@@ -365,23 +440,45 @@ export default function GestorUsuarios() {
           <Typography variant="body2" color="text.secondary">
             Gerencie os estudantes, educadores e gestores vinculados à instituição.
           </Typography>
+          {loadingUsuariosSistema && (
+            <Typography variant="caption" color="text.secondary">
+              Carregando dados de usuários do sistema (GET /usuarios)...
+            </Typography>
+          )}
         </Box>
 
         <Stack direction="row" alignItems="center">
-          <Stack direction="row" spacing={1} alignItems="center" sx={{ mr: 2 }}>
+          <Stack
+            direction="row"
+            spacing={1}
+            alignItems="center"
+            sx={{ mr: 2 }}
+          >
             <Tooltip title="Visualização em lista">
-              <IconButton onClick={() => setViewMode("list")} color={viewMode === "list" ? "primary" : "default"} size="small">
+              <IconButton
+                onClick={() => setViewMode("list")}
+                color={viewMode === "list" ? "primary" : "default"}
+                size="small"
+              >
                 <ViewListIcon />
               </IconButton>
             </Tooltip>
             <Tooltip title="Visualização em grid">
-              <IconButton onClick={() => setViewMode("grid")} color={viewMode === "grid" ? "primary" : "default"} size="small">
+              <IconButton
+                onClick={() => setViewMode("grid")}
+                color={viewMode === "grid" ? "primary" : "default"}
+                size="small"
+              >
                 <ViewModuleIcon />
               </IconButton>
             </Tooltip>
           </Stack>
 
-          <Button variant="contained" startIcon={<PersonAddIcon />} onClick={handleAbrirNovoUsuario}>
+          <Button
+            variant="contained"
+            startIcon={<PersonAddIcon />}
+            onClick={handleAbrirNovoUsuario}
+          >
             Novo Usuário / Vincular
           </Button>
         </Stack>
@@ -397,7 +494,7 @@ export default function GestorUsuarios() {
                 <Typography variant="subtitle2">Usuários vinculados</Typography>
               </Stack>
               <Typography variant="h4" sx={{ mt: 1 }}>
-                {usuariosQuery.isLoading ? "—" : totalUsuarios}
+                {loadingUsuariosSistema ? "—" : totalUsuarios}
               </Typography>
               <Typography variant="caption" color="text.secondary">
                 Total de contas ativas na instituição.
@@ -414,7 +511,7 @@ export default function GestorUsuarios() {
                 <Typography variant="subtitle2">Estudantes</Typography>
               </Stack>
               <Typography variant="h4" sx={{ mt: 1 }}>
-                {usuariosQuery.isLoading ? "—" : totalEstudantes}
+                {loadingUsuariosSistema ? "—" : totalEstudantes}
               </Typography>
               <Typography variant="caption" color="text.secondary">
                 Usuários com perfil de estudante.
@@ -431,7 +528,7 @@ export default function GestorUsuarios() {
                 <Typography variant="subtitle2">Educadores</Typography>
               </Stack>
               <Typography variant="h4" sx={{ mt: 1 }}>
-                {usuariosQuery.isLoading ? "—" : totalEducadores}
+                {loadingUsuariosSistema ? "—" : totalEducadores}
               </Typography>
               <Typography variant="caption" color="text.secondary">
                 Professores/educadores vinculados.
@@ -448,7 +545,7 @@ export default function GestorUsuarios() {
                 <Typography variant="subtitle2">Gestores</Typography>
               </Stack>
               <Typography variant="h4" sx={{ mt: 1 }}>
-                {usuariosQuery.isLoading ? "—" : totalGestores}
+                {loadingUsuariosSistema ? "—" : totalGestores}
               </Typography>
               <Typography variant="caption" color="text.secondary">
                 Contas gestoras desta instituição.
@@ -461,11 +558,37 @@ export default function GestorUsuarios() {
       {/* Filtros */}
       <Card>
         <CardContent>
-          <Stack direction={{ xs: "column", md: "row" }} spacing={2} alignItems={{ xs: "stretch", md: "center" }} justifyContent="space-between">
-            <Stack direction={{ xs: "column", md: "row" }} spacing={2} flex={1}>
-              <TextField label="Buscar por nome, e-mail, matrícula ou CPF" variant="outlined" size="small" fullWidth value={filtroBusca} onChange={(e) => setFiltroBusca(e.target.value)} />
+          <Stack
+            direction={{ xs: "column", md: "row" }}
+            spacing={2}
+            alignItems={{ xs: "stretch", md: "center" }}
+            justifyContent="space-between"
+          >
+            <Stack
+              direction={{ xs: "column", md: "row" }}
+              spacing={2}
+              flex={1}
+            >
+              <TextField
+                label="Buscar por nome, e-mail, matrícula ou CPF"
+                variant="outlined"
+                size="small"
+                fullWidth
+                value={filtroBusca}
+                onChange={(e) => setFiltroBusca(e.target.value)}
+              />
 
-              <TextField select label="Tipo de usuário" size="small" value={filtroRole} onChange={(e) => setFiltroRole(e.target.value as UserRole | "TODOS")} SelectProps={{ native: true }} sx={{ minWidth: 180 }}>
+              <TextField
+                select
+                label="Tipo de usuário"
+                size="small"
+                value={filtroRole}
+                onChange={(e) =>
+                  setFiltroRole(e.target.value as UserRole | "TODOS")
+                }
+                SelectProps={{ native: true }}
+                sx={{ minWidth: 180 }}
+              >
                 <option value="TODOS">Todos</option>
                 <option value="ESTUDANTE">Estudante</option>
                 <option value="EDUCADOR">Educador</option>
@@ -473,8 +596,22 @@ export default function GestorUsuarios() {
               </TextField>
             </Stack>
 
-            <Stack direction={{ xs: "column", md: "row" }} alignItems="center" spacing={1} sx={{ mt: { xs: 2, md: 0 } }}>
-              <FormControlLabel control={<Checkbox checked={apenasVinculados} onChange={(e) => setApenasVinculados(e.target.checked)} size="small" />} label="Apenas usuários vinculados" />
+            <Stack
+              direction={{ xs: "column", md: "row" }}
+              alignItems="center"
+              spacing={1}
+              sx={{ mt: { xs: 2, md: 0 } }}
+            >
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    checked={apenasVinculados}
+                    onChange={(e) => setApenasVinculados(e.target.checked)}
+                    size="small"
+                  />
+                }
+                label="Apenas usuários vinculados"
+              />
               <Tooltip title="Limpar filtros">
                 <IconButton onClick={handleResetFiltros}>
                   <RefreshIcon />
@@ -488,7 +625,12 @@ export default function GestorUsuarios() {
       {/* Lista / Grid */}
       <Card>
         <CardContent>
-          <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>
+          <Stack
+            direction="row"
+            justifyContent="space-between"
+            alignItems="center"
+            sx={{ mb: 2 }}
+          >
             <Stack direction="row" spacing={1} alignItems="center">
               <Typography variant="h6">Usuários vinculados</Typography>
               <Tooltip title="Esta lista representa os usuários associados à instituição atual.">
@@ -502,7 +644,7 @@ export default function GestorUsuarios() {
 
           <Divider sx={{ mb: 2 }} />
 
-          {usuariosQuery.isLoading ? (
+          {loadingUsuariosSistema ? (
             <Box sx={{ py: 6, display: "flex", justifyContent: "center" }}>
               <CircularProgress />
             </Box>
@@ -523,14 +665,22 @@ export default function GestorUsuarios() {
                 {usuariosFiltrados.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={7} align="center">
-                      <Typography variant="body2" color="text.secondary" sx={{ py: 2 }}>
+                      <Typography
+                        variant="body2"
+                        color="text.secondary"
+                        sx={{ py: 2 }}
+                      >
                         Nenhum usuário encontrado com os filtros atuais.
                       </Typography>
                     </TableCell>
                   </TableRow>
                 ) : (
                   usuariosFiltrados.map((usuario) => (
-                    <UsuarioListRow key={usuario.id} usuario={usuario} onDesvincular={() => abrirDialogDesvincular(usuario)} />
+                    <UsuarioListRow
+                      key={usuario.id}
+                      usuario={usuario}
+                      onDesvincular={() => abrirDialogDesvincular(usuario)}
+                    />
                   ))
                 )}
               </TableBody>
@@ -539,14 +689,22 @@ export default function GestorUsuarios() {
             <Grid container spacing={2}>
               {usuariosFiltrados.length === 0 ? (
                 <Grid item xs={12}>
-                  <Typography variant="body2" color="text.secondary" align="center" sx={{ py: 2 }}>
+                  <Typography
+                    variant="body2"
+                    color="text.secondary"
+                    align="center"
+                    sx={{ py: 2 }}
+                  >
                     Nenhum usuário encontrado com os filtros atuais.
                   </Typography>
                 </Grid>
               ) : (
                 usuariosFiltrados.map((usuario) => (
                   <Grid item xs={12} md={6} key={usuario.id}>
-                    <UsuarioGridCard usuario={usuario} onDesvincular={() => abrirDialogDesvincular(usuario)} />
+                    <UsuarioGridCard
+                      usuario={usuario}
+                      onDesvincular={() => abrirDialogDesvincular(usuario)}
+                    />
                   </Grid>
                 ))
               )}
@@ -556,17 +714,42 @@ export default function GestorUsuarios() {
       </Card>
 
       {/* Dialog – Vincular por e-mail */}
-      <Dialog open={dialogNovoUsuarioOpen} onClose={handleFecharNovoUsuario} fullWidth maxWidth="sm">
-        <DialogTitle>Adicionar usuário à instituição (por e-mail)</DialogTitle>
+      <Dialog
+        open={dialogNovoUsuarioOpen}
+        onClose={handleFecharNovoUsuario}
+        fullWidth
+        maxWidth="sm"
+      >
+        <DialogTitle>
+          Adicionar usuário à instituição (por e-mail)
+        </DialogTitle>
         <DialogContent dividers>
           <Stack spacing={2}>
             <Typography variant="body2" color="text.secondary">
-              Informe o e-mail do usuário para vinculá-lo à instituição atual. Se o usuário não existir, crie-o previamente no sistema de autenticação (fluxo separado).
+              Informe o e-mail do usuário para vinculá-lo à instituição atual. O
+              sistema vai usar o GET <code>/usuarios</code> para encontrar o id
+              do usuário e o id da instituição correta e, em seguida, chamar o
+              endpoint de vínculo.
             </Typography>
 
-            <TextField label="E-mail do usuário" fullWidth value={novoUsuarioEmail} onChange={(e) => setNovoUsuarioEmail(e.target.value)} helperText="Informe o e-mail do usuário cadastrado no sistema." />
+            <TextField
+              label="E-mail do usuário"
+              fullWidth
+              value={novoUsuarioEmail}
+              onChange={(e) => setNovoUsuarioEmail(e.target.value)}
+              helperText="Informe o e-mail do usuário cadastrado no sistema."
+            />
 
-            <TextField select label="Tipo esperado (informativo)" fullWidth value={novoUsuarioRole} onChange={(e) => setNovoUsuarioRole(e.target.value as UserRole)} SelectProps={{ native: true }}>
+            <TextField
+              select
+              label="Tipo esperado (informativo)"
+              fullWidth
+              value={novoUsuarioRole}
+              onChange={(e) =>
+                setNovoUsuarioRole(e.target.value as UserRole)
+              }
+              SelectProps={{ native: true }}
+            >
               <option value="ESTUDANTE">Estudante</option>
               <option value="EDUCADOR">Educador</option>
               <option value="GESTOR">Gestor</option>
@@ -574,21 +757,38 @@ export default function GestorUsuarios() {
 
             <Alert severity="info" icon={<InfoIcon />}>
               <Typography variant="body2">
-                A ligação real é feita chamando: <code>POST /instituicoes/{"{idInstituicao}"}/usuarios/{"{idUsuario}"}</code>
+                A lógica é: carregar <code>GET /usuarios</code>, achar o usuário
+                pelo e-mail, pegar o <code>id</code> dele, usar o{" "}
+                <code>id</code> da instituição descoberto também via{" "}
+                <code>/usuarios</code> e chamar:{" "}
+                <code>
+                  POST /instituicoes/{"{idInstituicao}"}/usuarios/
+                  {"{idUsuario}"}
+                </code>
+                .
               </Typography>
             </Alert>
           </Stack>
         </DialogContent>
         <DialogActions>
           <Button onClick={handleFecharNovoUsuario}>Cancelar</Button>
-          <Button variant="contained" onClick={handleSalvarNovoUsuarioPorEmail} disabled={!novoUsuarioEmail.trim()}>
+          <Button
+            variant="contained"
+            onClick={handleSalvarNovoUsuarioPorEmail}
+            disabled={!novoUsuarioEmail.trim()}
+          >
             Vincular usuário
           </Button>
         </DialogActions>
       </Dialog>
 
       {/* Dialog – Desvincular Usuário */}
-      <Dialog open={dialogDesvincularOpen} onClose={fecharDialogDesvincular} fullWidth maxWidth="sm">
+      <Dialog
+        open={dialogDesvincularOpen}
+        onClose={fecharDialogDesvincular}
+        fullWidth
+        maxWidth="sm"
+      >
         <DialogTitle sx={{ display: "flex", alignItems: "center", gap: 1 }}>
           <WarningAmberIcon color="error" />
           Desvincular usuário da instituição
@@ -597,7 +797,8 @@ export default function GestorUsuarios() {
           {usuarioSelecionado && (
             <Stack spacing={2.5}>
               <Typography variant="body2">
-                Você está prestes a <strong>remover o vínculo</strong> do usuário:
+                Você está prestes a <strong>remover o vínculo</strong> do
+                usuário:
               </Typography>
 
               <Alert severity="warning" sx={{ borderRadius: 2, p: 2 }}>
@@ -606,13 +807,25 @@ export default function GestorUsuarios() {
                   <br />
                   {usuarioSelecionado.email}
                   <br />
-                  Tipo: {getTipoUsuarioLabel(usuarioSelecionado.tipoUsuario)}
+                  Tipo:{" "}
+                  {getTipoUsuarioLabel(usuarioSelecionado.tipoUsuario)}
                 </Typography>
               </Alert>
 
-              <Typography variant="body2">Para confirmar a ação, digite exatamente:</Typography>
+              <Typography variant="body2">
+                Para confirmar a ação, digite exatamente:
+              </Typography>
 
-              <Box sx={{ p: 1.5, borderRadius: 1, bgcolor: "background.default", fontFamily: "monospace", fontSize: 14, mt: 0.5 }}>
+              <Box
+                sx={{
+                  p: 1.5,
+                  borderRadius: 1,
+                  bgcolor: "background.default",
+                  fontFamily: "monospace",
+                  fontSize: 14,
+                  mt: 0.5,
+                }}
+              >
                 {textoConfirmacaoEsperado}
               </Box>
 
@@ -629,15 +842,32 @@ export default function GestorUsuarios() {
         </DialogContent>
         <DialogActions sx={{ px: 3, py: 2 }}>
           <Button onClick={fecharDialogDesvincular}>Cancelar</Button>
-          <Button variant="contained" color="error" onClick={handleDesvincularUsuario} disabled={!confirmacaoValida}>
-            Confirmar desvinculação
+          <Button
+            variant="contained"
+            color="error"
+            onClick={handleDesvincularUsuario}
+            disabled={!confirmacaoValida || removeUsuarioMutation.isPending}
+          >
+            {removeUsuarioMutation.isPending
+              ? "Removendo..."
+              : "Confirmar desvinculação"}
           </Button>
         </DialogActions>
       </Dialog>
 
       {/* Snackbar */}
-      <Snackbar open={snackbar.open} autoHideDuration={4000} onClose={() => setSnackbar((s) => ({ ...s, open: false }))} anchorOrigin={{ vertical: "bottom", horizontal: "center" }}>
-        <Alert onClose={() => setSnackbar((s) => ({ ...s, open: false }))} severity={snackbar.severity} variant="filled" sx={{ width: "100%" }}>
+      <Snackbar
+        open={snackbar.open}
+        autoHideDuration={4000}
+        onClose={() => setSnackbar((s) => ({ ...s, open: false }))}
+        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+      >
+        <Alert
+          onClose={() => setSnackbar((s) => ({ ...s, open: false }))}
+          severity={snackbar.severity}
+          variant="filled"
+          sx={{ width: "100%" }}
+        >
           {snackbar.message}
         </Alert>
       </Snackbar>

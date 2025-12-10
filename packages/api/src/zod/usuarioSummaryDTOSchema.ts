@@ -11,5 +11,6 @@ import { z } from "zod/v4";
 export const usuarioSummaryDTOSchema = z.object({
     "id": z.optional(z.int()),
 "nome": z.optional(z.string()),
+"email": z.optional(z.string()),
 "funcao": z.optional(z.string())
     }).describe("Sumário de usuários")
