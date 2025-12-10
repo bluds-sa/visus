@@ -1,11 +1,14 @@
 // apps/web/src/routes/_private/gestor/instituicao/criar.tsx
 
 import {
+    Alert,
     Box,
     Button,
+    CircularProgress,
     Container,
     MenuItem,
     Paper,
+    Snackbar,
     Stack,
     TextField,
     Typography,
@@ -14,6 +17,7 @@ import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router"
 import * as React from "react";
 import { createInstituicao, useCreateInstituicao } from "@visus/api";
 import { authStorage } from "../../../../lib/api/auth";
+import { useAuth } from "../../../../lib/hooks/useAuth";
 
 export const Route = createFileRoute("/_private/gestor/instituicao/criar")({
     component: NovaInstituicaoPage,
@@ -88,6 +92,7 @@ const UFs = [
 // ---------- Página ----------
 function NovaInstituicaoPage() {
     const router = useRouter();
+    const { refreshUser } = useAuth();
 
     const [nome, setNome] = React.useState("");
     const [telefone, setTelefone] = React.useState("");
@@ -100,6 +105,17 @@ function NovaInstituicaoPage() {
     const [cidade, setCidade] = React.useState("");
     const [estado, setEstado] = React.useState("");
     const [cep, setCep] = React.useState("");
+
+    const [isLoading, setIsLoading] = React.useState(false);
+    const [snackbar, setSnackbar] = React.useState<{
+        open: boolean;
+        message: string;
+        severity: "success" | "error" | "info" | "warning";
+    }>({
+        open: false,
+        message: "",
+        severity: "success",
+    });
 
     const canSubmit =
         nome.trim() &&
@@ -133,24 +149,57 @@ function NovaInstituicaoPage() {
 
             const token = authStorage.getToken();
             if (!token) {
-                console.error("Usuário não autenticado!");
+                setSnackbar({
+                    open: true,
+                    message: "Usuário não autenticado. Faça login novamente.",
+                    severity: "error",
+                });
                 return;
             }
         
+            setIsLoading(true);
             try {
                 const response = await createInstituicao(payload, {
                     headers: {
                         Authorization: `Bearer ${token}`,
                     },
                 });
-                console.log("Instituição criada:", response);
-
                 
-                // redirecionar ou mostrar mensagem de sucesso
-                router.navigate({ to: "/gestor/instituicao" });
-            } catch (error) {
+                setSnackbar({
+                    open: true,
+                    message: "Instituição criada com sucesso!",
+                    severity: "success",
+                });
+
+                // Atualiza os dados do usuário para incluir a instituição
+                await refreshUser();
+
+                // Aguarda um momento para o usuário ver a mensagem
+                setTimeout(() => {
+                    router.navigate({ to: "/gestor/instituicao" });
+                }, 1500);
+            } catch (error: any) {
                 console.error("Erro ao criar instituição:", error);
-                // mostrar toast ou alerta
+                
+                let errorMessage = "Erro ao criar instituição. Tente novamente.";
+                
+                if (error?.response?.status === 409) {
+                    errorMessage = "CNPJ, email ou telefone já cadastrados.";
+                } else if (error?.response?.status === 422) {
+                    errorMessage = "Dados inválidos. Verifique os campos.";
+                } else if (error?.response?.data?.message) {
+                    errorMessage = error.response.data.message;
+                } else if (error?.message) {
+                    errorMessage = error.message;
+                }
+                
+                setSnackbar({
+                    open: true,
+                    message: errorMessage,
+                    severity: "error",
+                });
+            } finally {
+                setIsLoading(false);
             }
         }
         
@@ -304,15 +353,17 @@ function NovaInstituicaoPage() {
                                 <Button
                                     type="submit"
                                     variant="contained"
-                                    disabled={!canSubmit}
+                                    disabled={!canSubmit || isLoading}
+                                    startIcon={isLoading ? <CircularProgress size={20} color="inherit" /> : null}
                                 >
-                                    Criar instituição
+                                    {isLoading ? "Criando..." : "Criar instituição"}
                                 </Button>
                                 <Button
                                     variant="outlined"
                                     onClick={() =>
                                         router.navigate({ to: "/gestor" })
                                     }
+                                    disabled={isLoading}
                                 >
                                     Cancelar
                                 </Button>
@@ -330,6 +381,23 @@ function NovaInstituicaoPage() {
                     (somente dígitos).
                 </Typography>
             </Box>
+
+            {/* Snackbar para notificações */}
+            <Snackbar
+                open={snackbar.open}
+                autoHideDuration={6000}
+                onClose={() => setSnackbar((s) => ({ ...s, open: false }))}
+                anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+            >
+                <Alert
+                    onClose={() => setSnackbar((s) => ({ ...s, open: false }))}
+                    severity={snackbar.severity}
+                    variant="filled"
+                    sx={{ width: "100%" }}
+                >
+                    {snackbar.message}
+                </Alert>
+            </Snackbar>
         </Container>
     );
 }

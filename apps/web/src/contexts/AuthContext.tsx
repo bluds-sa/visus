@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { useLogin } from '@visus/api';
+import { useLogin, getGestorById } from '@visus/api';
 import type { InstituicaoDetailsDTO, LoginMutationRequest, LoginMutationResponse } from '@visus/api';
 import { authStorage, isTokenExpired } from '../lib/api/auth';
 
@@ -19,6 +19,7 @@ interface AuthContextType {
   isLoading: boolean;
   login: (credentials: LoginMutationRequest) => Promise<void>;
   logout: () => void;
+  refreshUser: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -82,6 +83,33 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setIsLoading(false);
   }, []);
 
+  const refreshUser = useCallback(async () => {
+    const currentUser = authStorage.getUser();
+    const currentToken = authStorage.getToken();
+    
+    if (!currentUser?.id || !currentToken) {
+      return;
+    }
+
+    try {
+      const updatedGestor = await getGestorById(currentUser.id, {
+        headers: {
+          Authorization: `Bearer ${currentToken}`,
+        },
+      });
+
+      const updatedUser = {
+        ...currentUser,
+        instituicao: updatedGestor.instituicao || null,
+      };
+
+      authStorage.setUser(updatedUser);
+      setUser(updatedUser as User);
+    } catch (error) {
+      console.error('Failed to refresh user data:', error);
+    }
+  }, []);
+
   const isAuthenticated = !!token && !!user && !isTokenExpired(token || '');
 
   const value: AuthContextType = {
@@ -91,6 +119,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     isLoading: isLoading || loginMutation.isPending,
     login,
     logout,
+    refreshUser,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
