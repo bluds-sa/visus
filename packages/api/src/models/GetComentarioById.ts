@@ -3,6 +3,7 @@
 * Do not edit manually.
 */
 
+import type { ComentarioSummaryDTO } from "./ComentarioSummaryDTO.ts";
 
 export type GetComentarioByIdPathParams = {
     /**
@@ -14,12 +15,12 @@ export type GetComentarioByIdPathParams = {
 /**
  * @description Comentário obtido com sucesso
 */
-export type GetComentarioById200 = object;
+export type GetComentarioById200 = ComentarioSummaryDTO;
 
 /**
  * @description Comentário não encontrado
 */
-export type GetComentarioById404 = object;
+export type GetComentarioById404 = ComentarioSummaryDTO;
 
 export type GetComentarioByIdQueryResponse = GetComentarioById200;
 

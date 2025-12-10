@@ -1,10 +1,14 @@
 // API Response Types
 
+import type { Endereco } from "@visus/api";
+
 export interface InstituicaoDetailsDTO {
   id: number;
   nome: string;
   email: string;
   cnpj: string;
+  telefone: string;
+  endereco: Endereco;
 }
 
 export interface UsuarioDetailsDTO {

@@ -3,6 +3,7 @@
 * Do not edit manually.
 */
 
+import { instituicaoDetailsDTOSchema } from "./instituicaoDetailsDTOSchema.ts";
 import { updateInstituicaoDTOSchema } from "./updateInstituicaoDTOSchema.ts";
 import { z } from "zod/v4";
 
@@ -13,23 +14,17 @@ export const updateInstituicaoPathParamsSchema = z.object({
 /**
  * @description Atualização concluída
  */
-export const updateInstituicao200Schema = z.object({
-    
-    })
+export const updateInstituicao200Schema = z.lazy(() => instituicaoDetailsDTOSchema)
 
 /**
  * @description Instituição não encontrada
  */
-export const updateInstituicao404Schema = z.object({
-    
-    })
+export const updateInstituicao404Schema = z.lazy(() => instituicaoDetailsDTOSchema)
 
 /**
  * @description Dados inválidos
  */
-export const updateInstituicao422Schema = z.object({
-    
-    })
+export const updateInstituicao422Schema = z.lazy(() => instituicaoDetailsDTOSchema)
 
 export const updateInstituicaoMutationRequestSchema = z.lazy(() => updateInstituicaoDTOSchema)
 

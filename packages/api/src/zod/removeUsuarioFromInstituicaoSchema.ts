@@ -3,6 +3,7 @@
 * Do not edit manually.
 */
 
+import { usuarioSummaryDTOSchema } from "./usuarioSummaryDTOSchema.ts";
 import { z } from "zod/v4";
 
 export const removeUsuarioFromInstituicaoPathParamsSchema = z.object({
@@ -13,22 +14,16 @@ export const removeUsuarioFromInstituicaoPathParamsSchema = z.object({
 /**
  * @description Usuário removidos com sucesso
  */
-export const removeUsuarioFromInstituicao200Schema = z.object({
-    
-    })
+export const removeUsuarioFromInstituicao200Schema = z.array(z.lazy(() => usuarioSummaryDTOSchema).describe("Sumário de usuários"))
 
 /**
  * @description Instituição ou Usuário não encontrados
  */
-export const removeUsuarioFromInstituicao404Schema = z.object({
-    
-    })
+export const removeUsuarioFromInstituicao404Schema = z.array(z.lazy(() => usuarioSummaryDTOSchema).describe("Sumário de usuários"))
 
 /**
  * @description Usuário não está associado a Instituição de Ensino
  */
-export const removeUsuarioFromInstituicao409Schema = z.object({
-    
-    })
+export const removeUsuarioFromInstituicao409Schema = z.array(z.lazy(() => usuarioSummaryDTOSchema).describe("Sumário de usuários"))
 
 export const removeUsuarioFromInstituicaoMutationResponseSchema = z.lazy(() => removeUsuarioFromInstituicao200Schema)

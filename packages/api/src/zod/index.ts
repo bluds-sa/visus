@@ -8,6 +8,7 @@ export { authenticationDTOSchema } from "./authenticationDTOSchema.ts";
 export { avaliarRespostaDTOSchema } from "./avaliarRespostaDTOSchema.ts";
 export { avaliarRespostaPathParamsSchema, avaliarResposta200Schema, avaliarRespostaMutationRequestSchema, avaliarRespostaMutationResponseSchema } from "./avaliarRespostaSchema.ts";
 export { buscarPorIdPathParamsSchema, buscarPorId200Schema, buscarPorId404Schema, buscarPorIdQueryResponseSchema } from "./buscarPorIdSchema.ts";
+export { comentarioSummaryDTOSchema } from "./comentarioSummaryDTOSchema.ts";
 export { createComentarioDTOSchema } from "./createComentarioDTOSchema.ts";
 export { createDisciplinaDTOSchema } from "./createDisciplinaDTOSchema.ts";
 export { createDisciplina201Schema, createDisciplina404Schema, createDisciplina409Schema, createDisciplinaMutationRequestSchema, createDisciplinaMutationResponseSchema } from "./createDisciplinaSchema.ts";
@@ -24,6 +25,7 @@ export { createTarefa200Schema, createTarefaMutationRequestSchema, createTarefaM
 export { criarRespostaComUpload200Schema, criarRespostaComUploadMutationRequestSchema, criarRespostaComUploadMutationResponseSchema } from "./criarRespostaComUploadSchema.ts";
 export { deletarArquivoPathParamsSchema, deletarArquivoQueryParamsSchema, deletarArquivo200Schema, deletarArquivoMutationResponseSchema } from "./deletarArquivoSchema.ts";
 export { deletePublicacaoPathParamsSchema, deletePublicacao204Schema, deletePublicacao404Schema, deletePublicacaoMutationResponseSchema } from "./deletePublicacaoSchema.ts";
+export { disciplinaSummaryDTOSchema } from "./disciplinaSummaryDTOSchema.ts";
 export { downloadArquivoPathParamsSchema, downloadArquivo200Schema, downloadArquivoQueryResponseSchema } from "./downloadArquivoSchema.ts";
 export { educadorResponseDTOSchema } from "./educadorResponseDTOSchema.ts";
 export { educadorSummaryDTOSchema } from "./educadorSummaryDTOSchema.ts";
@@ -37,6 +39,7 @@ export { forgotPassword200Schema, forgotPasswordMutationRequestSchema, forgotPas
 export { formacaoListResponseDTOSchema } from "./formacaoListResponseDTOSchema.ts";
 export { formacaoRequestDTOSchema } from "./formacaoRequestDTOSchema.ts";
 export { formacaoResponseDTOSchema } from "./formacaoResponseDTOSchema.ts";
+export { gestorDetailsDTOSchema } from "./gestorDetailsDTOSchema.ts";
 export { gestorGetByEmailDTOSchema } from "./gestorGetByEmailDTOSchema.ts";
 export { getComentarioByIdPathParamsSchema, getComentarioById200Schema, getComentarioById404Schema, getComentarioByIdQueryResponseSchema } from "./getComentarioByIdSchema.ts";
 export { getDisciplinaByIdPathParamsSchema, getDisciplinaById200Schema, getDisciplinaById404Schema, getDisciplinaByIdQueryResponseSchema } from "./getDisciplinaByIdSchema.ts";
@@ -67,6 +70,8 @@ export { listarQueryParamsSchema, listar200Schema, listar404Schema, listarQueryR
 export { login200Schema, login400Schema, loginMutationRequestSchema, loginMutationResponseSchema } from "./loginSchema.ts";
 export { obterComentariosDaPublicacaoQueryParamsSchema, obterComentariosDaPublicacao200Schema, obterComentariosDaPublicacao204Schema, obterComentariosDaPublicacao404Schema, obterComentariosDaPublicacaoQueryResponseSchema } from "./obterComentariosDaPublicacaoSchema.ts";
 export { passwordResetDTOSchema } from "./passwordResetDTOSchema.ts";
+export { publicacaoDetailsDTOSchema } from "./publicacaoDetailsDTOSchema.ts";
+export { publicacaoSummaryDTOSchema } from "./publicacaoSummaryDTOSchema.ts";
 export { registerDTOSchema } from "./registerDTOSchema.ts";
 export { register201Schema, register400Schema, registerMutationRequestSchema, registerMutationResponseSchema } from "./registerSchema.ts";
 export { removeEstudanteToDisciplinaPathParamsSchema, removeEstudanteToDisciplinaQueryParamsSchema, removeEstudanteToDisciplina200Schema, removeEstudanteToDisciplina404Schema, removeEstudanteToDisciplinaMutationResponseSchema } from "./removeEstudanteToDisciplinaSchema.ts";
@@ -79,6 +84,7 @@ export { removeUsuarioFromInstituicaoPathParamsSchema, removeUsuarioFromInstitui
 export { requestResetDTOSchema } from "./requestResetDTOSchema.ts";
 export { responderComentarioQueryParamsSchema, responderComentario200Schema, responderComentario404Schema, responderComentario409Schema, responderComentarioMutationRequestSchema, responderComentarioMutationResponseSchema } from "./responderComentarioSchema.ts";
 export { responderPublicacaoQueryParamsSchema, responderPublicacao201Schema, responderPublicacao404Schema, responderPublicacao409Schema, responderPublicacaoMutationRequestSchema, responderPublicacaoMutationResponseSchema } from "./responderPublicacaoSchema.ts";
+export { respostaAComentarioSummaryDTOSchema } from "./respostaAComentarioSummaryDTOSchema.ts";
 export { respostaDTOSchema } from "./respostaDTOSchema.ts";
 export { summaryTarefaDTOSchema } from "./summaryTarefaDTOSchema.ts";
 export { tarefaDetailsDTOSchema } from "./tarefaDetailsDTOSchema.ts";
@@ -99,4 +105,5 @@ export { updatePublicacaoPathParamsSchema, updatePublicacao200Schema, updatePubl
 export { updateTarefaDTOSchema } from "./updateTarefaDTOSchema.ts";
 export { updateTarefaPathParamsSchema, updateTarefa200Schema, updateTarefaMutationRequestSchema, updateTarefaMutationResponseSchema } from "./updateTarefaSchema.ts";
 export { uploadArquivoPathParamsSchema, uploadArquivoQueryParamsSchema, uploadArquivo201Schema, uploadArquivo400Schema, uploadArquivo404Schema, uploadArquivoMutationRequestSchema, uploadArquivoMutationResponseSchema } from "./uploadArquivoSchema.ts";
+export { usuarioSummaryDTOSchema } from "./usuarioSummaryDTOSchema.ts";
 export { validateTokenQueryParamsSchema, validateToken200Schema, validateToken400Schema, validateTokenMutationResponseSchema } from "./validateTokenSchema.ts";

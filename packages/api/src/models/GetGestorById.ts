@@ -3,6 +3,7 @@
 * Do not edit manually.
 */
 
+import type { GestorDetailsDTO } from "./GestorDetailsDTO.ts";
 
 export type GetGestorByIdPathParams = {
     /**
@@ -14,17 +15,17 @@ export type GetGestorByIdPathParams = {
 /**
  * @description Gestor obtido com sucesso
 */
-export type GetGestorById200 = object;
+export type GetGestorById200 = GestorDetailsDTO;
 
 /**
  * @description Ocorreu erro durante o processamento da requsição
 */
-export type GetGestorById400 = object;
+export type GetGestorById400 = GestorDetailsDTO;
 
 /**
  * @description Não foi possível obter o Gestor com o ID especificado
 */
-export type GetGestorById404 = object;
+export type GetGestorById404 = GestorDetailsDTO;
 
 export type GetGestorByIdQueryResponse = GetGestorById200;
 

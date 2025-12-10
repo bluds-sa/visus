@@ -3,6 +3,7 @@
 * Do not edit manually.
 */
 
+import type { EstudanteSummaryDTO } from "./EstudanteSummaryDTO.ts";
 
 export type RemoveEstudanteToDisciplinaPathParams = {
     /**
@@ -21,12 +22,12 @@ export type RemoveEstudanteToDisciplinaQueryParams = {
 /**
  * @description Estudante removido com sucesso
 */
-export type RemoveEstudanteToDisciplina200 = object;
+export type RemoveEstudanteToDisciplina200 = EstudanteSummaryDTO[];
 
 /**
  * @description Estudante ou Disciplina não encontrados
 */
-export type RemoveEstudanteToDisciplina404 = object;
+export type RemoveEstudanteToDisciplina404 = EstudanteSummaryDTO[];
 
 export type RemoveEstudanteToDisciplinaMutationResponse = RemoveEstudanteToDisciplina200;
 

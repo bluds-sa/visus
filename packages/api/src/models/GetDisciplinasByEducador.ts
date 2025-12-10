@@ -3,6 +3,7 @@
 * Do not edit manually.
 */
 
+import type { DisciplinaSummaryDTO } from "./DisciplinaSummaryDTO.ts";
 
 export type GetDisciplinasByEducadorQueryParams = {
     /**
@@ -14,12 +15,12 @@ export type GetDisciplinasByEducadorQueryParams = {
 /**
  * @description Disciplinas obtidas com sucesso
 */
-export type GetDisciplinasByEducador200 = object;
+export type GetDisciplinasByEducador200 = DisciplinaSummaryDTO[];
 
 /**
  * @description Educador não encontrado
 */
-export type GetDisciplinasByEducador204 = object;
+export type GetDisciplinasByEducador204 = DisciplinaSummaryDTO[];
 
 export type GetDisciplinasByEducadorQueryResponse = (GetDisciplinasByEducador200 | GetDisciplinasByEducador204);
 

@@ -3,6 +3,7 @@
 * Do not edit manually.
 */
 
+import { publicacaoDetailsDTOSchema } from "./publicacaoDetailsDTOSchema.ts";
 import { updatePublicacaoDTOSchema } from "./updatePublicacaoDTOSchema.ts";
 import { z } from "zod/v4";
 
@@ -13,23 +14,17 @@ export const updatePublicacaoPathParamsSchema = z.object({
 /**
  * @description Publicação atualizada com sucesso
  */
-export const updatePublicacao200Schema = z.object({
-    
-    })
+export const updatePublicacao200Schema = z.lazy(() => publicacaoDetailsDTOSchema)
 
 /**
  * @description Disciplina não encontrada
  */
-export const updatePublicacao404Schema = z.object({
-    
-    })
+export const updatePublicacao404Schema = z.lazy(() => publicacaoDetailsDTOSchema)
 
 /**
  * @description Dados inválidos ou conflitantes
  */
-export const updatePublicacao409Schema = z.object({
-    
-    })
+export const updatePublicacao409Schema = z.lazy(() => publicacaoDetailsDTOSchema)
 
 export const updatePublicacaoMutationRequestSchema = z.lazy(() => updatePublicacaoDTOSchema)
 

@@ -3,22 +3,23 @@
 * Do not edit manually.
 */
 
+import type { GestorDetailsDTO } from "./GestorDetailsDTO.ts";
 import type { GestorGetByEmailDTO } from "./GestorGetByEmailDTO.ts";
 
 /**
  * @description Gestor obtido com sucesso
 */
-export type GetGestorByEmail200 = object;
+export type GetGestorByEmail200 = GestorDetailsDTO;
 
 /**
  * @description Ocorreu erro durante o processamento da requsição
 */
-export type GetGestorByEmail400 = object;
+export type GetGestorByEmail400 = GestorDetailsDTO;
 
 /**
  * @description Não foi possível obter o Gestor com o ID especificado
 */
-export type GetGestorByEmail404 = object;
+export type GetGestorByEmail404 = GestorDetailsDTO;
 
 export type GetGestorByEmailQueryRequest = GestorGetByEmailDTO;
 

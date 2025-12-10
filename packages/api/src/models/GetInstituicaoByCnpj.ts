@@ -4,16 +4,17 @@
 */
 
 import type { InstituicaoCnpjDTO } from "./InstituicaoCnpjDTO.ts";
+import type { InstituicaoDetailsDTO } from "./InstituicaoDetailsDTO.ts";
 
 /**
  * @description Instituição de Ensino encontrada com sucesso
 */
-export type GetInstituicaoByCnpj200 = object;
+export type GetInstituicaoByCnpj200 = InstituicaoDetailsDTO;
 
 /**
  * @description Instituição de Ensino não encontrada
 */
-export type GetInstituicaoByCnpj404 = object;
+export type GetInstituicaoByCnpj404 = InstituicaoDetailsDTO;
 
 export type GetInstituicaoByCnpjQueryRequest = InstituicaoCnpjDTO;
 

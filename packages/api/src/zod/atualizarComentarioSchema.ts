@@ -3,6 +3,7 @@
 * Do not edit manually.
 */
 
+import { comentarioSummaryDTOSchema } from "./comentarioSummaryDTOSchema.ts";
 import { updateComentarioDTOSchema } from "./updateComentarioDTOSchema.ts";
 import { z } from "zod/v4";
 
@@ -13,16 +14,12 @@ export const atualizarComentarioPathParamsSchema = z.object({
 /**
  * @description Comentário atualizado com sucesso
  */
-export const atualizarComentario200Schema = z.object({
-    
-    })
+export const atualizarComentario200Schema = z.lazy(() => comentarioSummaryDTOSchema)
 
 /**
  * @description Comentário não encontrado
  */
-export const atualizarComentario404Schema = z.object({
-    
-    })
+export const atualizarComentario404Schema = z.lazy(() => comentarioSummaryDTOSchema)
 
 export const atualizarComentarioMutationRequestSchema = z.lazy(() => updateComentarioDTOSchema)
 

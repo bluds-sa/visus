@@ -3,6 +3,7 @@
 * Do not edit manually.
 */
 
+import type { ComentarioSummaryDTO } from "./ComentarioSummaryDTO.ts";
 import type { UpdateComentarioDTO } from "./UpdateComentarioDTO.ts";
 
 export type AtualizarComentarioPathParams = {
@@ -15,12 +16,12 @@ export type AtualizarComentarioPathParams = {
 /**
  * @description Comentário atualizado com sucesso
 */
-export type AtualizarComentario200 = object;
+export type AtualizarComentario200 = ComentarioSummaryDTO;
 
 /**
  * @description Comentário não encontrado
 */
-export type AtualizarComentario404 = object;
+export type AtualizarComentario404 = ComentarioSummaryDTO;
 
 export type AtualizarComentarioMutationRequest = UpdateComentarioDTO;
 

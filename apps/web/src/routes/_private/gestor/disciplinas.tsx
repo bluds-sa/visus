@@ -39,6 +39,7 @@ import {
 } from "@mui/material";
 import { createFileRoute } from "@tanstack/react-router";
 import React, { useMemo, useState } from "react";
+import { useAuth } from "../../../contexts/AuthContext"; 
 
 export const Route = createFileRoute("/_private/gestor/disciplinas")({
     component: GestorDisciplinas,
@@ -144,6 +145,9 @@ function cloneMockDisciplinaAlunos(): Record<string, string[]> {
 // ============================================================================
 
 export default function GestorDisciplinas() {
+    const { user, token } = useAuth();
+    const instituicaoId = user?.instituicao?.id;
+
     const [disciplinas, setDisciplinas] = useState<Disciplina[]>(
         cloneMockDisciplinas(),
     );
@@ -487,7 +491,7 @@ export default function GestorDisciplinas() {
                     </Typography>
                     <Typography variant="body2" color="text.secondary">
                         Gerencie as disciplinas (turmas), educadores
-                        responsáveis e alunos matriculados. (Mock sem backend)
+                        responsáveis e alunos matriculados.
                     </Typography>
                 </Box>
 

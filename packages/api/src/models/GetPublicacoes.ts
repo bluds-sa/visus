@@ -3,6 +3,7 @@
 * Do not edit manually.
 */
 
+import type { PublicacaoDetailsDTO } from "./PublicacaoDetailsDTO.ts";
 
 export type GetPublicacoesQueryParams = {
     /**
@@ -14,17 +15,17 @@ export type GetPublicacoesQueryParams = {
 /**
  * @description Publicações listadas com sucesso
 */
-export type GetPublicacoes200 = object;
+export type GetPublicacoes200 = PublicacaoDetailsDTO[];
 
 /**
  * @description Não há Publicações cadastradas nesta Disciplina
 */
-export type GetPublicacoes204 = object;
+export type GetPublicacoes204 = PublicacaoDetailsDTO[];
 
 /**
  * @description Disciplina não encontrada
 */
-export type GetPublicacoes404 = object;
+export type GetPublicacoes404 = PublicacaoDetailsDTO[];
 
 export type GetPublicacoesQueryResponse = (GetPublicacoes200 | GetPublicacoes204);
 

@@ -3,6 +3,7 @@
 * Do not edit manually.
 */
 
+import { comentarioSummaryDTOSchema } from "./comentarioSummaryDTOSchema.ts";
 import { z } from "zod/v4";
 
 export const getComentarioByIdPathParamsSchema = z.object({
@@ -12,15 +13,11 @@ export const getComentarioByIdPathParamsSchema = z.object({
 /**
  * @description Comentário obtido com sucesso
  */
-export const getComentarioById200Schema = z.object({
-    
-    })
+export const getComentarioById200Schema = z.lazy(() => comentarioSummaryDTOSchema)
 
 /**
  * @description Comentário não encontrado
  */
-export const getComentarioById404Schema = z.object({
-    
-    })
+export const getComentarioById404Schema = z.lazy(() => comentarioSummaryDTOSchema)
 
 export const getComentarioByIdQueryResponseSchema = z.lazy(() => getComentarioById200Schema)

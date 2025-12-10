@@ -4,21 +4,22 @@
 */
 
 import type { CreateInstituicaoDTO } from "./CreateInstituicaoDTO.ts";
+import type { InstituicaoDetailsDTO } from "./InstituicaoDetailsDTO.ts";
 
 /**
  * @description Instituição de Ensino criada com sucesso
 */
-export type CreateInstituicao201 = object;
+export type CreateInstituicao201 = InstituicaoDetailsDTO;
 
 /**
  * @description Email ou CNPJ já cadastrados
 */
-export type CreateInstituicao409 = object;
+export type CreateInstituicao409 = InstituicaoDetailsDTO;
 
 /**
  * @description Dados inválidos ou ausentes
 */
-export type CreateInstituicao422 = object;
+export type CreateInstituicao422 = InstituicaoDetailsDTO;
 
 export type CreateInstituicaoMutationRequest = CreateInstituicaoDTO;
 

@@ -3,6 +3,7 @@
 * Do not edit manually.
 */
 
+import { usuarioSummaryDTOSchema } from "./usuarioSummaryDTOSchema.ts";
 import { z } from "zod/v4";
 
 export const addUsuarioToInstituicaoPathParamsSchema = z.object({
@@ -13,22 +14,16 @@ export const addUsuarioToInstituicaoPathParamsSchema = z.object({
 /**
  * @description Usuário adicionado com sucesso
  */
-export const addUsuarioToInstituicao200Schema = z.object({
-    
-    })
+export const addUsuarioToInstituicao200Schema = z.array(z.lazy(() => usuarioSummaryDTOSchema).describe("Sumário de usuários"))
 
 /**
  * @description Instituição ou Usuário não encontrados
  */
-export const addUsuarioToInstituicao404Schema = z.object({
-    
-    })
+export const addUsuarioToInstituicao404Schema = z.array(z.lazy(() => usuarioSummaryDTOSchema).describe("Sumário de usuários"))
 
 /**
  * @description Usuário já vinculado a uma Instituição de Ensino
  */
-export const addUsuarioToInstituicao409Schema = z.object({
-    
-    })
+export const addUsuarioToInstituicao409Schema = z.array(z.lazy(() => usuarioSummaryDTOSchema).describe("Sumário de usuários"))
 
 export const addUsuarioToInstituicaoMutationResponseSchema = z.lazy(() => addUsuarioToInstituicao200Schema)

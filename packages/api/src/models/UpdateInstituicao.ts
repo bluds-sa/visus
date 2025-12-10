@@ -3,6 +3,7 @@
 * Do not edit manually.
 */
 
+import type { InstituicaoDetailsDTO } from "./InstituicaoDetailsDTO.ts";
 import type { UpdateInstituicaoDTO } from "./UpdateInstituicaoDTO.ts";
 
 export type UpdateInstituicaoPathParams = {
@@ -15,17 +16,17 @@ export type UpdateInstituicaoPathParams = {
 /**
  * @description Atualização concluída
 */
-export type UpdateInstituicao200 = object;
+export type UpdateInstituicao200 = InstituicaoDetailsDTO;
 
 /**
  * @description Instituição não encontrada
 */
-export type UpdateInstituicao404 = object;
+export type UpdateInstituicao404 = InstituicaoDetailsDTO;
 
 /**
  * @description Dados inválidos
 */
-export type UpdateInstituicao422 = object;
+export type UpdateInstituicao422 = InstituicaoDetailsDTO;
 
 export type UpdateInstituicaoMutationRequest = UpdateInstituicaoDTO;
 
