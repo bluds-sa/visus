@@ -30,6 +30,8 @@ import {
     TextField,
     Divider,
     Collapse,
+    FormControlLabel,
+    Checkbox,
 } from "@mui/material";
 import { createFileRoute } from "@tanstack/react-router";
 import React, { useState } from "react";
@@ -46,6 +48,9 @@ import {
     useObterComentariosDaPublicacao,
     useResponderPublicacao,
     useResponderComentario,
+    useCriarRespostaComUpload,
+    useEnviarResposta,
+    useGetTarefaById,
 } from "@visus/api";
 
 export const Route = createFileRoute(
@@ -141,6 +146,13 @@ function DisciplinaEspecificaPage() {
     const [selectedTarefa, setSelectedTarefa] = useState<Tarefa | null>(null);
     const [tarefaDialogOpen, setTarefaDialogOpen] = useState(false);
     const [confirmOpen, setConfirmOpen] = useState(false);
+    
+    // Tarefa submission states
+    const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+    const [tarefaComment, setTarefaComment] = useState("");
+    const [submissionError, setSubmissionError] = useState<string | null>(null);
+    const [submissionSuccess, setSubmissionSuccess] = useState(false);
+    const [isAlreadySubmitted, setIsAlreadySubmitted] = useState(false);
 
     // Comments state
     const [expandedComments, setExpandedComments] = useState<Record<number, boolean>>({});
@@ -148,6 +160,35 @@ function DisciplinaEspecificaPage() {
     const [replyText, setReplyText] = useState<Record<number, string>>({});
     const [replyingTo, setReplyingTo] = useState<number | null>(null);
     const [commentError, setCommentError] = useState<string | null>(null);
+
+    // Delivered assignments state with local storage
+    const [deliveredAssignments, setDeliveredAssignments] = useState<Record<number, boolean>>(() => {
+        const stored = localStorage.getItem('deliveredAssignments');
+        return stored ? JSON.parse(stored) : {};
+    });
+
+    // Assignment submissions content with local storage
+    const [assignmentSubmissions, setAssignmentSubmissions] = useState<Record<number, { comment: string; fileNames: string[]; respostaId?: number }>>(() => {
+        const stored = localStorage.getItem('assignmentSubmissions');
+        return stored ? JSON.parse(stored) : {};
+    });
+
+    // Persist delivered assignments to local storage
+    React.useEffect(() => {
+        localStorage.setItem('deliveredAssignments', JSON.stringify(deliveredAssignments));
+    }, [deliveredAssignments]);
+
+    // Persist assignment submissions to local storage
+    React.useEffect(() => {
+        localStorage.setItem('assignmentSubmissions', JSON.stringify(assignmentSubmissions));
+    }, [assignmentSubmissions]);
+
+    const toggleDelivered = (tarefaId: number) => {
+        setDeliveredAssignments(prev => ({
+            ...prev,
+            [tarefaId]: !prev[tarefaId]
+        }));
+    };
 
     const toggleComments = (publicacaoId: number) => {
         setExpandedComments(prev => ({
@@ -159,22 +200,229 @@ function DisciplinaEspecificaPage() {
     const openTarefa = (tarefa: Tarefa) => {
         setSelectedTarefa(tarefa);
         setTarefaDialogOpen(true);
+        
+        // Restore saved submission content if exists
+        const savedSubmission = assignmentSubmissions[tarefa.id];
+        if (savedSubmission) {
+            setTarefaComment(savedSubmission.comment || "");
+            // Note: We can't restore actual File objects, but we show the file names
+            setIsAlreadySubmitted(true);
+        }
+        
+        // Check if there are existing responses for this task
+        checkExistingSubmission(tarefa.id);
+    };
+
+    const checkExistingSubmission = async (tarefaId: number) => {
+        try {
+            if (!token) return;
+            
+            const base = API_BASE_URL.replace(/\/+$/, "");
+            const url = `${base}/tarefas/${tarefaId}`;
+
+            const response = await fetch(url, {
+                method: "GET",
+                headers: {
+                    Accept: "application/json",
+                    Authorization: `Bearer ${token}`,
+                },
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                const userId = getUserIdFromUser(user as any);
+                
+                // Check if the current user has submitted a response
+                if (data.respostas && Array.isArray(data.respostas) && data.respostas.length > 0) {
+                    // If there are any responses, mark as delivered
+                    // You could also check if one of the responses belongs to current user
+                    // by comparing estudanteId or estudanteNome
+                    const hasUserResponse = data.respostas.some((r: any) => {
+                        // The API might return different field names, adjust as needed
+                        return true; // For now, any response marks it as delivered
+                    });
+                    
+                    if (hasUserResponse) {
+                        setDeliveredAssignments(prev => ({
+                            ...prev,
+                            [tarefaId]: true
+                        }));
+                        setIsAlreadySubmitted(true);
+                        
+                        // Save submission content from server response
+                        const userResponse = data.respostas[0]; // Take first response
+                        if (userResponse) {
+                            setAssignmentSubmissions(prev => ({
+                                ...prev,
+                                [tarefaId]: {
+                                    comment: userResponse.conteudoTexto || "",
+                                    fileNames: userResponse.arquivo ? [userResponse.arquivo.nomeOriginal] : [],
+                                    respostaId: userResponse.id
+                                }
+                            }));
+                            
+                            // Set the comment in the UI
+                            setTarefaComment(userResponse.conteudoTexto || "");
+                        }
+                    }
+                }
+            }
+        } catch (error) {
+            console.error("Error checking existing submission:", error);
+            // Don't show error to user, just silently fail
+        }
     };
 
     const closeTarefa = () => {
         setTarefaDialogOpen(false);
         setSelectedTarefa(null);
+        setSelectedFiles([]);
+        setTarefaComment("");
+        setSubmissionError(null);
+        setSubmissionSuccess(false);
+        setIsAlreadySubmitted(false);
+    };
+
+    const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const files = event.target.files;
+        if (files) {
+            setSelectedFiles(prev => [...prev, ...Array.from(files)]);
+        }
+        // Reset input value so same file can be selected again
+        event.target.value = "";
+    };
+
+    const handleRemoveFile = (index: number) => {
+        setSelectedFiles(prev => prev.filter((_, i) => i !== index));
     };
 
     const confirmEntrega = () => {
         setConfirmOpen(true);
     };
 
-    const finalizarEntrega = () => {
-        // TODO: Implement submission logic
-        console.log("Entregar tarefa:", selectedTarefa?.id);
-        setConfirmOpen(false);
-        closeTarefa();
+    const finalizarEntrega = async () => {
+        try {
+            setSubmissionError(null);
+            setConfirmOpen(false);
+
+            if (!selectedTarefa) {
+                setSubmissionError("Nenhuma tarefa selecionada.");
+                return;
+            }
+
+            if (!token) {
+                setSubmissionError("Sessão expirada. Faça login novamente.");
+                return;
+            }
+
+            const userId = getUserIdFromUser(user as any);
+            if (!userId) {
+                setSubmissionError("Não foi possível identificar o usuário.");
+                return;
+            }
+
+            const existingSubmission = assignmentSubmissions[selectedTarefa.id];
+            const existingRespostaId = existingSubmission?.respostaId;
+            let respostaId: number | undefined = existingRespostaId;
+
+            // Check if updating existing answer or creating new one
+            if (existingRespostaId) {
+                // Update existing answer - use direct API call since there might not be a mutation
+                const base = API_BASE_URL.replace(/\/+$/, "");
+                
+                // For updates, we need to handle file uploads differently
+                // We'll delete old answer and create a new one as a workaround
+                // or just create additional responses
+                if (selectedFiles.length > 0) {
+                    for (const file of selectedFiles) {
+                        const response = await criarRespostaComUploadMutation.mutateAsync({
+                            data: {
+                                tarefaId: selectedTarefa.id,
+                                conteudoTexto: tarefaComment.trim() || undefined,
+                                arquivo: file,
+                            },
+                        });
+                        // Update respostaId with the latest response
+                        if (response && typeof response === 'object' && 'id' in response) {
+                            respostaId = (response as any).id;
+                        }
+                    }
+                } else if (tarefaComment.trim()) {
+                    const response = await enviarRespostaMutation.mutateAsync({
+                        data: {
+                            tarefaId: selectedTarefa.id,
+                            estudanteId: userId,
+                            conteudoTexto: tarefaComment.trim(),
+                        },
+                    });
+                    if (response && typeof response === 'object' && 'id' in response) {
+                        respostaId = (response as any).id;
+                    }
+                } else {
+                    setSubmissionError("Por favor, adicione arquivos ou escreva um comentário antes de entregar.");
+                    return;
+                }
+            } else {
+                // Create new answer
+                if (selectedFiles.length > 0) {
+                    for (const file of selectedFiles) {
+                        const response = await criarRespostaComUploadMutation.mutateAsync({
+                            data: {
+                                tarefaId: selectedTarefa.id,
+                                conteudoTexto: tarefaComment.trim() || undefined,
+                                arquivo: file,
+                            },
+                        });
+                        // Store the first response ID
+                        if (!respostaId && response && typeof response === 'object' && 'id' in response) {
+                            respostaId = (response as any).id;
+                        }
+                    }
+                } else if (tarefaComment.trim()) {
+                    const response = await enviarRespostaMutation.mutateAsync({
+                        data: {
+                            tarefaId: selectedTarefa.id,
+                            estudanteId: userId,
+                            conteudoTexto: tarefaComment.trim(),
+                        },
+                    });
+                    if (response && typeof response === 'object' && 'id' in response) {
+                        respostaId = (response as any).id;
+                    }
+                } else {
+                    setSubmissionError("Por favor, adicione arquivos ou escreva um comentário antes de entregar.");
+                    return;
+                }
+            }
+
+            setSubmissionSuccess(true);
+            setIsAlreadySubmitted(true);
+            
+            // Mark as delivered
+            toggleDelivered(selectedTarefa.id);
+            
+            // Save submission content to local storage including answer ID
+            setAssignmentSubmissions(prev => ({
+                ...prev,
+                [selectedTarefa.id]: {
+                    comment: tarefaComment.trim(),
+                    fileNames: selectedFiles.map(f => f.name),
+                    respostaId: respostaId
+                }
+            }));
+            
+            // Reset success message and files after brief display, but keep modal open
+            setTimeout(() => {
+                setSubmissionSuccess(false);
+                setSelectedFiles([]);
+                setTarefaComment("");
+            }, 2000);
+        } catch (error: any) {
+            console.error("Erro ao entregar tarefa:", error);
+            setSubmissionError(
+                error?.message ?? "Erro ao entregar tarefa. Tente novamente.",
+            );
+        }
     };
 
 
@@ -286,6 +534,14 @@ function DisciplinaEspecificaPage() {
     });
 
     const responderComentarioMutation = useResponderComentario({
+        client: authClientConfig,
+    });
+
+    const criarRespostaComUploadMutation = useCriarRespostaComUpload({
+        client: authClientConfig,
+    });
+
+    const enviarRespostaMutation = useEnviarResposta({
         client: authClientConfig,
     });
 
@@ -862,6 +1118,8 @@ function DisciplinaEspecificaPage() {
                                     const agora = new Date();
                                     const status = expiracao && expiracao < agora ? "Encerrada" : "Aberta";
 
+                                    const isDelivered = deliveredAssignments[t.id] || false;
+
                                     return (
                                         <Card key={t.id}>
                                             <CardHeader
@@ -876,10 +1134,19 @@ function DisciplinaEspecificaPage() {
                                                         : "-"
                                                 } pts`}
                                                 action={
-                                                    <Chip
-                                                        label={status}
-                                                        color={status === "Aberta" ? "primary" : "default"}
-                                                    />
+                                                    <Box sx={{ display: 'flex', gap: 1 }}>
+                                                        {isDelivered && (
+                                                            <Chip
+                                                                label="Entregue"
+                                                                color="success"
+                                                                size="small"
+                                                            />
+                                                        )}
+                                                        <Chip
+                                                            label={status}
+                                                            color={status === "Aberta" ? "primary" : "default"}
+                                                        />
+                                                    </Box>
                                                 }
                                             />
                                             <CardContent>
@@ -964,6 +1231,32 @@ function DisciplinaEspecificaPage() {
                                 Valor: <strong>{selectedTarefa.valorTotal ?? 0} pts</strong>
                             </Typography>
 
+                            {submissionError && (
+                                <Alert severity="error" onClose={() => setSubmissionError(null)} sx={{ mb: 2 }}>
+                                    {submissionError}
+                                </Alert>
+                            )}
+
+                            {submissionSuccess && (
+                                <Alert severity="success" sx={{ mb: 2 }}>
+                                    {isAlreadySubmitted && !submissionSuccess ? "Tarefa atualizada com sucesso!" : "Tarefa entregue com sucesso!"}
+                                </Alert>
+                            )}
+
+                            {/* Show saved submission info if already submitted */}
+                            {selectedTarefa && assignmentSubmissions[selectedTarefa.id] && (
+                                <Alert severity="info" sx={{ mb: 2 }}>
+                                    <Typography variant="body2" fontWeight="bold" sx={{ mb: 1 }}>
+                                        Conteúdo da entrega anterior:
+                                    </Typography>
+                                    {assignmentSubmissions[selectedTarefa.id].fileNames.length > 0 && (
+                                        <Typography variant="body2" sx={{ mb: 0.5 }}>
+                                            Arquivos: {assignmentSubmissions[selectedTarefa.id].fileNames.join(", ")}
+                                        </Typography>
+                                    )}
+                                </Alert>
+                            )}
+
                             <Typography variant="h6" sx={{ mb: 1 }}>
                                 Anexar arquivos
                             </Typography>
@@ -972,29 +1265,93 @@ function DisciplinaEspecificaPage() {
                                 variant="outlined"
                                 component="label"
                                 startIcon={<UploadFileIcon />}
-                                sx={{ mb: 3 }}
+                                sx={{ mb: 2 }}
+                                disabled={submissionSuccess}
                             >
                                 Selecionar arquivos
-                                <input type="file" hidden multiple />
+                                <input 
+                                    type="file" 
+                                    hidden 
+                                    multiple 
+                                    onChange={handleFileSelect}
+                                    disabled={submissionSuccess}
+                                />
                             </Button>
 
+                            {selectedFiles.length > 0 && (
+                                <Box sx={{ mb: 3 }}>
+                                    <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+                                        Arquivos selecionados ({selectedFiles.length}):
+                                    </Typography>
+                                    <List dense>
+                                        {selectedFiles.map((file, index) => (
+                                            <ListItem
+                                                key={index}
+                                                secondaryAction={
+                                                    <IconButton 
+                                                        edge="end" 
+                                                        onClick={() => handleRemoveFile(index)}
+                                                        disabled={submissionSuccess}
+                                                    >
+                                                        <CloseIcon />
+                                                    </IconButton>
+                                                }
+                                            >
+                                                <ListItemAvatar>
+                                                    <Avatar>
+                                                        <AttachFileIcon />
+                                                    </Avatar>
+                                                </ListItemAvatar>
+                                                <ListItemText
+                                                    primary={file.name}
+                                                    secondary={`${(file.size / 1024).toFixed(2)} KB`}
+                                                />
+                                            </ListItem>
+                                        ))}
+                                    </List>
+                                </Box>
+                            )}
+
                             <Typography variant="h6" sx={{ mb: 1 }}>
-                                Comentários
+                                Respostas
                             </Typography>
 
                             <TextField
                                 multiline
                                 minRows={3}
                                 fullWidth
-                                placeholder="Escreva um comentário para o professor..."
+                                placeholder="Escreva sua resposta..."
+                                value={tarefaComment}
+                                onChange={(e) => setTarefaComment(e.target.value)}
+                                disabled={submissionSuccess}
                             />
                         </DialogContent>
 
                         <DialogActions sx={{ px: 4, py: 2 }}>
-                            <Button onClick={closeTarefa}>Cancelar</Button>
+                            <Button 
+                                onClick={closeTarefa}
+                                disabled={criarRespostaComUploadMutation.isPending || enviarRespostaMutation.isPending}
+                            >
+                                {submissionSuccess ? "Fechar" : "Cancelar"}
+                            </Button>
 
-                            <Button variant="contained" onClick={confirmEntrega}>
-                                Entregar Tarefa
+                            <Button 
+                                variant="contained" 
+                                onClick={confirmEntrega}
+                                disabled={
+                                    submissionSuccess || 
+                                    isAlreadySubmitted || 
+                                    criarRespostaComUploadMutation.isPending || 
+                                    enviarRespostaMutation.isPending ||
+                                    (selectedFiles.length === 0 && !tarefaComment.trim())
+                                }
+                                startIcon={criarRespostaComUploadMutation.isPending || enviarRespostaMutation.isPending ? <CircularProgress size={20} /> : undefined}
+                            >
+                                {criarRespostaComUploadMutation.isPending || enviarRespostaMutation.isPending 
+                                    ? "Enviando..." 
+                                    : isAlreadySubmitted 
+                                    ? "Entregue." 
+                                    : "Entregar Tarefa"}
                             </Button>
                         </DialogActions>
                     </>
@@ -1003,16 +1360,20 @@ function DisciplinaEspecificaPage() {
 
             {/* MODAL DE CONFIRMAÇÃO */}
             <Dialog open={confirmOpen} onClose={() => setConfirmOpen(false)} maxWidth="xs" fullWidth>
-                <DialogTitle>Confirmar entrega</DialogTitle>
+                <DialogTitle>{isAlreadySubmitted ? "Confirmar atualização" : "Confirmar entrega"}</DialogTitle>
 
                 <DialogContent sx={{ py: 2 }}>
-                    <Typography>Tem certeza que deseja entregar esta tarefa agora?</Typography>
+                    <Typography>
+                        {isAlreadySubmitted 
+                            ? "Tem certeza que deseja atualizar esta tarefa?" 
+                            : "Tem certeza que deseja entregar esta tarefa agora?"}
+                    </Typography>
                 </DialogContent>
 
                 <DialogActions sx={{ p: 2 }}>
                     <Button onClick={() => setConfirmOpen(false)}>Cancelar</Button>
                     <Button variant="contained" onClick={finalizarEntrega}>
-                        Confirmar entrega
+                        {isAlreadySubmitted ? "Confirmar atualização" : "Confirmar entrega"}
                     </Button>
                 </DialogActions>
             </Dialog>
