@@ -184,7 +184,14 @@ export default function EducadorDisciplinas() {
   );
 
   const disciplinasCards: DisciplinaCard[] = useMemo(() => {
-    const data = (disciplinasQuery.data ?? []) as DisciplinaApi[];
+    const rawData = disciplinasQuery.data;
+    
+    // Ensure data is an array before mapping
+    if (!rawData || !Array.isArray(rawData)) {
+      return [];
+    }
+    
+    const data = rawData as DisciplinaApi[];
 
     return data.map((d, index) => ({
       id: d.id,
@@ -245,6 +252,12 @@ export default function EducadorDisciplinas() {
       {resolveError && (
         <Typography color="error" sx={{ mb: 2 }}>
           {resolveError}
+        </Typography>
+      )}
+
+      {disciplinasQuery.isError && (
+        <Typography color="error" sx={{ mb: 2 }}>
+          Erro ao carregar disciplinas: {disciplinasQuery.error?.message || "Erro desconhecido"}
         </Typography>
       )}
 

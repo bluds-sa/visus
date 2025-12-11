@@ -122,7 +122,14 @@ export default function EducadorAtividades() {
     },
   );
 
-  const disciplinas = (disciplinasQuery.data ?? []) as DisciplinaEducador[];
+  const disciplinas = React.useMemo(() => {
+    const rawData = disciplinasQuery.data;
+    // Ensure data is an array before using it
+    if (!rawData || !Array.isArray(rawData)) {
+      return [];
+    }
+    return rawData as DisciplinaEducador[];
+  }, [disciplinasQuery.data]);
 
   // ---------------------- 2) TAREFAS POR DISCIPLINA (Kubb + useQueries) ---------
 
