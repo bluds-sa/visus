@@ -1,3 +1,4 @@
+import * as React from "react";
 import {
     Box,
     Button,
@@ -8,22 +9,83 @@ import {
     TextField,
     Typography,
 } from "@mui/material";
-import { createFileRoute } from "@tanstack/react-router";
-import type React from "react";
+import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
+import { getGestorById } from "../../../../../../packages/api/src/client/getGestorById";
+import { useGetGestorById } from "../../../../../../packages/api/src/react-query/mduloDeGestoresController/useGetGestorById";
+import { useUpdateGestor } from "../../../../../../packages/api/src/react-query/mduloDeGestoresController/useUpdateGestor";
+import { useAuth } from "../../../contexts/AuthContext";
+import type { UpdateGestorDTO } from "../../../../../../packages/api/src/models/UpdateGestorDTO";
 
 export const Route = createFileRoute("/_private/gestor/perfil")({
     component: GestorAjustes,
 });
 
 function GestorAjustes() {
+    // Reload na página
+    const router = useRouter();
+    const { refreshUser } = useAuth();
+
+    // 1) Recupera usuário logado do localStorage
+    const rawUser = typeof window !== "undefined" ? localStorage.getItem("auth_user") : null;
+    const authUser = rawUser ? JSON.parse(rawUser) : null;
+    const gestorId: number | null =
+    authUser && typeof authUser.id === "number" ? authUser.id : null;
+
+
+    const token =
+        typeof window !== "undefined" ? localStorage.getItem("auth_token") ?? "" : "";
+    
+      // Config comum para o Kubb (manda o JWT no header)
+      const authClient = React.useMemo(
+        () => ({
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+        }),
+        [token],
+      );
+    
+      // 2) Busca os dados do estudante
+      const {
+        data,
+        isLoading,
+        isError,
+        error,
+        refetch,
+      } = useGetGestorById(gestorId as number, {
+        client: authClient,
+        query: {
+          enabled: !!gestorId && !!token,
+        },
+      });
+
     const [form, setForm] = useState({
         nome: "",
         telefone: "",
         genero: "MASCULINO",
         dataNascimento: "",
-        matricula: "",
         cargo: "",
+    });
+
+    const [saveError, setSaveError] = React.useState<string | null>(null);
+    const [saveSuccess, setSaveSuccess] = React.useState(false);
+    
+      // 4) Preenche o formulário quando os dados chegam
+      React.useEffect(() => {
+        if (data) {
+          setForm({
+            nome: data.nome ?? "",
+            telefone: data.telefone ?? "",
+            genero: data.genero ?? "",
+            // já vem como "YYYY-MM-DD", serve direto para <input type="date" />
+            dataNascimento: data.dataNascimento ?? "",
+            cargo: data.cargo ?? "",
+          });
+        }
+      }, [data]);
+
+    // 5) Mutation de atualização
+    const updateMutation = useUpdateGestor({
+        client: authClient,
     });
 
     const handleChange = (
@@ -36,10 +98,42 @@ function GestorAjustes() {
         setForm({ ...form, [name]: value });
     };
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        // TODO: send form to API
-        console.log("Submit gestor ajustes", form);
+        if (!gestorId) return;
+
+        await refreshUser();
+
+        const payload: UpdateGestorDTO = { 
+            nome: form.nome.trim(),
+            telefone: form.telefone.trim(),
+            genero: form.genero as UpdateGestorDTO["genero"],
+            dataNascimento: form.dataNascimento,
+            cargo: form.cargo.trim(),
+        }
+
+        setSaveError(null);
+        setSaveSuccess(false);
+
+        try {
+            await updateMutation.mutateAsync({
+                id: gestorId,
+                data: payload,
+            });
+            
+            setSaveSuccess(true);
+
+            setTimeout(() => {
+                // Navega para a página de instituição e força reload
+                router.navigate({ to: "/gestor/perfil" }).then(() => {
+                    // Força o reload da página para atualizar todos os componentes
+                    window.location.reload();
+                });
+            }, 1500);
+        } catch(e) {
+            console.error(e);
+            setSaveError("Não foi possível salvar as alterações. Tente novamente.");
+        }
     };
 
     return (
@@ -94,13 +188,7 @@ function GestorAjustes() {
                     onChange={handleChange}
                     InputLabelProps={{ shrink: true }}
                 />
-                <TextField
-                    label="Matrícula"
-                    name="matricula"
-                    value={form.matricula}
-                    onChange={handleChange}
-                    fullWidth
-                />
+
                 <TextField
                     label="Cargo"
                     name="cargo"
