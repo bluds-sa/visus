@@ -40,7 +40,7 @@ export function GestorSidebar() {
             to: "/gestor/disciplinas",
         },
         { icon: <GroupsIcon />, label: "Usuários", to: "/gestor/usuarios" },
-        { icon: <LibraryBooksIcon />, label: "Equipes", to: "/gestor/equipes" },
+     
         {
             icon: <SummarizeIcon />,
             label: "Relatórios",

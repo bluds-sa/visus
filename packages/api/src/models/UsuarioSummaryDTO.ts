@@ -19,5 +19,9 @@ export type UsuarioSummaryDTO = {
     /**
      * @type string | undefined
     */
+    email?: string;
+    /**
+     * @type string | undefined
+    */
     funcao?: string;
 };

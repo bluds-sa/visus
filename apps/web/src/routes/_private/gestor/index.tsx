@@ -1,25 +1,65 @@
+// apps/web/src/routes/_private/gestor/index.tsx
 
 import * as React from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useRouter } from "@tanstack/react-router";
 
 import { useAuth } from "../../../lib/hooks/useAuth";
-import { useRouter } from "@tanstack/react-router";
+import { authStorage } from "../../../lib/api/auth";
+
+// 👇 Importa o hook gerado pelo Kubb (@visus/api)
+import { useGetGestorByEmail } from "@visus/api";
 
 export const Route = createFileRoute("/_private/gestor/")({
-    component: GestorHome,
+  component: GestorHome,
 });
 
 export default function GestorHome() {
-    const { user } = useAuth();
-    const router = useRouter();
+  const { user } = useAuth();
+  const router = useRouter();
 
-    // Assume 'instituicaoId' or similar property on user, adjust as needed
-    React.useEffect(() => {
-        // If user exists and has no instituição allocated, redirect
-        if (user && !user.instituicao) {
-            router.navigate({ to: "/gestor/instituicao/criar" });
-        }
-    }, [user, router]);
+  const token = authStorage.getToken();
+  const email = user?.email ?? "";
 
-    return <h1>Home gestor</h1>;
+  // 🔥 Chama o GET /gestor?email=...
+  const {
+    data: gestor,
+    isLoading,
+    isError,
+  } = useGetGestorByEmail(
+    // 👉 Ajusta aqui para o campo certo do request (normalmente { email })
+    { email },
+    {
+      // Config da query (React Query)
+      query: {
+        enabled: !!email && !!token, // só busca se tiver email + token
+      },
+      // Config do cliente HTTP (headers, etc.)
+      client: {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      },
+    }
+  );
+
+  React.useEffect(() => {
+    // Se ainda não sabemos quem é o usuário, não faz nada
+    if (!email) return;
+    // Ainda carregando o gestor? espera
+    if (isLoading) return;
+    // Se deu erro, você pode tratar de outra forma (logout, toast, etc.)
+    if (isError) return;
+
+    // ✅ Quando a resposta chegar:
+    // Aqui assumo que o backend devolve algo como:
+    // { id, email, instituicao: { ... } | null }
+    if (gestor && !gestor.instituicao) {
+      // Sem instituição vinculada -> redireciona para criar
+      router.navigate({
+        to: "/gestor/instituicao/criar", // 👈 rota certa no namespace _private
+      });
+    }
+  }, [email, isLoading, isError, gestor, router]);
+
+  return <h1>Home gestor</h1>;
 }

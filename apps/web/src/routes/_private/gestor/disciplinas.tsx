@@ -1,1164 +1,1096 @@
-// apps/web/src/routes/_private/gestor/disciplinas.tsx
-
+// visus/apps/web/src/routes/_private/gestor/disciplinas.tsx
 import {
-    Add as AddIcon,
-    Delete as DeleteIcon,
-    Edit as EditIcon,
-    Group as GroupIcon,
-    Refresh as RefreshIcon,
-    WarningAmber as WarningAmberIcon,
+  Add as AddIcon,
+  Delete as DeleteIcon,
+  Edit as EditIcon,
+  Group as GroupIcon,
+  Refresh as RefreshIcon,
+  WarningAmber as WarningAmberIcon,
 } from "@mui/icons-material";
 import {
-    Alert,
-    Autocomplete,
-    Box,
-    Button,
-    Card,
-    CardContent,
-    Checkbox,
-    Chip,
-    CircularProgress,
-    Dialog,
-    DialogActions,
-    DialogContent,
-    DialogTitle,
-    Divider,
-    FormControlLabel,
-    Grid,
-    IconButton,
-    Snackbar,
-    Stack,
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableRow,
-    TextField,
-    Tooltip,
-    Typography,
+  Alert,
+  Autocomplete,
+  Box,
+  Button,
+  Card,
+  CardContent,
+  Checkbox,
+  Chip,
+  CircularProgress,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  Divider,
+  FormControlLabel,
+  Grid,
+  IconButton,
+  Snackbar,
+  Stack,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableRow,
+  TextField,
+  Tooltip,
+  Typography,
 } from "@mui/material";
 import { createFileRoute } from "@tanstack/react-router";
-import React, { useMemo, useState } from "react";
-import { useAuth } from "../../../contexts/AuthContext"; 
+import React, { useEffect, useMemo, useState } from "react";
+import { useAuth } from "../../../contexts/AuthContext";
+
+// Kubb hooks
+import {
+  useGetDisciplinasByInstituicao,
+  useCreateDisciplina,
+  useUpdateDisciplina,
+  useGetEstudantesFromDisciplina,
+  useRemoveEstudanteToDisciplina,
+} from "@visus/api";
 
 export const Route = createFileRoute("/_private/gestor/disciplinas")({
-    component: GestorDisciplinas,
+  component: GestorDisciplinas,
 });
 
-// ============================================================================
-// TIPOS
-// ============================================================================
-
+// Tipos locais
 type TipoUsuario = "ALUNO" | "EDUCADOR" | "GESTOR";
 
 interface UsuarioInstituicao {
-    id: string;
-    nome: string;
-    email: string;
-    tipoUsuario: TipoUsuario;
+  id: number | string;
+  nome: string;
+  email?: string;
+  tipoUsuario?: TipoUsuario;
 }
 
-interface Disciplina {
-    id: string;
-    nome: string;
-    descricao?: string;
-    idEducadorResponsavel: string;
-    idInstituicao?: string;
-    totalAlunos: number;
+interface DisciplinaLocal {
+  id: number | string;
+  nome: string;
+  descricao?: string;
+  idEducadorResponsavel?: number | string;
+  /** 🔥 nome vindo direto da API: "educadorResponsavel": "Doja Educador" */
+  educadorResponsavelNome?: string;
+  idInstituicao?: number | string;
+  totalAlunos?: number;
 }
 
-// ============================================================================
-// MOCK DATA – APENAS FRONT, SEM REQUISIÇÕES
-// ============================================================================
-
-const MOCK_USUARIOS: UsuarioInstituicao[] = [
-    {
-        id: "1",
-        nome: "Lucas Petenusso Viana",
-        email: "lucas.aluno@visus.edu",
-        tipoUsuario: "ALUNO",
-    },
-    {
-        id: "2",
-        nome: "Ana Silva",
-        email: "ana.silva@visus.edu",
-        tipoUsuario: "ALUNO",
-    },
-    {
-        id: "3",
-        nome: "Bruno Costa",
-        email: "bruno.costa@visus.edu",
-        tipoUsuario: "ALUNO",
-    },
-    {
-        id: "10",
-        nome: "Prof. Carlos Almeida",
-        email: "carlos.almeida@visus.edu",
-        tipoUsuario: "EDUCADOR",
-    },
-    {
-        id: "11",
-        nome: "Profa. Marina Souza",
-        email: "marina.souza@visus.edu",
-        tipoUsuario: "EDUCADOR",
-    },
-];
-
-const MOCK_DISCIPLINA_ALUNOS: Record<string, string[]> = {
-    "101": ["1", "2"], // Matemática Aplicada
-    "102": ["2", "3"], // Língua Portuguesa
-};
-
-const MOCK_DISCIPLINAS: Disciplina[] = [
-    {
-        id: "101",
-        nome: "Matemática Aplicada",
-        descricao:
-            "Resolução de problemas, raciocínio lógico e situações do dia a dia.",
-        idEducadorResponsavel: "10",
-        totalAlunos: MOCK_DISCIPLINA_ALUNOS["101"].length,
-    },
-    {
-        id: "102",
-        nome: "Língua Portuguesa",
-        descricao: "Leitura, interpretação de textos e produção escrita.",
-        idEducadorResponsavel: "11",
-        totalAlunos: MOCK_DISCIPLINA_ALUNOS["102"].length,
-    },
-];
-
-// Helpers para reset
-function cloneMockDisciplinas(): Disciplina[] {
-    return MOCK_DISCIPLINAS.map((d) => ({ ...d }));
-}
-
-function cloneMockDisciplinaAlunos(): Record<string, string[]> {
-    const copy: Record<string, string[]> = {};
-    Object.entries(MOCK_DISCIPLINA_ALUNOS).forEach(([k, v]) => {
-        copy[k] = [...v];
-    });
-    return copy;
-}
-
-// ============================================================================
-// COMPONENTE PRINCIPAL – SOMENTE FRONT / MOCK
-// ============================================================================
+const API_BASE_URL = "http://localhost:8080"; // mesmo do usuários.tsx
 
 export default function GestorDisciplinas() {
-    const { user, token } = useAuth();
-    const instituicaoId = user?.instituicao?.id;
+  const { user, token } = useAuth();
+  const instituicaoId = user?.instituicao?.id
+    ? Number(user.instituicao.id)
+    : undefined;
 
-    const [disciplinas, setDisciplinas] = useState<Disciplina[]>(
-        cloneMockDisciplinas(),
-    );
-    const [usuariosInstituicao] = useState<UsuarioInstituicao[]>(MOCK_USUARIOS);
-    const [disciplinaAlunosMap, setDisciplinaAlunosMap] = useState<
-        Record<string, string[]>
-    >(cloneMockDisciplinaAlunos());
+  // -----------------------------
+  // Estado de usuários (GET /usuarios)
+  // -----------------------------
+  const [usuariosSistema, setUsuariosSistema] = useState<any[]>([]);
+  const [loadingUsuarios, setLoadingUsuarios] = useState(false);
 
-    // "loadings" só pra UX visual, mas aqui nunca vão para true
-    const [loading] = useState(false);
-    const [loadingUsuarios] = useState(false);
-    const [loadingAlunosDisciplina] = useState(false);
-    const [savingDisciplina, setSavingDisciplina] = useState(false);
-    const [savingAlunosDisciplina, setSavingAlunosDisciplina] = useState(false);
+  // UI state
+  const [searchNome, setSearchNome] = useState("");
+  const [educadorFiltro, setEducadorFiltro] =
+    useState<UsuarioInstituicao | null>(null);
 
-    // Filtros
-    const [searchNome, setSearchNome] = useState("");
-    const [educadorFiltro, setEducadorFiltro] =
-        useState<UsuarioInstituicao | null>(null);
+  // Dialogs / forms
+  const [disciplinaDialogOpen, setDisciplinaDialogOpen] = useState(false);
+  const [editingDisciplina, setEditingDisciplina] =
+    useState<DisciplinaLocal | null>(null);
+  const [disciplinaFormNome, setDisciplinaFormNome] = useState("");
+  const [disciplinaFormDescricao, setDisciplinaFormDescricao] = useState("");
+  const [disciplinaFormEducador, setDisciplinaFormEducador] =
+    useState<UsuarioInstituicao | null>(null);
 
-    // Dialog de criar / editar disciplina
-    const [disciplinaDialogOpen, setDisciplinaDialogOpen] = useState(false);
-    const [editingDisciplina, setEditingDisciplina] =
-        useState<Disciplina | null>(null);
-    const [disciplinaFormNome, setDisciplinaFormNome] = useState("");
-    const [disciplinaFormDescricao, setDisciplinaFormDescricao] = useState("");
-    const [disciplinaFormEducador, setDisciplinaFormEducador] =
-        useState<UsuarioInstituicao | null>(null);
+  const [alunosDialogOpen, setAlunosDialogOpen] = useState(false);
+  const [disciplinaAlunosTarget, setDisciplinaAlunosTarget] =
+    useState<DisciplinaLocal | null>(null);
+  const [alunosSelecionados, setAlunosSelecionados] = useState<
+    UsuarioInstituicao[]
+  >([]);
+  const [alunosAtuaisIds, setAlunosAtuaisIds] = useState<
+    (string | number)[]
+  >([]);
 
-    // Dialog de gerenciamento de alunos
-    const [alunosDialogOpen, setAlunosDialogOpen] = useState(false);
-    const [disciplinaAlunosTarget, setDisciplinaAlunosTarget] =
-        useState<Disciplina | null>(null);
-    const [alunosSelecionados, setAlunosSelecionados] = useState<
-        UsuarioInstituicao[]
-    >([]);
-    const [alunosAtuaisIds, setAlunosAtuaisIds] = useState<string[]>([]);
+  // Deletion UI (note: backend doesn't have delete disciplina)
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [disciplinaParaExcluir, setDisciplinaParaExcluir] =
+    useState<DisciplinaLocal | null>(null);
+  const [deleteAcknowledge, setDeleteAcknowledge] = useState(false);
+  const [deleteConfirmText, setDeleteConfirmText] = useState("");
 
-    // Dialog de confirmação de exclusão
-    const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
-    const [disciplinaParaExcluir, setDisciplinaParaExcluir] =
-        useState<Disciplina | null>(null);
-    const [deleteAcknowledge, setDeleteAcknowledge] = useState(false);
-    const [deleteConfirmText, setDeleteConfirmText] = useState("");
+  const [snackbar, setSnackbar] = useState<{
+    open: boolean;
+    message: string;
+    severity: "success" | "error" | "info";
+  }>({
+    open: false,
+    message: "",
+    severity: "success",
+  });
 
-    // Snackbar
-    const [snackbar, setSnackbar] = useState<{
-        open: boolean;
-        message: string;
-        severity: "success" | "error" | "info";
-    }>({ open: false, message: "", severity: "success" });
+  // -----------------------------
+  // Hooks Kubb (API) com TOKEN
+  // -----------------------------
 
-    // ========================================================================
-    // DERIVADOS
-    // ========================================================================
+  // 🔐 GET /disciplinas/instituicao com Authorization
+  const disciplinasQuery = useGetDisciplinasByInstituicao?.(
+    { instituicaoId: Number(instituicaoId) },
+    {
+      query: { enabled: !!instituicaoId && !!token },
+      client: token
+        ? {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        : undefined,
+    },
+  );
 
-    const educadores = useMemo(
-        () => usuariosInstituicao.filter((u) => u.tipoUsuario === "EDUCADOR"),
-        [usuariosInstituicao],
-    );
-
-    const alunos = useMemo(
-        () => usuariosInstituicao.filter((u) => u.tipoUsuario === "ALUNO"),
-        [usuariosInstituicao],
-    );
-
-    const disciplinasFiltradas = useMemo(() => {
-        return disciplinas.filter((disc) => {
-            const matchNome = disc.nome
-                .toLowerCase()
-                .includes(searchNome.toLowerCase().trim());
-
-            const matchEducador =
-                !educadorFiltro ||
-                disc.idEducadorResponsavel === educadorFiltro.id;
-
-            return matchNome && matchEducador;
-        });
-    }, [disciplinas, searchNome, educadorFiltro]);
-
-    const totalAlunosTodasDisciplinas = useMemo(
-        () => disciplinas.reduce((acc, d) => acc + (d.totalAlunos ?? 0), 0),
-        [disciplinas],
-    );
-
-    const deleteExpectedPhrase = disciplinaParaExcluir
-        ? `deletar disciplina ${disciplinaParaExcluir.nome}`
-        : "";
-
-    const canConfirmDelete =
-        deleteAcknowledge &&
-        deleteConfirmText.trim() === (deleteExpectedPhrase || "").trim();
-
-    // ========================================================================
-    // SNACKBAR
-    // ========================================================================
-
-    function abrirSnackbar(
-        message: string,
-        severity: "success" | "error" | "info" = "success",
-    ) {
-        setSnackbar({ open: true, message, severity });
-    }
-
-    // ========================================================================
-    // RESET MOCK (BOTÃO RECARREGAR)
-    // ========================================================================
-
-    function resetMockData() {
-        setDisciplinas(cloneMockDisciplinas());
-        setDisciplinaAlunosMap(cloneMockDisciplinaAlunos());
-        setSearchNome("");
-        setEducadorFiltro(null);
-        abrirSnackbar("Dados de exemplo recarregados.", "info");
-    }
-
-    // ========================================================================
-    // CRUD DISCIPLINA (APENAS ESTADO LOCAL)
-    // ========================================================================
-
-    function abrirDialogNovaDisciplina() {
-        setEditingDisciplina(null);
-        setDisciplinaFormNome("");
-        setDisciplinaFormDescricao("");
-        setDisciplinaFormEducador(null);
-        setDisciplinaDialogOpen(true);
-    }
-
-    function abrirDialogEditarDisciplina(disciplina: Disciplina) {
-        setEditingDisciplina(disciplina);
-        setDisciplinaFormNome(disciplina.nome);
-        setDisciplinaFormDescricao(disciplina.descricao ?? "");
-        const educador = educadores.find(
-            (e) => e.id === disciplina.idEducadorResponsavel,
-        );
-        setDisciplinaFormEducador(educador ?? null);
-        setDisciplinaDialogOpen(true);
-    }
-
-    function fecharDialogDisciplina() {
-        if (savingDisciplina) return;
-        setDisciplinaDialogOpen(false);
-    }
-
-    function salvarDisciplina() {
-        if (!disciplinaFormNome.trim() || !disciplinaFormEducador) {
-            abrirSnackbar(
-                "Preencha o nome da disciplina e selecione um educador responsável.",
-                "error",
-            );
-            return;
+  // 🔐 POST /disciplinas com Authorization
+  const createDisciplinaMutation = useCreateDisciplina?.({
+    client: token
+      ? {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
         }
+      : undefined,
+  });
 
-        setSavingDisciplina(true);
-
-        const nome = disciplinaFormNome.trim();
-        const descricao = disciplinaFormDescricao.trim() || undefined;
-        const idEducadorResponsavel = disciplinaFormEducador.id;
-
-        // Regra simples de unicidade de nome (mock)
-        const nomeJaExiste = disciplinas.some(
-            (d) =>
-                d.nome.toLowerCase() === nome.toLowerCase() &&
-                d.id !== editingDisciplina?.id,
-        );
-
-        if (nomeJaExiste) {
-            abrirSnackbar(
-                "Já existe uma disciplina com este nome (mock de regra de negócio).",
-                "error",
-            );
-            setSavingDisciplina(false);
-            return;
+  // 🔐 PUT /disciplinas/{id} com Authorization
+  const updateDisciplinaMutation = useUpdateDisciplina?.({
+    client: token
+      ? {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
         }
+      : undefined,
+  });
 
-        if (editingDisciplina) {
-            // Atualizar no estado
-            setDisciplinas((prev) =>
-                prev.map((d) =>
-                    d.id === editingDisciplina.id
-                        ? { ...d, nome, descricao, idEducadorResponsavel }
-                        : d,
-                ),
-            );
-            abrirSnackbar("Disciplina atualizada (mock).", "success");
+  // hook “factory” para GET /disciplinas/{id}/estudantes
+  const getEstudantesFromDisciplina = useGetEstudantesFromDisciplina;
+
+  // 🔐 DELETE /disciplinas/{id}/estudantes com Authorization
+  const removeEstudanteMutation = useRemoveEstudanteToDisciplina?.({
+    client: token
+      ? {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      : undefined,
+  });
+
+  // -----------------------------
+  // GET /usuarios – mesma lógica da tela de usuários
+  // -----------------------------
+  function extrairInstituicaoId(usuarioBackend: any): number | null {
+    if (!usuarioBackend) return null;
+
+    const inst =
+      usuarioBackend.instituicao ??
+      usuarioBackend.instituicaoDTO ??
+      (Array.isArray(usuarioBackend.instituicoes)
+        ? usuarioBackend.instituicoes[0]
+        : undefined);
+
+    if (!inst) return null;
+
+    const id = inst.id ?? inst.instituicaoId ?? inst.idInstituicao ?? null;
+    return typeof id === "number" ? id : id != null ? Number(id) : null;
+  }
+
+  async function carregarUsuariosSistema(): Promise<any[]> {
+    if (!token) return [];
+
+    setLoadingUsuarios(true);
+    try {
+      const res = await fetch(`${API_BASE_URL}/usuarios`, {
+        method: "GET",
+        headers: {
+          Accept: "application/json",
+          Authorization: `Bearer ${token}`, // 🔐 já estava certo aqui
+        },
+      });
+
+      if (!res.ok) {
+        throw new Error(
+          `Falha ao buscar usuários do sistema (status ${res.status})`,
+        );
+      }
+
+      const data = await res.json();
+      const lista = Array.isArray(data) ? data : [];
+      setUsuariosSistema(lista);
+      return lista;
+    } catch (err) {
+      console.error("Erro ao carregar /usuarios:", err);
+      abrirSnackbar(
+        "Falha ao carregar lista de usuários do sistema (GET /usuarios).",
+        "error",
+      );
+      return [];
+    } finally {
+      setLoadingUsuarios(false);
+    }
+  }
+
+  useEffect(() => {
+    if (!token) return;
+    void carregarUsuariosSistema();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [token]);
+
+  // -----------------------------
+  // Map API data → local shapes
+  // -----------------------------
+  const disciplinasApi: DisciplinaLocal[] = (disciplinasQuery?.data ?? []).map(
+    (d: any) => ({
+      id: d.id,
+      nome: d.nome,
+      descricao: d.descricao,
+      // se o backend mandar id, pegamos; se não, fica null
+      idEducadorResponsavel:
+        d.idEducadorResponsavel ?? d.educadorResponsavelId ?? null,
+      // 🔥 nome que vem na resposta: "educadorResponsavel": "Doja Educador"
+      educadorResponsavelNome: d.educadorResponsavel ?? d.nomeEducador ?? null,
+      idInstituicao: d.idInstituicao ?? instituicaoId ?? null,
+      totalAlunos:
+        d.totalAlunos ?? (d.estudantes ? d.estudantes.length : 0) ?? 0,
+    }),
+  );
+
+  // 🔥 usuariosApi: usa /usuarios + filtra pela instituição do gestor
+  const usuariosApi: UsuarioInstituicao[] = useMemo(() => {
+    if (!instituicaoId) return [];
+
+    const listaFiltrada = usuariosSistema.filter((u: any) => {
+      const instIdUser = extrairInstituicaoId(u);
+      return instIdUser === Number(instituicaoId);
+    });
+
+    return listaFiltrada.map((u: any) => {
+      const rawRoles = u.roles ?? u.tipoUsuario ?? u.role;
+      let tipoUsuario: TipoUsuario = "ALUNO";
+
+      if (Array.isArray(rawRoles)) {
+        const rolesUpper = rawRoles.map((r: string) => r?.toUpperCase?.() ?? "");
+        if (rolesUpper.some((r) => r.includes("EDUCADOR"))) {
+          tipoUsuario = "EDUCADOR";
+        } else if (rolesUpper.some((r) => r.includes("GESTOR"))) {
+          tipoUsuario = "GESTOR";
         } else {
-            // Criar nova disciplina no estado
-            const newId = Date.now().toString();
-            const novaDisciplina: Disciplina = {
-                id: newId,
-                nome,
-                descricao,
-                idEducadorResponsavel,
+          tipoUsuario = "ALUNO"; // ESTUDANTE → ALUNO
+        }
+      } else if (typeof rawRoles === "string") {
+        const roleUpper = rawRoles.toUpperCase();
+        if (roleUpper.includes("EDUCADOR")) {
+          tipoUsuario = "EDUCADOR";
+        } else if (roleUpper.includes("GESTOR")) {
+          tipoUsuario = "GESTOR";
+        } else {
+          tipoUsuario = "ALUNO";
+        }
+      }
+
+      return {
+        id: u.id,
+        nome: u.nome ?? u.nomeCompleto ?? u.nomeUsuario ?? u.email ?? "—",
+        email: u.email ?? u.usuarioEmail ?? "",
+        tipoUsuario,
+      } as UsuarioInstituicao;
+    });
+  }, [usuariosSistema, instituicaoId]);
+
+  // Local state fallback so UI remains usable if backend absent/empty
+  const [disciplinasLocal, setDisciplinasLocal] = useState<DisciplinaLocal[]>(
+    [],
+  );
+  useEffect(() => {
+    if (disciplinasApi && disciplinasApi.length > 0) {
+      setDisciplinasLocal(disciplinasApi);
+    } else if (!disciplinasQuery) {
+      setDisciplinasLocal((prev) =>
+        prev.length === 0
+          ? [
+              {
+                id: "m-1",
+                nome: "Matemática - Exemplo",
+                descricao: "Descrição exemplo",
+                idEducadorResponsavel: "1",
+                educadorResponsavelNome: "Educador Exemplo 1",
                 totalAlunos: 0,
-            };
+              },
+              {
+                id: "m-2",
+                nome: "Português - Exemplo",
+                descricao: "Descrição exemplo",
+                idEducadorResponsavel: "2",
+                educadorResponsavelNome: "Educador Exemplo 2",
+                totalAlunos: 0,
+              },
+            ]
+          : prev,
+      );
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [disciplinasQuery?.data]);
 
-            setDisciplinas((prev) => [...prev, novaDisciplina]);
-            setDisciplinaAlunosMap((prev) => ({
-                ...prev,
-                [newId]: [],
-            }));
-            abrirSnackbar("Disciplina criada (mock).", "success");
-        }
+  // Educadores = usuários com tipoUsuario "EDUCADOR"
+  const educadores = useMemo(
+    () => usuariosApi.filter((u) => (u.tipoUsuario ?? "ALUNO") === "EDUCADOR"),
+    [usuariosApi],
+  );
 
-        setSavingDisciplina(false);
-        setDisciplinaDialogOpen(false);
+  // Alunos = usuários com tipoUsuario "ALUNO"
+  const alunos = useMemo(
+    () => usuariosApi.filter((u) => (u.tipoUsuario ?? "ALUNO") === "ALUNO"),
+    [usuariosApi],
+  );
+
+  const disciplinasFiltradas = useMemo(() => {
+    return disciplinasLocal.filter((disc) => {
+      const matchNome = disc.nome
+        .toLowerCase()
+        .includes(searchNome.toLowerCase().trim());
+
+      const matchEducador =
+        !educadorFiltro ||
+        // match por ID (quando existir)
+        String(disc.idEducadorResponsavel ?? "") ===
+          String(educadorFiltro.id ?? "") ||
+        // ou match por nome vindo da API
+        (disc.educadorResponsavelNome &&
+          disc.educadorResponsavelNome.toLowerCase() ===
+            educadorFiltro.nome.toLowerCase());
+
+      return matchNome && matchEducador;
+    });
+  }, [disciplinasLocal, searchNome, educadorFiltro]);
+
+  const totalAlunosTodasDisciplinas = useMemo(
+    () => disciplinasLocal.reduce((acc, d) => acc + (d.totalAlunos ?? 0), 0),
+    [disciplinasLocal],
+  );
+
+  const deleteExpectedPhrase = disciplinaParaExcluir
+    ? `deletar disciplina ${disciplinaParaExcluir.nome}`
+    : "";
+  const canConfirmDelete =
+    deleteAcknowledge &&
+    deleteConfirmText.trim() === (deleteExpectedPhrase || "").trim();
+
+  // -----------------------------
+  // Helpers / UI flows
+  // -----------------------------
+  function abrirSnackbar(
+    message: string,
+    severity: "success" | "error" | "info" = "success",
+  ) {
+    setSnackbar({ open: true, message, severity });
+  }
+
+  function resetMockOrRefetch() {
+    if (disciplinasQuery?.refetch) {
+      disciplinasQuery.refetch();
+    }
+    void carregarUsuariosSistema();
+    abrirSnackbar("Recarregado do servidor.", "info");
+  }
+
+  // Create / Update
+  async function salvarDisciplina() {
+    // Regra: precisa ter nome + educador selecionado
+    if (!disciplinaFormNome.trim() || !disciplinaFormEducador) {
+      abrirSnackbar(
+        "Preencha o nome e selecione o educador responsável.",
+        "error",
+      );
+      return;
     }
 
-    // Abre o diálogo "pesado" de confirmação
-    function removerDisciplina(disciplina: Disciplina) {
-        setDisciplinaParaExcluir(disciplina);
-        setDeleteAcknowledge(false);
-        setDeleteConfirmText("");
-        setDeleteDialogOpen(true);
-    }
+    const payload = {
+      nome: disciplinaFormNome.trim(),
+      descricao: disciplinaFormDescricao.trim() || undefined,
+      // 🔥 aqui vai o ID do educador selecionado no drop:
+      idEducadorResponsavel: Number(disciplinaFormEducador.id),
+      // 🔥 id da instituição
+      idInstituicao: Number(instituicaoId ?? 0),
+    };
 
-    // Confirma exclusão (depois de checkbox + frase correta)
-    function confirmarExclusaoDisciplina() {
-        if (!disciplinaParaExcluir) return;
+    setDisciplinaDialogOpen(false);
 
-        const disciplina = disciplinaParaExcluir;
-
-        setDisciplinas((prev) => prev.filter((d) => d.id !== disciplina.id));
-        setDisciplinaAlunosMap((prev) => {
-            const copy = { ...prev };
-            delete copy[disciplina.id];
-            return copy;
-        });
-
-        setDeleteDialogOpen(false);
-        setDisciplinaParaExcluir(null);
-        setDeleteAcknowledge(false);
-        setDeleteConfirmText("");
-
-        abrirSnackbar("Disciplina removida (mock).", "success");
-    }
-
-    function fecharDialogExcluir() {
-        setDeleteDialogOpen(false);
-        setDisciplinaParaExcluir(null);
-        setDeleteAcknowledge(false);
-        setDeleteConfirmText("");
-    }
-
-    // ========================================================================
-    // GERENCIAR ALUNOS DA DISCIPLINA (APENAS ESTADO LOCAL)
-    // ========================================================================
-
-    function abrirDialogAlunosDisciplina(disciplina: Disciplina) {
-        setDisciplinaAlunosTarget(disciplina);
-
-        const idsAlunos = disciplinaAlunosMap[disciplina.id] ?? [];
-        setAlunosAtuaisIds(idsAlunos);
-
-        const alunosSelecionadosInicial = alunos.filter((a) =>
-            idsAlunos.includes(a.id),
-        );
-        setAlunosSelecionados(alunosSelecionadosInicial);
-
-        setAlunosDialogOpen(true);
-    }
-
-    function fecharDialogAlunosDisciplina() {
-        if (savingAlunosDisciplina) return;
-        setAlunosDialogOpen(false);
-        setDisciplinaAlunosTarget(null);
-        setAlunosSelecionados([]);
-        setAlunosAtuaisIds([]);
-    }
-
-    function salvarAlunosDisciplina() {
-        if (!disciplinaAlunosTarget) return;
-
-        const disciplinaId = disciplinaAlunosTarget.id;
-
-        const novosIds = new Set(alunosSelecionados.map((a) => a.id));
-        const atuaisSet = new Set(alunosAtuaisIds);
-
-        const paraAdicionar: string[] = [];
-        const paraRemover: string[] = [];
-
-        novosIds.forEach((id) => {
-            if (!atuaisSet.has(id)) {
-                paraAdicionar.push(id);
-            }
-        });
-
-        atuaisSet.forEach((id) => {
-            if (!novosIds.has(id)) {
-                paraRemover.push(id);
-            }
-        });
-
-        if (paraAdicionar.length === 0 && paraRemover.length === 0) {
-            abrirSnackbar(
-                "Nenhuma alteração de alunos para salvar (mock).",
-                "info",
-            );
-            return;
-        }
-
-        setSavingAlunosDisciplina(true);
-
-        const novosIdsArray = Array.from(novosIds);
-
-        // Atualiza mapa de alunos da disciplina
-        setDisciplinaAlunosMap((prev) => ({
-            ...prev,
-            [disciplinaId]: novosIdsArray,
-        }));
-
-        // Atualiza total de alunos na disciplina
-        setDisciplinas((prev) =>
+    try {
+      if (editingDisciplina) {
+        // UPDATE
+        if (updateDisciplinaMutation?.mutateAsync) {
+          await updateDisciplinaMutation.mutateAsync({
+            id: Number(editingDisciplina.id),
+            data: payload,
+          });
+          abrirSnackbar("Disciplina atualizada com sucesso.", "success");
+          disciplinasQuery?.refetch?.();
+        } else {
+          setDisciplinasLocal((prev) =>
             prev.map((d) =>
-                d.id === disciplinaId
-                    ? { ...d, totalAlunos: novosIdsArray.length }
-                    : d,
+              d.id === editingDisciplina.id ? { ...d, ...payload } : d,
             ),
-        );
+          );
+          abrirSnackbar("Disciplina atualizada (local).", "success");
+        }
+      } else {
+        // CREATE
+        if (createDisciplinaMutation?.mutateAsync) {
+          await createDisciplinaMutation.mutateAsync({ data: payload });
+          abrirSnackbar("Disciplina criada com sucesso.", "success");
+          disciplinasQuery?.refetch?.();
+        } else {
+          const newId = `local-${Date.now()}`;
+          setDisciplinasLocal((prev) => [
+            ...prev,
+            {
+              id: newId,
+              nome: payload.nome,
+              descricao: payload.descricao,
+              idEducadorResponsavel: payload.idEducadorResponsavel,
+              totalAlunos: 0,
+            },
+          ]);
+          abrirSnackbar("Disciplina criada (local).", "success");
+        }
+      }
+    } catch (error: any) {
+      console.error(error);
+      abrirSnackbar(error?.message ?? "Erro ao salvar disciplina.", "error");
+    } finally {
+      setEditingDisciplina(null);
+      setDisciplinaFormNome("");
+      setDisciplinaFormDescricao("");
+      setDisciplinaFormEducador(null);
+    }
+  }
 
-        setSavingAlunosDisciplina(false);
-        fecharDialogAlunosDisciplina();
-        abrirSnackbar("Alunos atualizados (mock).", "success");
+  function abrirDialogNovaDisciplina() {
+    setEditingDisciplina(null);
+    setDisciplinaFormNome("");
+    setDisciplinaFormDescricao("");
+    setDisciplinaFormEducador(null);
+    setDisciplinaDialogOpen(true);
+  }
+
+  function abrirDialogEditarDisciplina(disc: DisciplinaLocal) {
+    setEditingDisciplina(disc);
+    setDisciplinaFormNome(disc.nome);
+    setDisciplinaFormDescricao(disc.descricao ?? "");
+    const educ = educadores.find(
+      (e) => String(e.id) === String(disc.idEducadorResponsavel),
+    );
+    setDisciplinaFormEducador(educ ?? null);
+    setDisciplinaDialogOpen(true);
+  }
+
+  function removerDisciplinaLocal(disc: DisciplinaLocal) {
+    setDisciplinaParaExcluir(disc);
+    setDeleteAcknowledge(false);
+    setDeleteConfirmText("");
+    setDeleteDialogOpen(true);
+  }
+
+  function confirmarExclusaoDisciplinaLocal() {
+    if (!disciplinaParaExcluir) return;
+    abrirSnackbar(
+      "Atenção: exclusão permanente é apenas local — backend não suporta DELETE /disciplinas/:id",
+      "info",
+    );
+    setDisciplinasLocal((prev) =>
+      prev.filter((d) => d.id !== disciplinaParaExcluir.id),
+    );
+    setDeleteDialogOpen(false);
+    setDisciplinaParaExcluir(null);
+    setDeleteAcknowledge(false);
+    setDeleteConfirmText("");
+  }
+
+  // ------- Gerenciar alunos (aplica somente remoções no servidor) -------
+  async function abrirDialogAlunosDisciplina(disc: DisciplinaLocal) {
+    setDisciplinaAlunosTarget(disc);
+    setAlunosSelecionados([]);
+    setAlunosAtuaisIds([]);
+
+    if (!disc?.id) {
+      setAlunosDialogOpen(true);
+      return;
     }
 
-    // ========================================================================
-    // RENDER
-    // ========================================================================
+    try {
+      if (getEstudantesFromDisciplina && token) {
+        const estudantesQuery = getEstudantesFromDisciplina(Number(disc.id), {
+          client: {
+            headers: {
+              Authorization: `Bearer ${token}`, // 🔐 aqui também
+            },
+          },
+        });
+        if (estudantesQuery?.data) {
+          const data = estudantesQuery.data as any[];
+          const selected = (data ?? []).map((s) => ({
+            id: s.id,
+            nome: s.nome,
+            email: s.email,
+          }));
+          setAlunosSelecionados(selected);
+          setAlunosAtuaisIds(selected.map((s) => s.id));
+        }
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setAlunosDialogOpen(true);
+    }
+  }
 
-    return (
-        <Box sx={{ p: 4 }}>
-            <Stack
-                direction="row"
-                alignItems="center"
-                justifyContent="space-between"
-                sx={{ mb: 3 }}
-            >
-                <Box>
-                    <Typography variant="h4" sx={{ mb: 0.5 }}>
-                        Disciplinas
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary">
-                        Gerencie as disciplinas (turmas), educadores
-                        responsáveis e alunos matriculados.
-                    </Typography>
-                </Box>
+  function fecharDialogAlunosDisciplina() {
+    setAlunosDialogOpen(false);
+    setDisciplinaAlunosTarget(null);
+    setAlunosSelecionados([]);
+    setAlunosAtuaisIds([]);
+  }
 
-                <Stack direction="row" spacing={1}>
-                    <Tooltip title="Recarregar dados de exemplo">
-                        <IconButton onClick={resetMockData}>
-                            <RefreshIcon />
-                        </IconButton>
-                    </Tooltip>
-                    <Button
-                        variant="contained"
-                        startIcon={<AddIcon />}
-                        onClick={abrirDialogNovaDisciplina}
-                    >
-                        Nova Disciplina
-                    </Button>
-                </Stack>
-            </Stack>
+  // Save alunos: only removals are sent to the server (if hook available).
+  async function salvarAlunosDisciplina() {
+    if (!disciplinaAlunosTarget) return;
 
-            {/* Cards de resumo */}
-            <Grid container spacing={2} sx={{ mb: 3 }}>
-                <Grid item xs={12} md={3}>
-                    <Card>
-                        <CardContent>
-                            <Typography
-                                variant="subtitle2"
-                                color="text.secondary"
-                            >
-                                Total de Disciplinas
-                            </Typography>
-                            <Typography variant="h5">
-                                {disciplinas.length}
-                            </Typography>
-                        </CardContent>
-                    </Card>
-                </Grid>
-                <Grid item xs={12} md={3}>
-                    <Card>
-                        <CardContent>
-                            <Typography
-                                variant="subtitle2"
-                                color="text.secondary"
-                            >
-                                Total de Alunos (somatório)
-                            </Typography>
-                            <Typography variant="h5">
-                                {totalAlunosTodasDisciplinas}
-                            </Typography>
-                        </CardContent>
-                    </Card>
-                </Grid>
-            </Grid>
+    const disciplinaId = Number(disciplinaAlunosTarget.id);
 
-            {/* Filtros */}
-            <Card sx={{ mb: 3 }}>
-                <CardContent>
-                    <Stack
-                        direction={{ xs: "column", md: "row" }}
-                        spacing={2}
-                        alignItems={{ xs: "stretch", md: "center" }}
-                    >
-                        <TextField
-                            label="Pesquisar por nome"
-                            size="small"
-                            value={searchNome}
-                            onChange={(e) => setSearchNome(e.target.value)}
-                            sx={{ minWidth: 240 }}
-                        />
+    const novosIdsSet = new Set(alunosSelecionados.map((a) => String(a.id)));
+    const atuaisSet = new Set(alunosAtuaisIds.map((id) => String(id)));
 
-                        <Autocomplete
-                            options={educadores}
-                            loading={loadingUsuarios}
-                            size="small"
-                            getOptionLabel={(option) =>
-                                option ? `${option.nome} (${option.email})` : ""
-                            }
-                            value={educadorFiltro}
-                            onChange={(_, value) => setEducadorFiltro(value)}
-                            renderInput={(params) => (
-                                <TextField
-                                    {...params}
-                                    label="Filtrar por Educador Responsável"
-                                    InputProps={{
-                                        ...params.InputProps,
-                                        endAdornment: (
-                                            <>
-                                                {loadingUsuarios ? (
-                                                    <CircularProgress
-                                                        size={16}
-                                                    />
-                                                ) : null}
-                                                {params.InputProps.endAdornment}
-                                            </>
-                                        ),
-                                    }}
-                                />
-                            )}
-                            sx={{ minWidth: 320 }}
-                        />
+    const paraRemover: string[] = [];
+    atuaisSet.forEach((id) => {
+      if (!novosIdsSet.has(id)) paraRemover.push(id);
+    });
 
-                        <Button
-                            variant="text"
-                            onClick={() => {
-                                setSearchNome("");
-                                setEducadorFiltro(null);
-                            }}
-                        >
-                            Limpar filtros
-                        </Button>
-                    </Stack>
-                </CardContent>
-            </Card>
+    try {
+      if (paraRemover.length > 0 && removeEstudanteMutation?.mutateAsync) {
+        for (const estudanteId of paraRemover) {
+          await removeEstudanteMutation.mutateAsync({
+            id: disciplinaId,
+            params: { estudanteId: Number(estudanteId) },
+          });
+        }
+        abrirSnackbar("Remoções aplicadas no servidor.", "success");
+      } else if (paraRemover.length > 0) {
+        abrirSnackbar(
+          "Remoções aplicadas localmente (hook de remoção não disponível).",
+          "info",
+        );
+      } else {
+        abrirSnackbar("Nenhuma alteração de matrícula detectada.", "info");
+      }
 
-            {/* Tabela de disciplinas */}
-            <Card>
-                <CardContent sx={{ p: 0 }}>
-                    {loading ? (
-                        <Box
-                            sx={{
-                                py: 6,
-                                display: "flex",
-                                alignItems: "center",
-                                justifyContent: "center",
-                            }}
-                        >
-                            <CircularProgress />
-                        </Box>
-                    ) : disciplinasFiltradas.length === 0 ? (
-                        <Box sx={{ p: 3 }}>
-                            <Typography color="text.secondary">
-                                Nenhuma disciplina encontrada. Clique em{" "}
-                                <b>Nova Disciplina</b> para criar a primeira
-                                (mock).
-                            </Typography>
-                        </Box>
-                    ) : (
-                        <Table size="small">
-                            <TableHead>
-                                <TableRow>
-                                    <TableCell>Nome</TableCell>
-                                    <TableCell>Descrição</TableCell>
-                                    <TableCell>Educador Responsável</TableCell>
-                                    <TableCell align="center">
-                                        Total de Alunos
-                                    </TableCell>
-                                    <TableCell align="right">Ações</TableCell>
-                                </TableRow>
-                            </TableHead>
-                            <TableBody>
-                                {disciplinasFiltradas.map((disciplina) => {
-                                    const educador = educadores.find(
-                                        (e) =>
-                                            e.id ===
-                                            disciplina.idEducadorResponsavel,
-                                    );
+      // Atualiza total localmente com o novo número de alunos selecionados
+      const novoTotal = novosIdsSet.size;
+      setDisciplinasLocal((prev) =>
+        prev.map((d) =>
+          d.id === disciplinaAlunosTarget.id
+            ? { ...d, totalAlunos: novoTotal }
+            : d,
+        ),
+      );
 
-                                    return (
-                                        <TableRow key={disciplina.id} hover>
-                                            <TableCell>
-                                                <Stack
-                                                    direction="row"
-                                                    spacing={1}
-                                                    alignItems="center"
-                                                >
-                                                    <Typography
-                                                        fontWeight={600}
-                                                    >
-                                                        {disciplina.nome}
-                                                    </Typography>
-                                                </Stack>
-                                            </TableCell>
-                                            <TableCell>
-                                                {disciplina.descricao || (
-                                                    <Typography
-                                                        color="text.secondary"
-                                                        variant="body2"
-                                                    >
-                                                        —
-                                                    </Typography>
-                                                )}
-                                            </TableCell>
-                                            <TableCell>
-                                                {educador ? (
-                                                    <Stack spacing={0.5}>
-                                                        <Typography>
-                                                            {educador.nome}
-                                                        </Typography>
-                                                        <Typography
-                                                            variant="caption"
-                                                            color="text.secondary"
-                                                        >
-                                                            {educador.email}
-                                                        </Typography>
-                                                    </Stack>
-                                                ) : (
-                                                    <Chip
-                                                        label="Educador não encontrado (mock)"
-                                                        size="small"
-                                                        color="warning"
-                                                        variant="outlined"
-                                                    />
-                                                )}
-                                            </TableCell>
-                                            <TableCell align="center">
-                                                <Chip
-                                                    icon={
-                                                        <GroupIcon fontSize="small" />
-                                                    }
-                                                    label={
-                                                        disciplina.totalAlunos ??
-                                                        0
-                                                    }
-                                                    size="small"
-                                                    variant="outlined"
-                                                />
-                                            </TableCell>
-                                            <TableCell align="right">
-                                                <Stack
-                                                    direction="row"
-                                                    spacing={1}
-                                                    justifyContent="flex-end"
-                                                >
-                                                    <Tooltip title="Gerenciar alunos (mock)">
-                                                        <IconButton
-                                                            size="small"
-                                                            onClick={() =>
-                                                                abrirDialogAlunosDisciplina(
-                                                                    disciplina,
-                                                                )
-                                                            }
-                                                        >
-                                                            <GroupIcon fontSize="small" />
-                                                        </IconButton>
-                                                    </Tooltip>
-                                                    <Tooltip title="Editar disciplina (mock)">
-                                                        <IconButton
-                                                            size="small"
-                                                            onClick={() =>
-                                                                abrirDialogEditarDisciplina(
-                                                                    disciplina,
-                                                                )
-                                                            }
-                                                        >
-                                                            <EditIcon fontSize="small" />
-                                                        </IconButton>
-                                                    </Tooltip>
-                                                    <Tooltip title="Remover disciplina (mock)">
-                                                        <IconButton
-                                                            size="small"
-                                                            color="error"
-                                                            onClick={() =>
-                                                                removerDisciplina(
-                                                                    disciplina,
-                                                                )
-                                                            }
-                                                        >
-                                                            <DeleteIcon fontSize="small" />
-                                                        </IconButton>
-                                                    </Tooltip>
-                                                </Stack>
-                                            </TableCell>
-                                        </TableRow>
-                                    );
-                                })}
-                            </TableBody>
-                        </Table>
-                    )}
-                </CardContent>
-            </Card>
+      fecharDialogAlunosDisciplina();
+    } catch (err) {
+      console.error(err);
+      abrirSnackbar("Erro ao atualizar alunos da disciplina.", "error");
+    }
+  }
 
-            {/* DIALOG – CRIAR / EDITAR DISCIPLINA */}
-            <Dialog
-                open={disciplinaDialogOpen}
-                onClose={fecharDialogDisciplina}
-                maxWidth="md"
-                fullWidth
-                PaperProps={{
-                    sx: { borderRadius: 3 },
-                }}
-            >
-                <DialogTitle sx={{ px: 3, pt: 2.5, pb: 1.5 }}>
-                    {editingDisciplina
-                        ? "Editar Disciplina"
-                        : "Nova Disciplina"}
-                </DialogTitle>
-                <DialogContent
-                    dividers
-                    sx={{
-                        px: 3,
-                        pt: 2,
-                        pb: 2,
-                    }}
-                >
-                    <Stack spacing={2} sx={{ mt: 1 }}>
-                        <TextField
-                            label="Nome da Disciplina *"
-                            value={disciplinaFormNome}
-                            onChange={(e) =>
-                                setDisciplinaFormNome(e.target.value)
-                            }
-                            fullWidth
-                            autoFocus
-                        />
-
-                        <TextField
-                            label="Descrição (opcional)"
-                            value={disciplinaFormDescricao}
-                            onChange={(e) =>
-                                setDisciplinaFormDescricao(e.target.value)
-                            }
-                            fullWidth
-                            multiline
-                            minRows={3}
-                        />
-
-                        <Autocomplete
-                            options={educadores}
-                            loading={loadingUsuarios}
-                            value={disciplinaFormEducador}
-                            onChange={(_, value) =>
-                                setDisciplinaFormEducador(value)
-                            }
-                            getOptionLabel={(option) =>
-                                option ? `${option.nome} (${option.email})` : ""
-                            }
-                            renderInput={(params) => (
-                                <TextField
-                                    {...params}
-                                    label="Educador Responsável *"
-                                    InputProps={{
-                                        ...params.InputProps,
-                                        endAdornment: (
-                                            <>
-                                                {loadingUsuarios ? (
-                                                    <CircularProgress
-                                                        size={16}
-                                                    />
-                                                ) : null}
-                                                {params.InputProps.endAdornment}
-                                            </>
-                                        ),
-                                    }}
-                                />
-                            )}
-                        />
-
-                        <Divider />
-                        <Typography variant="caption" color="text.secondary">
-                            Regras (mock):
-                            <br />– Cada disciplina tem apenas <b>um</b>{" "}
-                            educador responsável.
-                            <br />– O nome da disciplina deve ser único dentro
-                            da mesma instituição.
-                        </Typography>
-                    </Stack>
-                </DialogContent>
-                <DialogActions
-                    sx={{
-                        px: 3,
-                        py: 2,
-                        gap: 1.5,
-                        justifyContent: "flex-end",
-                    }}
-                >
-                    <Button
-                        onClick={fecharDialogDisciplina}
-                        disabled={savingDisciplina}
-                    >
-                        Cancelar
-                    </Button>
-                    <Button
-                        onClick={salvarDisciplina}
-                        variant="contained"
-                        disabled={savingDisciplina}
-                    >
-                        {savingDisciplina ? "Salvando..." : "Salvar"}
-                    </Button>
-                </DialogActions>
-            </Dialog>
-
-            {/* DIALOG – GERENCIAR ALUNOS DA DISCIPLINA */}
-            <Dialog
-                open={alunosDialogOpen}
-                onClose={fecharDialogAlunosDisciplina}
-                maxWidth="lg"
-                fullWidth
-                PaperProps={{
-                    sx: { borderRadius: 3 },
-                }}
-            >
-                <DialogTitle sx={{ px: 3, pt: 2.5, pb: 1.5 }}>
-                    Gerenciar alunos da disciplina{" "}
-                    {disciplinaAlunosTarget
-                        ? `"${disciplinaAlunosTarget.nome}"`
-                        : ""}
-                </DialogTitle>
-                <DialogContent
-                    dividers
-                    sx={{
-                        px: 3,
-                        pt: 2,
-                        pb: 2,
-                    }}
-                >
-                    {loadingAlunosDisciplina ? (
-                        <Box
-                            sx={{
-                                py: 4,
-                                display: "flex",
-                                justifyContent: "center",
-                                alignItems: "center",
-                            }}
-                        >
-                            <CircularProgress />
-                        </Box>
-                    ) : (
-                        <Stack spacing={2}>
-                            <Typography variant="body2" color="text.secondary">
-                                Selecione os alunos que devem estar matriculados
-                                nesta disciplina. Ao salvar, o sistema irá
-                                apenas atualizar o estado local (mock).
-                            </Typography>
-
-                            <Autocomplete
-                                multiple
-                                options={alunos}
-                                disableCloseOnSelect
-                                getOptionLabel={(option) =>
-                                    option
-                                        ? `${option.nome} (${option.email})`
-                                        : ""
-                                }
-                                value={alunosSelecionados}
-                                onChange={(_, value) =>
-                                    setAlunosSelecionados(value)
-                                }
-                                renderInput={(params) => (
-                                    <TextField
-                                        {...params}
-                                        label="Alunos matriculados na disciplina"
-                                        placeholder="Busque pelo nome ou e-mail"
-                                    />
-                                )}
-                                renderOption={(props, option, { selected }) => (
-                                    <li {...props} key={option.id}>
-                                        <Stack
-                                            direction="row"
-                                            alignItems="center"
-                                            justifyContent="space-between"
-                                            sx={{ width: "100%" }}
-                                        >
-                                            <Box>
-                                                <Typography>
-                                                    {option.nome}
-                                                </Typography>
-                                                <Typography
-                                                    variant="caption"
-                                                    color="text.secondary"
-                                                >
-                                                    {option.email}
-                                                </Typography>
-                                            </Box>
-                                            {selected && (
-                                                <Chip
-                                                    label="Selecionado"
-                                                    size="small"
-                                                    color="primary"
-                                                />
-                                            )}
-                                        </Stack>
-                                    </li>
-                                )}
-                            />
-
-                            <Divider />
-                            <Typography
-                                variant="caption"
-                                color="text.secondary"
-                            >
-                                Dica: use o campo acima para buscar rapidamente
-                                alunos por nome ou e-mail. Esta tela está
-                                funcionando 100% em memória, sem comunicação com
-                                o backend.
-                            </Typography>
-                        </Stack>
-                    )}
-                </DialogContent>
-                <DialogActions
-                    sx={{
-                        px: 3,
-                        py: 2,
-                        gap: 1.5,
-                        justifyContent: "flex-end",
-                    }}
-                >
-                    <Button
-                        onClick={fecharDialogAlunosDisciplina}
-                        disabled={savingAlunosDisciplina}
-                    >
-                        Cancelar
-                    </Button>
-                    <Button
-                        onClick={salvarAlunosDisciplina}
-                        variant="contained"
-                        disabled={
-                            savingAlunosDisciplina || loadingAlunosDisciplina
-                        }
-                    >
-                        {savingAlunosDisciplina
-                            ? "Salvando..."
-                            : "Salvar alterações"}
-                    </Button>
-                </DialogActions>
-            </Dialog>
-
-            {/* DIALOG – CONFIRMAÇÃO DE EXCLUSÃO DE DISCIPLINA */}
-            <Dialog
-                open={deleteDialogOpen}
-                onClose={fecharDialogExcluir}
-                maxWidth="sm"
-                fullWidth
-                PaperProps={{
-                    sx: { borderRadius: 3 },
-                }}
-            >
-                <DialogTitle sx={{ px: 3, pt: 2.5, pb: 1 }}>
-                    <Stack direction="row" spacing={1} alignItems="center">
-                        <WarningAmberIcon color="error" />
-                        <Typography component="span" variant="h6">
-                            Excluir disciplina de forma permanente
-                        </Typography>
-                    </Stack>
-                </DialogTitle>
-                <DialogContent
-                    dividers
-                    sx={{
-                        px: 3,
-                        pt: 2,
-                        pb: 2,
-                    }}
-                >
-                    <Stack spacing={2}>
-                        <Typography variant="body2">
-                            Você está prestes a excluir a disciplina{" "}
-                            <Typography
-                                component="span"
-                                fontWeight={700}
-                                color="error.main"
-                            >
-                                {disciplinaParaExcluir?.nome ?? "—"}
-                            </Typography>
-                            .
-                        </Typography>
-
-                        <Typography variant="body2" color="text.secondary">
-                            Essa ação é <b>irreversível</b> e deve ser utilizada
-                            apenas em situações excepcionais de correção de
-                            cadastro institucional.
-                        </Typography>
-
-                        <Typography variant="body2" color="text.secondary">
-                            Após a exclusão:
-                            <br />– A disciplina deixará de aparecer nos
-                            dashboards e telas dos alunos e educadores.
-                            <br />– Os vínculos de matrícula dos alunos com esta
-                            disciplina serão removidos.
-                            <br />– Qualquer relatório, histórico ou análise que
-                            dependa desta disciplina poderá ficar inconsistente
-                            ou incompleto.
-                            <br />– Esta ação não poderá ser desfeita por nenhum
-                            usuário.
-                        </Typography>
-
-                        <Typography variant="body2" color="text.secondary">
-                            Recomenda-se revisar relatórios, exportar dados
-                            relevantes e confirmar com a coordenação antes de
-                            prosseguir.
-                        </Typography>
-
-                        <FormControlLabel
-                            control={
-                                <Checkbox
-                                    checked={deleteAcknowledge}
-                                    onChange={(e) =>
-                                        setDeleteAcknowledge(e.target.checked)
-                                    }
-                                    color="error"
-                                />
-                            }
-                            label={
-                                <Typography variant="body2">
-                                    Estou ciente de que a exclusão desta
-                                    disciplina é permanente e{" "}
-                                    <b>
-                                        aceito integralmente os impactos
-                                        acadêmicos e operacionais
-                                    </b>{" "}
-                                    para todos os alunos e educadores
-                                    envolvidos.
-                                </Typography>
-                            }
-                        />
-
-                        <TextField
-                            label="Para confirmar, digite exatamente a frase abaixo"
-                            value={deleteConfirmText}
-                            onChange={(e) =>
-                                setDeleteConfirmText(e.target.value)
-                            }
-                            fullWidth
-                            placeholder={
-                                deleteExpectedPhrase ||
-                                "deletar disciplina Nome da Disciplina"
-                            }
-                            error={
-                                !!deleteConfirmText &&
-                                deleteConfirmText.trim() !==
-                                    (deleteExpectedPhrase || "").trim()
-                            }
-                            helperText={
-                                deleteExpectedPhrase
-                                    ? `Frase esperada: "${deleteExpectedPhrase}"`
-                                    : "Selecione uma disciplina para ver a frase de confirmação."
-                            }
-                        />
-                    </Stack>
-                </DialogContent>
-                <DialogActions
-                    sx={{
-                        px: 3,
-                        py: 2,
-                        gap: 1.5,
-                        justifyContent: "flex-end",
-                    }}
-                >
-                    <Button onClick={fecharDialogExcluir}>Cancelar</Button>
-                    <Button
-                        onClick={confirmarExclusaoDisciplina}
-                        variant="contained"
-                        color="error"
-                        disabled={!canConfirmDelete}
-                    >
-                        Excluir disciplina permanentemente
-                    </Button>
-                </DialogActions>
-            </Dialog>
-
-            {/* SNACKBAR */}
-            <Snackbar
-                open={snackbar.open}
-                autoHideDuration={4000}
-                onClose={() =>
-                    setSnackbar((prev) => ({ ...prev, open: false }))
-                }
-                anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-            >
-                <Alert
-                    elevation={3}
-                    variant="filled"
-                    onClose={() =>
-                        setSnackbar((prev) => ({ ...prev, open: false }))
-                    }
-                    severity={snackbar.severity}
-                >
-                    {snackbar.message}
-                </Alert>
-            </Snackbar>
+  // -----------------------------
+  // Render
+  // -----------------------------
+  return (
+    <Box sx={{ p: 4 }}>
+      <Stack
+        direction="row"
+        alignItems="center"
+        justifyContent="space-between"
+        sx={{ mb: 3 }}
+      >
+        <Box>
+          <Typography variant="h4" sx={{ mb: 0.5 }}>
+            Disciplinas
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            Gerencie disciplinas, educadores e matrículas. (Gestor: apenas
+            remoção de alunos; matrícula/adição é responsabilidade do
+            educador.)
+          </Typography>
         </Box>
-    );
+
+        <Stack direction="row" spacing={1}>
+          <Tooltip title="Recarregar">
+            <IconButton onClick={resetMockOrRefetch}>
+              <RefreshIcon />
+            </IconButton>
+          </Tooltip>
+          <Button
+            variant="contained"
+            startIcon={<AddIcon />}
+            onClick={abrirDialogNovaDisciplina}
+          >
+            Nova Disciplina
+          </Button>
+        </Stack>
+      </Stack>
+
+      {/* Cards resumo */}
+      <Grid container spacing={2} sx={{ mb: 3 }}>
+        <Grid item xs={12} md={3}>
+          <Card>
+            <CardContent>
+              <Typography variant="subtitle2" color="text.secondary">
+                Total de Disciplinas
+              </Typography>
+              <Typography variant="h5">{disciplinasLocal.length}</Typography>
+            </CardContent>
+          </Card>
+        </Grid>
+        <Grid item xs={12} md={3}>
+          <Card>
+            <CardContent>
+              <Typography variant="subtitle2" color="text.secondary">
+                Total de Alunos (soma)
+              </Typography>
+              <Typography variant="h5">
+                {totalAlunosTodasDisciplinas}
+              </Typography>
+            </CardContent>
+          </Card>
+        </Grid>
+      </Grid>
+
+      {/* filtros */}
+      <Card sx={{ mb: 3 }}>
+        <CardContent>
+          <Stack
+            direction={{ xs: "column", md: "row" }}
+            spacing={2}
+            alignItems={{ xs: "stretch", md: "center" }}
+          >
+            <TextField
+              label="Pesquisar por nome"
+              size="small"
+              value={searchNome}
+              onChange={(e) => setSearchNome(e.target.value)}
+              sx={{ minWidth: 240 }}
+            />
+            <Autocomplete
+              options={educadores}
+              loading={loadingUsuarios}
+              size="small"
+              getOptionLabel={(option) =>
+                option ? `${option.nome} (${option.email})` : ""
+              }
+              value={educadorFiltro}
+              onChange={(_, value) => setEducadorFiltro(value)}
+              renderInput={(params) => (
+                <TextField {...params} label="Filtrar por Educador" />
+              )}
+              sx={{ minWidth: 320 }}
+            />
+            <Button
+              variant="text"
+              onClick={() => {
+                setSearchNome("");
+                setEducadorFiltro(null);
+              }}
+            >
+              Limpar filtros
+            </Button>
+          </Stack>
+        </CardContent>
+      </Card>
+
+      {/* tabela */}
+      <Card>
+        <CardContent sx={{ p: 0 }}>
+          {disciplinasQuery?.isLoading ? (
+            <Box
+              sx={{
+                py: 6,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <CircularProgress />
+            </Box>
+          ) : disciplinasFiltradas.length === 0 ? (
+            <Box sx={{ p: 3 }}>
+              <Typography color="text.secondary">
+                Nenhuma disciplina encontrada.
+              </Typography>
+            </Box>
+          ) : (
+            <Table size="small">
+              <TableHead>
+                <TableRow>
+                  <TableCell>Nome</TableCell>
+                  <TableCell>Descrição</TableCell>
+                  <TableCell>Educador Responsável</TableCell>
+                  <TableCell align="center">Total de Alunos</TableCell>
+                  <TableCell align="right">Ações</TableCell>
+                </TableRow>
+              </TableHead>
+
+              <TableBody>
+                {disciplinasFiltradas.map((disciplina) => {
+                  const educ = educadores.find(
+                    (e) =>
+                      String(e.id) ===
+                      String(disciplina.idEducadorResponsavel),
+                  );
+                  const nomeEducadorApi = disciplina.educadorResponsavelNome;
+
+                  return (
+                    <TableRow key={String(disciplina.id)} hover>
+                      <TableCell>
+                        <Typography fontWeight={600}>
+                          {disciplina.nome}
+                        </Typography>
+                      </TableCell>
+                      <TableCell>
+                        {disciplina.descricao ?? (
+                          <Typography color="text.secondary">—</Typography>
+                        )}
+                      </TableCell>
+                      <TableCell>
+                        {educ ? (
+                          <Stack spacing={0.5}>
+                            <Typography>{educ.nome}</Typography>
+                            <Typography
+                              variant="caption"
+                              color="text.secondary"
+                            >
+                              {educ.email}
+                            </Typography>
+                          </Stack>
+                        ) : nomeEducadorApi ? (
+                          // 🔥 fallback: usa o nome vindo da API
+                          <Stack spacing={0.5}>
+                            <Typography>{nomeEducadorApi}</Typography>
+                            <Typography
+                              variant="caption"
+                              color="text.secondary"
+                            >
+                        
+                            </Typography>
+                          </Stack>
+                        ) : (
+                          <Chip
+                            label="Educador não encontrado"
+                            size="small"
+                            color="warning"
+                            variant="outlined"
+                          />
+                        )}
+                      </TableCell>
+                      <TableCell align="center">
+                        <Chip
+                          icon={<GroupIcon fontSize="small" />}
+                          label={disciplina.totalAlunos ?? 0}
+                          size="small"
+                          variant="outlined"
+                        />
+                      </TableCell>
+                      <TableCell align="right">
+                        <Stack
+                          direction="row"
+                          spacing={1}
+                          justifyContent="flex-end"
+                        >
+                          <Tooltip title="Gerenciar alunos">
+                            <IconButton
+                              size="small"
+                              onClick={() =>
+                                abrirDialogAlunosDisciplina(disciplina)
+                              }
+                            >
+                              <GroupIcon fontSize="small" />
+                            </IconButton>
+                          </Tooltip>
+                          <Tooltip title="Editar">
+                            <IconButton
+                              size="small"
+                              onClick={() =>
+                                abrirDialogEditarDisciplina(disciplina)
+                              }
+                            >
+                              <EditIcon fontSize="small" />
+                            </IconButton>
+                          </Tooltip>
+                          <Tooltip title="Remover">
+                            <IconButton
+                              size="small"
+                              color="error"
+                              onClick={() =>
+                                removerDisciplinaLocal(disciplina)
+                              }
+                            >
+                              <DeleteIcon fontSize="small" />
+                            </IconButton>
+                          </Tooltip>
+                        </Stack>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* DIALOG – CRIAR / EDITAR */}
+      <Dialog
+        open={disciplinaDialogOpen}
+        onClose={() => setDisciplinaDialogOpen(false)}
+        maxWidth="md"
+        fullWidth
+        PaperProps={{ sx: { borderRadius: 3 } }}
+      >
+        <DialogTitle sx={{ px: 3, pt: 2.5, pb: 1.5 }}>
+          {editingDisciplina ? "Editar Disciplina" : "Nova Disciplina"}
+        </DialogTitle>
+        <DialogContent dividers sx={{ px: 3, pt: 2, pb: 2 }}>
+          <Stack spacing={2} sx={{ mt: 1 }}>
+            <TextField
+              label="Nome da Disciplina *"
+              value={disciplinaFormNome}
+              onChange={(e) => setDisciplinaFormNome(e.target.value)}
+              fullWidth
+              autoFocus
+            />
+            <TextField
+              label="Descrição (opcional)"
+              value={disciplinaFormDescricao}
+              onChange={(e) => setDisciplinaFormDescricao(e.target.value)}
+              fullWidth
+              multiline
+              minRows={3}
+            />
+            <Autocomplete
+              options={educadores}
+              loading={loadingUsuarios}
+              value={disciplinaFormEducador}
+              onChange={(_, value) => setDisciplinaFormEducador(value)}
+              getOptionLabel={(option) =>
+                option ? `${option.nome} (${option.email})` : ""
+              }
+              renderInput={(params) => (
+                <TextField {...params} label="Educador Responsável *" />
+              )}
+            />
+            <Divider />
+            <Typography variant="caption" color="text.secondary">
+              Regras: cada disciplina tem um educador responsável. Nome deve
+              ser único na instituição.
+            </Typography>
+          </Stack>
+        </DialogContent>
+        <DialogActions
+          sx={{ px: 3, py: 2, gap: 1.5, justifyContent: "flex-end" }}
+        >
+          <Button onClick={() => setDisciplinaDialogOpen(false)}>
+            Cancelar
+          </Button>
+          <Button onClick={salvarDisciplina} variant="contained">
+            {editingDisciplina
+              ? updateDisciplinaMutation?.isLoading
+                ? "Salvando..."
+                : "Salvar"
+              : createDisciplinaMutation?.isLoading
+              ? "Criando..."
+              : "Criar"}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* DIALOG – GERENCIAR ALUNOS (somente remoções aplicadas ao servidor) */}
+      <Dialog
+        open={alunosDialogOpen}
+        onClose={fecharDialogAlunosDisciplina}
+        maxWidth="lg"
+        fullWidth
+        PaperProps={{ sx: { borderRadius: 3 } }}
+      >
+        <DialogTitle sx={{ px: 3, pt: 2.5, pb: 1.5 }}>
+          Gerenciar alunos da disciplina{" "}
+          {disciplinaAlunosTarget ? `"${disciplinaAlunosTarget.nome}"` : ""}
+        </DialogTitle>
+        <DialogContent dividers sx={{ px: 3, pt: 2, pb: 2 }}>
+          <Stack spacing={2}>
+            <Typography variant="body2" color="text.secondary">
+              Aqui você pode remover alunos da disciplina. Observação: a
+              adição/matrícula de alunos é responsabilidade do educador e não é
+              realizada nesta tela.
+            </Typography>
+            <Autocomplete
+              multiple
+              options={alunos}
+              disableCloseOnSelect
+              getOptionLabel={(option) =>
+                option ? `${option.nome} (${option.email})` : ""
+              }
+              value={alunosSelecionados}
+              onChange={(_, value) => setAlunosSelecionados(value)}
+              renderInput={(params) => (
+                <TextField
+                  {...params}
+                  label="Alunos matriculados na disciplina"
+                  placeholder="Busque pelo nome ou e-mail"
+                />
+              )}
+              renderOption={(props, option, { selected }) => (
+                <li {...props} key={String(option.id)}>
+                  <Stack
+                    direction="row"
+                    alignItems="center"
+                    justifyContent="space-between"
+                    sx={{ width: "100%" }}
+                  >
+                    <Box>
+                      <Typography>{option.nome}</Typography>
+                      <Typography variant="caption" color="text.secondary">
+                        {option.email}
+                      </Typography>
+                    </Box>
+                    {selected && (
+                      <Chip
+                        label="Selecionado"
+                        size="small"
+                        color="primary"
+                      />
+                    )}
+                  </Stack>
+                </li>
+              )}
+            />
+            <Divider />
+            <Typography variant="caption" color="text.secondary">
+              Atenção: somente remoções são enviadas ao servidor. Para
+              matrículas (adição), utilize a tela do educador.
+            </Typography>
+          </Stack>
+        </DialogContent>
+        <DialogActions
+          sx={{ px: 3, py: 2, gap: 1.5, justifyContent: "flex-end" }}
+        >
+          <Button onClick={fecharDialogAlunosDisciplina}>Cancelar</Button>
+          <Button onClick={salvarAlunosDisciplina} variant="contained">
+            Salvar alterações
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* DIALOG – EXCLUIR (apenas local, backend sem delete) */}
+      <Dialog
+        open={deleteDialogOpen}
+        onClose={() => setDeleteDialogOpen(false)}
+        maxWidth="sm"
+        fullWidth
+        PaperProps={{ sx: { borderRadius: 3 } }}
+      >
+        <DialogTitle sx={{ px: 3, pt: 2.5, pb: 1.5 }}>
+          <Stack direction="row" spacing={1} alignItems="center">
+            <WarningAmberIcon color="error" />
+            <Typography component="span" variant="h6">
+              Excluir disciplina
+            </Typography>
+          </Stack>
+        </DialogTitle>
+        <DialogContent dividers sx={{ px: 3, pt: 2, pb: 2 }}>
+          <Stack spacing={2}>
+            <Typography variant="body2" component="div">
+              Você está prestes a excluir a disciplina{" "}
+              <Box component="span" fontWeight={700} color="error.main">
+                {disciplinaParaExcluir?.nome ?? "—"}
+              </Box>
+              .
+            </Typography>
+
+
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={deleteAcknowledge}
+                  onChange={(e) => setDeleteAcknowledge(e.target.checked)}
+                  color="error"
+                />
+              }
+              label={
+                <Typography variant="body2">
+                  Estou ciente de que a exclusão será permanente.
+                </Typography>
+              }
+            />
+
+            <TextField
+              label="Para confirmar, digite a frase abaixo"
+              value={deleteConfirmText}
+              onChange={(e) => setDeleteConfirmText(e.target.value)}
+              fullWidth
+              placeholder={
+                deleteExpectedPhrase ||
+                "deletar disciplina Nome da Disciplina"
+              }
+              error={
+                !!deleteConfirmText &&
+                deleteConfirmText.trim() !==
+                  (deleteExpectedPhrase || "").trim()
+              }
+              helperText={
+                deleteExpectedPhrase
+                  ? `Frase esperada: "${deleteExpectedPhrase}"`
+                  : "Selecione uma disciplina para ver a frase de confirmação."
+              }
+            />
+          </Stack>
+        </DialogContent>
+        <DialogActions
+          sx={{ px: 3, py: 2, gap: 1.5, justifyContent: "flex-end" }}
+        >
+          <Button onClick={() => setDeleteDialogOpen(false)}>Cancelar</Button>
+          <Button
+            onClick={confirmarExclusaoDisciplinaLocal}
+            variant="contained"
+            color="error"
+            disabled={!canConfirmDelete}
+          >
+            Excluir
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* SNACKBAR */}
+      <Snackbar
+        open={snackbar.open}
+        autoHideDuration={4000}
+        onClose={() => setSnackbar((p) => ({ ...p, open: false }))}
+        anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+      >
+        <Alert
+          elevation={3}
+          variant="filled"
+          onClose={() => setSnackbar((p) => ({ ...p, open: false }))}
+          severity={snackbar.severity}
+        >
+          {snackbar.message}
+        </Alert>
+      </Snackbar>
+    </Box>
+  );
 }

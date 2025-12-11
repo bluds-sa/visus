@@ -41,6 +41,7 @@ export { formacaoRequestDTOSchema } from "./formacaoRequestDTOSchema.ts";
 export { formacaoResponseDTOSchema } from "./formacaoResponseDTOSchema.ts";
 export { gestorDetailsDTOSchema } from "./gestorDetailsDTOSchema.ts";
 export { gestorGetByEmailDTOSchema } from "./gestorGetByEmailDTOSchema.ts";
+export { getAllUsuarios200Schema, getAllUsuarios204Schema, getAllUsuariosQueryResponseSchema } from "./getAllUsuariosSchema.ts";
 export { getComentarioByIdPathParamsSchema, getComentarioById200Schema, getComentarioById404Schema, getComentarioByIdQueryResponseSchema } from "./getComentarioByIdSchema.ts";
 export { getDisciplinaByIdPathParamsSchema, getDisciplinaById200Schema, getDisciplinaById404Schema, getDisciplinaByIdQueryResponseSchema } from "./getDisciplinaByIdSchema.ts";
 export { getDisciplinasByEducadorQueryParamsSchema, getDisciplinasByEducador200Schema, getDisciplinasByEducador204Schema, getDisciplinasByEducadorQueryResponseSchema } from "./getDisciplinasByEducadorSchema.ts";
@@ -60,6 +61,7 @@ export { getPublicacaoPathParamsSchema, getPublicacao200Schema, getPublicacao404
 export { getPublicacoesQueryParamsSchema, getPublicacoes200Schema, getPublicacoes204Schema, getPublicacoes404Schema, getPublicacoesQueryResponseSchema } from "./getPublicacoesSchema.ts";
 export { getTarefaByIdPathParamsSchema, getTarefaById200Schema, getTarefaByIdQueryResponseSchema } from "./getTarefaByIdSchema.ts";
 export { getTarefasByDisciplinaPathParamsSchema, getTarefasByDisciplina200Schema, getTarefasByDisciplinaQueryResponseSchema } from "./getTarefasByDisciplinaSchema.ts";
+export { getUsuarioByIdPathParamsSchema, getUsuarioById200Schema, getUsuarioById404Schema, getUsuarioByIdQueryResponseSchema } from "./getUsuarioByIdSchema.ts";
 export { getUsuariosFromInstituicaoPathParamsSchema, getUsuariosFromInstituicao200Schema, getUsuariosFromInstituicao204Schema, getUsuariosFromInstituicao404Schema, getUsuariosFromInstituicaoQueryResponseSchema } from "./getUsuariosFromInstituicaoSchema.ts";
 export { instituicaoCnpjDTOSchema } from "./instituicaoCnpjDTOSchema.ts";
 export { instituicaoDetailsDTOSchema } from "./instituicaoDetailsDTOSchema.ts";
@@ -105,5 +107,6 @@ export { updatePublicacaoPathParamsSchema, updatePublicacao200Schema, updatePubl
 export { updateTarefaDTOSchema } from "./updateTarefaDTOSchema.ts";
 export { updateTarefaPathParamsSchema, updateTarefa200Schema, updateTarefaMutationRequestSchema, updateTarefaMutationResponseSchema } from "./updateTarefaSchema.ts";
 export { uploadArquivoPathParamsSchema, uploadArquivoQueryParamsSchema, uploadArquivo201Schema, uploadArquivo400Schema, uploadArquivo404Schema, uploadArquivoMutationRequestSchema, uploadArquivoMutationResponseSchema } from "./uploadArquivoSchema.ts";
+export { usuarioDetailsDTOSchema } from "./usuarioDetailsDTOSchema.ts";
 export { usuarioSummaryDTOSchema } from "./usuarioSummaryDTOSchema.ts";
 export { validateTokenQueryParamsSchema, validateToken200Schema, validateToken400Schema, validateTokenMutationResponseSchema } from "./validateTokenSchema.ts";
