@@ -37,16 +37,16 @@ function GestorAjustes() {
     const token =
         typeof window !== "undefined" ? localStorage.getItem("auth_token") ?? "" : "";
     
-      // Config comum para o Kubb (manda o JWT no header)
-      const authClient = React.useMemo(
+    // Config comum para o Kubb (manda o JWT no header)
+    const authClient = React.useMemo(
         () => ({
           headers: token ? { Authorization: `Bearer ${token}` } : {},
         }),
         [token],
-      );
+    );
     
-      // 2) Busca os dados do estudante
-      const {
+    // 2) Busca os dados do gestor
+    const {
         data,
         isLoading,
         isError,
@@ -57,7 +57,7 @@ function GestorAjustes() {
         query: {
           enabled: !!gestorId && !!token,
         },
-      });
+    });
 
     const [form, setForm] = useState({
         nome: "",
@@ -70,19 +70,19 @@ function GestorAjustes() {
     const [saveError, setSaveError] = React.useState<string | null>(null);
     const [saveSuccess, setSaveSuccess] = React.useState(false);
     
-      // 4) Preenche o formulário quando os dados chegam
-      React.useEffect(() => {
-        if (data) {
-          setForm({
-            nome: data.nome ?? "",
-            telefone: data.telefone ?? "",
-            genero: data.genero ?? "",
-            // já vem como "YYYY-MM-DD", serve direto para <input type="date" />
-            dataNascimento: data.dataNascimento ?? "",
-            cargo: data.cargo ?? "",
-          });
-        }
-      }, [data]);
+    // 4) Preenche o formulário quando os dados chegam
+    React.useEffect(() => {
+    if (data) {
+        setForm({
+        nome: data.nome ?? "",
+        telefone: data.telefone ?? "",
+        genero: data.genero ?? "",
+        // já vem como "YYYY-MM-DD", serve direto para <input type="date" />
+        dataNascimento: data.dataNascimento ?? "",
+        cargo: data.cargo ?? "",
+        });
+    }
+    }, [data]);
 
     // 5) Mutation de atualização
     const updateMutation = useUpdateGestor({
