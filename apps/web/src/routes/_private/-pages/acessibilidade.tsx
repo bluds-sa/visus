@@ -7,9 +7,15 @@ import {
     Switch,
     Typography,
     useTheme,
+    Alert,
+    AlertTitle,
 } from "@mui/material";
 import { useEffect, useState } from "react";
 import { useColorMode } from "../../../theme-toggle";
+import { useScreenReader, useFocusIndicator } from "../../../lib/hooks";
+import { ScreenReaderQuickReference } from "../../../components/ScreenReaderQuickReference";
+import VolumeUpIcon from "@mui/icons-material/VolumeUp";
+import VolumeOffIcon from "@mui/icons-material/VolumeOff";
 
 const LS_KEY = "a11y_settings_v1";
 
@@ -20,6 +26,9 @@ type Settings = {
     bold: boolean;
     highContrast: boolean;
     mode: "light" | "dark";
+    speechRate: number;
+    speechPitch: number;
+    speechVolume: number;
 };
 
 const defaultSettings: Settings = {
@@ -29,6 +38,9 @@ const defaultSettings: Settings = {
     bold: false,
     highContrast: false,
     mode: "light",
+    speechRate: 1,
+    speechPitch: 1,
+    speechVolume: 1,
 };
 
 function applySettings(s: Settings) {
@@ -101,6 +113,23 @@ export default function Acessibilidade() {
         return defaultSettings;
     });
 
+    // Initialize screen reader with current settings
+    const { speak, stop, isSupported } = useScreenReader({
+        enabled: settings.screenReader,
+        rate: settings.speechRate,
+        pitch: settings.speechPitch,
+        volume: settings.speechVolume,
+        lang: 'pt-BR',
+    });
+
+    // Initialize focus indicator
+    useFocusIndicator({
+        enabled: settings.screenReader,
+        showTooltip: true,
+        color: settings.highContrast ? '#4fc3f7' : '#1976d2',
+        width: 3,
+    });
+
     useEffect(() => {
         ensureStyles();
         applySettings(settings);
@@ -133,18 +162,137 @@ export default function Acessibilidade() {
                 Ajuste opções de acessibilidade para melhorar sua experiência.
             </Typography>
 
+            {!isSupported && (
+                <Alert severity="warning" sx={{ mb: 3 }}>
+                    <AlertTitle>Leitor de tela não disponível</AlertTitle>
+                    Seu navegador não suporta síntese de voz. O leitor de tela não funcionará.
+                </Alert>
+            )}
+
             <Stack spacing={3} sx={{ maxWidth: 720 }}>
-                <FormControlLabel
-                    control={
-                        <Switch
-                            checked={settings.screenReader}
-                            onChange={(_, v) =>
-                                setSettings((s) => ({ ...s, screenReader: v }))
-                            }
-                        />
-                    }
-                    label="Ativar modo leitor de tela"
-                />
+                {/* Screen Reader Section */}
+                <Box sx={{ p: 2, border: '1px solid', borderColor: 'divider', borderRadius: 1 }}>
+                    <Typography variant="h6" sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
+                        {settings.screenReader ? <VolumeUpIcon /> : <VolumeOffIcon />}
+                        Leitor de Tela (TalkBack)
+                    </Typography>
+                    
+                    <FormControlLabel
+                        control={
+                            <Switch
+                                checked={settings.screenReader}
+                                onChange={(_, v) => {
+                                    setSettings((s) => ({ ...s, screenReader: v }));
+                                    if (v) {
+                                        speak('Leitor de tela ativado');
+                                    } else {
+                                        stop();
+                                    }
+                                }}
+                                disabled={!isSupported}
+                            />
+                        }
+                        label="Ativar modo leitor de tela"
+                    />
+
+                    {settings.screenReader && (
+                        <Box sx={{ mt: 2, pl: 2, borderLeft: '3px solid', borderColor: 'primary.main' }}>
+                            <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                                Atalhos de teclado:
+                            </Typography>
+                            <Typography variant="body2" component="div" sx={{ mb: 1 }}>
+                                • <strong>Ctrl+Shift+S</strong>: Parar leitura
+                            </Typography>
+                            <Typography variant="body2" component="div" sx={{ mb: 1 }}>
+                                • <strong>Ctrl+Shift+R</strong>: Ler elemento atual
+                            </Typography>
+                            <Typography variant="body2" component="div" sx={{ mb: 2 }}>
+                                • <strong>Ctrl+Shift+H</strong>: Navegar para próximo título
+                            </Typography>
+
+                            <Box sx={{ mt: 3 }}>
+                                <Typography gutterBottom>
+                                    Velocidade da fala: {settings.speechRate.toFixed(1)}x
+                                </Typography>
+                                <Slider
+                                    value={settings.speechRate}
+                                    min={0.5}
+                                    max={2}
+                                    step={0.1}
+                                    onChange={(_, v) =>
+                                        setSettings((s) => ({
+                                            ...s,
+                                            speechRate: v as number,
+                                        }))
+                                    }
+                                    aria-label="Velocidade da fala"
+                                    sx={{ width: 360 }}
+                                />
+                            </Box>
+
+                            <Box sx={{ mt: 2 }}>
+                                <Typography gutterBottom>
+                                    Tom da voz: {settings.speechPitch.toFixed(1)}
+                                </Typography>
+                                <Slider
+                                    value={settings.speechPitch}
+                                    min={0.5}
+                                    max={2}
+                                    step={0.1}
+                                    onChange={(_, v) =>
+                                        setSettings((s) => ({
+                                            ...s,
+                                            speechPitch: v as number,
+                                        }))
+                                    }
+                                    aria-label="Tom da voz"
+                                    sx={{ width: 360 }}
+                                />
+                            </Box>
+
+                            <Box sx={{ mt: 2 }}>
+                                <Typography gutterBottom>
+                                    Volume: {Math.round(settings.speechVolume * 100)}%
+                                </Typography>
+                                <Slider
+                                    value={settings.speechVolume}
+                                    min={0}
+                                    max={1}
+                                    step={0.1}
+                                    onChange={(_, v) =>
+                                        setSettings((s) => ({
+                                            ...s,
+                                            speechVolume: v as number,
+                                        }))
+                                    }
+                                    aria-label="Volume"
+                                    sx={{ width: 360 }}
+                                />
+                            </Box>
+
+                            <Button
+                                variant="outlined"
+                                size="small"
+                                onClick={() => speak('Este é um teste do leitor de tela. Velocidade, tom e volume configurados.')}
+                                sx={{ mt: 2 }}
+                            >
+                                Testar Voz
+                            </Button>
+                        </Box>
+                    )}
+                </Box>
+
+                {/* Quick Reference Guide */}
+                {settings.screenReader && (
+                    <Box sx={{ p: 2, border: '1px solid', borderColor: 'divider', borderRadius: 1 }}>
+                        <ScreenReaderQuickReference />
+                    </Box>
+                )}
+
+                {/* Visual Settings */}
+                <Typography variant="h6" sx={{ mt: 2 }}>
+                    Configurações Visuais
+                </Typography>
 
                 <Box>
                     <Typography gutterBottom>
@@ -207,15 +355,23 @@ export default function Acessibilidade() {
                     label="Alto contraste"
                 />
 
-                <Box sx={{ display: "flex", gap: 2 }}>
+                <Box sx={{ display: "flex", gap: 2, mt: 2 }}>
                     <Button
                         variant="contained"
                         color="primary"
-                        onClick={() => alert("Configurações aplicadas")}
+                        onClick={() => {
+                            speak("Configurações salvas com sucesso");
+                        }}
                     >
                         Salvar
                     </Button>
-                    <Button variant="outlined" onClick={reset}>
+                    <Button 
+                        variant="outlined" 
+                        onClick={() => {
+                            reset();
+                            speak("Configurações redefinidas para o padrão");
+                        }}
+                    >
                         Redefinir para padrão
                     </Button>
                 </Box>
