@@ -17,7 +17,7 @@ import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router"
 import * as React from "react";
 import { createInstituicao, useCreateInstituicao } from "@visus/api";
 import { authStorage } from "../../../../lib/api/auth";
-import { useAuth } from "../../../../lib/hooks/useAuth";
+import { useAuth } from "../../../../contexts/AuthContext";
 
 export const Route = createFileRoute("/_private/gestor/instituicao/criar")({
     component: NovaInstituicaoPage,
@@ -174,9 +174,13 @@ function NovaInstituicaoPage() {
                 // Atualiza os dados do usuário para incluir a instituição
                 await refreshUser();
 
-                // Aguarda um momento para o usuário ver a mensagem
+                // Aguarda um momento para o usuário ver a mensagem e então navega
                 setTimeout(() => {
-                    router.navigate({ to: "/gestor/instituicao" });
+                    // Navega para a página de instituição e força reload
+                    router.navigate({ to: "/gestor/instituicao" }).then(() => {
+                        // Força o reload da página para atualizar todos os componentes
+                        window.location.reload();
+                    });
                 }, 1500);
             } catch (error: any) {
                 console.error("Erro ao criar instituição:", error);

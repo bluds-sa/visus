@@ -247,8 +247,11 @@ export default function GestorDisciplinas() {
   // -----------------------------
   // Map API data → local shapes
   // -----------------------------
-  const disciplinasApi: DisciplinaLocal[] = (disciplinasQuery?.data ?? []).map(
-    (d: any) => ({
+  const disciplinasApi: DisciplinaLocal[] = useMemo(() => {
+    const data = disciplinasQuery?.data;
+    if (!data || !Array.isArray(data)) return [];
+    
+    return data.map((d: any) => ({
       id: d.id,
       nome: d.nome,
       descricao: d.descricao,
@@ -260,8 +263,8 @@ export default function GestorDisciplinas() {
       idInstituicao: d.idInstituicao ?? instituicaoId ?? null,
       totalAlunos:
         d.totalAlunos ?? (d.estudantes ? d.estudantes.length : 0) ?? 0,
-    }),
-  );
+    }));
+  }, [disciplinasQuery?.data, instituicaoId]);
 
   // 🔥 usuariosApi: usa /usuarios + filtra pela instituição do gestor
   const usuariosApi: UsuarioInstituicao[] = useMemo(() => {
