@@ -217,16 +217,54 @@ export function useScreenReader(options: ScreenReaderOptions) {
         return;
       }
 
-      // Ctrl+Shift+H to read heading
+      // Ctrl+Shift+H to navigate to next heading
       if (event.ctrlKey && event.shiftKey && event.key === 'H') {
         event.preventDefault();
         const headings = Array.from(document.querySelectorAll('h1, h2, h3, h4, h5, h6'));
+        
+        // Make all headings focusable
+        headings.forEach(h => {
+          if (!h.hasAttribute('tabindex')) {
+            h.setAttribute('tabindex', '-1');
+          }
+        });
+
         const currentFocus = document.activeElement;
-        const currentIndex = headings.indexOf(currentFocus as Element);
-        const nextHeading = headings[currentIndex + 1];
+        let nextHeading: Element | null = null;
+
+        // Find the next heading after the current focus
+        if (currentFocus) {
+          const currentRect = currentFocus.getBoundingClientRect();
+          
+          // Find headings that come after the current element in document order
+          for (const heading of headings) {
+            const headingRect = heading.getBoundingClientRect();
+            
+            // Check if heading comes after current focus (vertically or by DOM order)
+            if (headingRect.top > currentRect.top || 
+                (headingRect.top === currentRect.top && headingRect.left > currentRect.left)) {
+              nextHeading = heading;
+              break;
+            }
+          }
+          
+          // If no heading found after, try from the beginning
+          if (!nextHeading && headings.length > 0) {
+            const currentIndex = headings.indexOf(currentFocus as Element);
+            if (currentIndex >= 0 && currentIndex < headings.length - 1) {
+              nextHeading = headings[currentIndex + 1];
+            }
+          }
+        }
+        
+        // If still no heading found, use the first one
+        if (!nextHeading && headings.length > 0) {
+          nextHeading = headings[0];
+        }
         
         if (nextHeading instanceof HTMLElement) {
           nextHeading.focus();
+          nextHeading.scrollIntoView({ behavior: 'smooth', block: 'center' });
           announceElement(nextHeading);
         } else {
           speak('Nenhum próximo título encontrado');
@@ -255,6 +293,29 @@ export function useScreenReader(options: ScreenReaderOptions) {
       return;
     }
 
+    // Make all headings focusable for keyboard navigation
+    const makeHeadingsFocusable = () => {
+      const headings = document.querySelectorAll('h1, h2, h3, h4, h5, h6');
+      headings.forEach(heading => {
+        if (!heading.hasAttribute('tabindex')) {
+          heading.setAttribute('tabindex', '-1');
+        }
+      });
+    };
+
+    // Initial setup
+    makeHeadingsFocusable();
+
+    // Watch for new headings added dynamically
+    const observer = new MutationObserver(() => {
+      makeHeadingsFocusable();
+    });
+
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+    });
+
     // Add event listeners
     document.addEventListener('focus', handleFocus, true);
     document.addEventListener('click', handleClick, true);
@@ -264,6 +325,7 @@ export function useScreenReader(options: ScreenReaderOptions) {
     speak('Leitor de tela ativado. Use Ctrl+Shift+S para parar, Ctrl+Shift+R para ler elemento atual, Ctrl+Shift+H para próximo título');
 
     return () => {
+      observer.disconnect();
       document.removeEventListener('focus', handleFocus, true);
       document.removeEventListener('click', handleClick, true);
       document.removeEventListener('keydown', handleKeyDown, true);

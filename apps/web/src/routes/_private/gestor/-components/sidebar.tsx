@@ -106,25 +106,35 @@ export function GestorSidebar() {
                         <Box
                             component={Link}
                             to={item.to}
+                            aria-label={item.label}
+                            role="button"
                             sx={{
                                 display: "flex",
                                 alignItems: "center",
                                 textDecoration: "none",
                                 color: "text.secondary",
                                 mb: 1,
-                                px: expanded ? 2 : 0,
+                                px: expanded ? 2 : 1,
+                                py: 1.5,
+                                borderRadius: 2,
+                                cursor: "pointer",
                                 "&:hover": {
                                     color: "primary.main",
                                     bgcolor: "action.hover",
                                 },
+                                "&:focus": {
+                                    outline: "2px solid",
+                                    outlineColor: "primary.main",
+                                    outlineOffset: "2px",
+                                },
                                 transition: "all 0.3s",
                             }}
                         >
-                            <IconButton color="inherit" size="large">
+                            <Box sx={{ fontSize: 28, display: "flex", alignItems: "center" }}>
                                 {item.icon}
-                            </IconButton>
+                            </Box>
                             {expanded && (
-                                <Typography variant="body2" sx={{ ml: 1 }}>
+                                <Typography variant="body2" sx={{ ml: 1 }} aria-hidden="true">
                                     {item.label}
                                 </Typography>
                             )}
@@ -136,13 +146,40 @@ export function GestorSidebar() {
             {/* Menu inferior */}
             {bottom.map((item, idx) => (
                 <Tooltip key={item.label} title={item.label} placement="right">
-                    <IconButton
-                        color={item.color ? undefined : "primary"}
-                        sx={{ color: item.color }}
-                        onClick={item.onClick ? item.onClick : () => navigate({ to: item.to })}
+                    <Box
+                        component={item.onClick ? "button" : Link}
+                        to={item.to}
+                        onClick={item.onClick}
+                        aria-label={item.label}
+                        sx={{
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            width: 48,
+                            height: 48,
+                            borderRadius: 2,
+                            border: "none",
+                            bgcolor: "transparent",
+                            color: item.color || "primary.main",
+                            cursor: "pointer",
+                            textDecoration: "none",
+                            mb: idx < bottom.length - 1 ? 1 : 0,
+                            "&:hover": {
+                                bgcolor: "action.hover",
+                                transform: "scale(1.1)",
+                                transition: "all 0.2s ease",
+                            },
+                            "&:focus": {
+                                outline: "2px solid",
+                                outlineColor: "primary.main",
+                                outlineOffset: "2px",
+                            },
+                        }}
                     >
-                        {item.icon}
-                    </IconButton>
+                        <Box sx={{ fontSize: 28 }}>
+                            {item.icon}
+                        </Box>
+                    </Box>
                 </Tooltip>
             ))}
         </Box>
