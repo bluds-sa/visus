@@ -34,11 +34,6 @@ export function EducadorSidebar() {
             to: "/educador/disciplinas",
         },
         {
-            icon: <CreateNewFolderIcon />,
-            label: "Publicar",
-            to: "/educador/publicar",
-        },
-        {
             icon: <EditNoteIcon />,
             label: "Atividades",
             to: "/educador/atividades",
