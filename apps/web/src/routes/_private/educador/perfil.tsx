@@ -8,6 +8,8 @@ import { useAuth } from "../../../contexts/AuthContext";
 import { useGetEducador } from "../../../../../../packages/api/src/react-query/EducadoresController/useGetEducador";
 import { useUpdateEducador } from "../../../../../../packages/api/src/react-query/EducadoresController/useUpdateEducador";
 import { number } from "zod/v4";
+import { useAdicionarFormacao } from "../../../../../../packages/api/src/react-query/EducadoresController/useAdicionarFormacao";
+import { useRemoverFormacao } from "../../../../../../packages/api/src/react-query/EducadoresController/useRemoverFormacao";
 
 export const Route = createFileRoute("/_private/educador/perfil")({
     component: EducadorAjustes,
@@ -89,6 +91,7 @@ function EducadorAjustes() {
 
             setFormacoes(
                 data.formacaoAcademica?.map(f => ({
+                    id: f.id,
                     titulo: f.titulo ?? "",
                     instituicao: f.instituicao ?? "",
                     dataInicio: f.dataInicio ?? "",
@@ -101,6 +104,14 @@ function EducadorAjustes() {
 
     // 5) Mutation de atualização
     const updateMutation = useUpdateEducador({
+        client: authClient,
+    });
+
+    const addFormacaoMutation = useAdicionarFormacao({
+        client: authClient,
+    });
+
+    const removeFormacaoMutation = useRemoverFormacao({
         client: authClient,
     });
 
@@ -131,45 +142,75 @@ function EducadorAjustes() {
         ]);
     };
 
-    const removeFormacao = (index: number) => {
-        setFormacoes((prev) => prev.filter((_, i) => i !== index));
+    const removeFormacao = async (index: number) => {
+        const formacaoToRemove = formacoes[index];
+
+        console.log(formacaoToRemove.id)
+
+        if (formacaoToRemove.id) {
+            setSaveError(null);
+            setSaveSuccess(false);
+
+            try {
+                await removeFormacaoMutation.mutateAsync({
+                    id: educadorId!,
+                    formacaoId: formacaoToRemove.id
+                });
+
+                setFormacoes((prev) => prev.filter((_, i) => i !== index));
+
+                setSaveSuccess(true);
+                refetch();
+            } catch (e) {
+                console.error(e);
+                setSaveError("Falha ao excluir formação. Tente novamente");
+            }
+        } else {
+            setFormacoes((prev) => prev.filter((_, i) => i !== index));
+        }
     };
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        if(!educadorId) return;
+        if (!educadorId) return;
 
-        await refreshUser();
-
-        const trimmedForm = {
-            nome: form.nome.trim(),
-            matricula: form.matricula.trim(),
-            titulo: form.titulo.trim(),
-        };
-
-        const payload = { ...trimmedForm};
-        
         setSaveError(null);
         setSaveSuccess(false);
 
         try {
+            const trimmedForm = {
+                nome: form.nome.trim(),
+                matricula: form.matricula.trim(),
+                titulo: form.titulo.trim(),
+            };
+            
             await updateMutation.mutateAsync({
-                id: educadorId, 
-                data: payload
-            })
+                id: educadorId,
+                data: trimmedForm
+            });
+
+            const newFormacoes = formacoes.filter(f => !f.id);
+
+            if (newFormacoes.length > 0) {
+                await Promise.all(newFormacoes.map(f => 
+                    addFormacaoMutation.mutateAsync({
+                        id: educadorId,
+                        data: {
+                            titulo: f.titulo,
+                            instituicao: f.instituicao,
+                            dataInicio: f.dataInicio,
+                            dataConclusao: f.dataConclusao,
+                            descricao: f.descricao
+                        }
+                    })
+                ));
+            }
 
             setSaveSuccess(true);
-
-            setTimeout(() => {
-                // Navega para a página de instituição e força reload
-                router.navigate({ to: "/educador/perfil" }).then(() => {
-                    // Força o reload da página para atualizar todos os componentes
-                    window.location.reload();
-                });
-            }, 1500);
-        } catch(e) {
-            console.error(e);
-            setSaveError("Não foi possível salvar as alterações. Tente novamente.");
+            refetch();
+        } catch (err) {
+            console.error(err);
+            setSaveError("Erro ao salvar dados.");
         }
     };
 
