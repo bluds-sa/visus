@@ -1,5 +1,6 @@
 import * as React from "react";
 import {
+    Alert,
     Box,
     Button,
     FormControl,
@@ -120,7 +121,7 @@ function GestorAjustes() {
                 id: gestorId,
                 data: payload,
             });
-            
+
             setSaveSuccess(true);
 
             setTimeout(() => {
@@ -141,6 +142,7 @@ function GestorAjustes() {
             <Typography variant="h4" sx={{ mb: 2 }}>
                 Dados do perfil
             </Typography>
+            
             <Box
                 component="form"
                 onSubmit={handleSubmit}
@@ -151,6 +153,26 @@ function GestorAjustes() {
                     maxWidth: 600,
                 }}
             >
+                {isLoading && <Typography>Carregando dados…</Typography>}
+            
+                {isError && (
+                <Alert severity="error" sx={{ mb: 2 }}>
+                    Erro ao carregar os dados do estudante.
+                </Alert>
+                )}
+        
+                {saveError && (
+                <Alert severity="error" sx={{ mb: 2 }}>
+                    {saveError}
+                </Alert>
+                )}
+        
+                {saveSuccess && (
+                <Alert severity="success" sx={{ mb: 2 }}>
+                    Dados atualizados com sucesso.
+                </Alert>
+                )}
+
                 <TextField
                     label="Nome"
                     name="nome"
