@@ -4,7 +4,7 @@ import HomeIcon from "@mui/icons-material/Home";
 import LibraryBooksIcon from "@mui/icons-material/LibraryBooks";
 import LogoutIcon from "@mui/icons-material/Logout";
 import SettingsAccessibilityIcon from "@mui/icons-material/SettingsAccessibility";
-import { Box, IconButton, Tooltip, Typography } from "@mui/material";
+import { Box, Tooltip, Typography } from "@mui/material";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useAuth } from "../../../../contexts/AuthContext";
 
@@ -82,6 +82,8 @@ export function EstudanteSidebar() {
                     <Box
                         component={Link}
                         to={item.to}
+                        aria-label={item.label}
+                        role="button"
                         sx={{
                             display: "flex",
                             flexDirection: "column",
@@ -91,28 +93,31 @@ export function EstudanteSidebar() {
                             mb: 2,
                             borderRadius: 2,
                             px: 1,
-                            py: 0.5,
+                            py: 1.5,
+                            cursor: "pointer",
                             "&:hover": {
                                 color: "primary.main",
                                 bgcolor: "action.hover",
                                 transform: "translateY(-2px)",
                                 transition: "all 0.2s ease",
                             },
+                            "&:focus": {
+                                outline: "2px solid",
+                                outlineColor: "primary.main",
+                                outlineOffset: "2px",
+                            },
                         }}
                     >
-                        <IconButton
-                            color="inherit"
-                            size="large"
-                            sx={{ transition: "color 0.2s ease" }}
-                        >
+                        <Box sx={{ fontSize: 28, mb: 0.5 }}>
                             {item.icon}
-                        </IconButton>
+                        </Box>
                         <Typography
                             variant="caption"
                             sx={{
                                 fontSize: "0.7rem",
                                 fontWeight: 500,
                             }}
+                            aria-hidden="true"
                         >
                             {item.label}
                         </Typography>
@@ -125,13 +130,40 @@ export function EstudanteSidebar() {
             {/* Menu inferior */}
             {bottom.map((item, idx) => (
                 <Tooltip key={item.label} title={item.label} placement="right">
-                    <IconButton
-                        color={item.color ? undefined : "primary"}
-                        sx={{ color: item.color }}
-                        onClick={item.onClick ? item.onClick : () => navigate({ to: item.to })}
+                    <Box
+                        component={item.onClick ? "button" : Link}
+                        to={item.to}
+                        onClick={item.onClick}
+                        aria-label={item.label}
+                        sx={{
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            width: 48,
+                            height: 48,
+                            borderRadius: 2,
+                            border: "none",
+                            bgcolor: "transparent",
+                            color: item.color || "primary.main",
+                            cursor: "pointer",
+                            textDecoration: "none",
+                            mb: idx < bottom.length - 1 ? 1 : 0,
+                            "&:hover": {
+                                bgcolor: "action.hover",
+                                transform: "scale(1.1)",
+                                transition: "all 0.2s ease",
+                            },
+                            "&:focus": {
+                                outline: "2px solid",
+                                outlineColor: "primary.main",
+                                outlineOffset: "2px",
+                            },
+                        }}
                     >
-                        {item.icon}
-                    </IconButton>
+                        <Box sx={{ fontSize: 28 }}>
+                            {item.icon}
+                        </Box>
+                    </Box>
                 </Tooltip>
             ))}
         </Box>
