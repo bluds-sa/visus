@@ -27,6 +27,7 @@ import {
 } from "@mui/material";
 import { createFileRoute } from "@tanstack/react-router";
 import React, { useState } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
 
 // Auth
 import { useAuth } from "../../../../contexts/AuthContext";
@@ -42,6 +43,10 @@ import {
   useGetPublicacoes,
   useCreatePublicacao,
   useDeletePublicacao,
+  // ❌ NÃO usamos mais os hooks de tarefas do Kubb:
+  // useGetTarefasByDisciplina,
+  // useCreateTarefa,
+  // useRemoveTarefa,
 } from "@visus/api";
 
 export const Route = createFileRoute(
@@ -54,16 +59,6 @@ export const Route = createFileRoute(
 // Em dev, Vite expõe import.meta.env.VITE_API_URL. Se não tiver, cai em http://localhost:8080
 const API_BASE_URL =
   import.meta.env.VITE_API_URL ?? "http://localhost:8080";
-
-// MOCK TAREFAS (ainda fake só pra layout)
-const mockTarefas = [
-  {
-    id: "t1",
-    titulo: "Lista de Exercícios 01",
-    prazo: "2025-02-10",
-    status: "Aberta",
-  },
-];
 
 // Tipos (pra facilitar)
 interface Estudante {
@@ -108,6 +103,17 @@ interface Publicacao {
     matricula: string;
     titulo: string;
   };
+}
+
+interface Tarefa {
+  id: number;
+  titulo: string;
+  resumoConteudo?: string;
+  dataCriacao?: string;
+  dataExpiracao?: string;
+  valorTotal?: number;
+  educadorResponsavel?: string;
+  disciplinaId: number;
 }
 
 // Helpers --------------------------------------------------
@@ -191,6 +197,12 @@ function EducadorDisciplinaEspecificaPage() {
   const [pubConteudo, setPubConteudo] = useState("");
   const [pubError, setPubError] = useState<string | null>(null);
 
+  // Estado das atividades (tarefas)
+  const [taskTitulo, setTaskTitulo] = useState("");
+  const [taskDescricao, setTaskDescricao] = useState("");
+  const [taskPrazo, setTaskPrazo] = useState(""); // yyyy-MM-dd
+  const [taskError, setTaskError] = useState<string | null>(null);
+
   const acceptTypes =
     "image/*,application/pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt";
 
@@ -220,6 +232,14 @@ function EducadorDisciplinaEspecificaPage() {
     setArqFiles([]);
     setOpenArq(false);
     setUploadError(null);
+  };
+
+  const closeTaskDialog = () => {
+    setTaskTitulo("");
+    setTaskDescricao("");
+    setTaskPrazo("");
+    setTaskError(null);
+    setOpenTask(false);
   };
 
   // ---------------------------------------------
@@ -254,13 +274,11 @@ function EducadorDisciplinaEspecificaPage() {
 
         const formData = new FormData();
 
-        // data.arquivo vem do mutateAsync({ data: { arquivo: file } })
         const file = (data as any)?.arquivo as File | Blob | null | undefined;
         if (!file) {
           throw new Error("Nenhum arquivo informado para upload.");
         }
 
-        // campo "arquivo" como File, igual ao Postman
         formData.append("arquivo", file as Blob);
 
         const searchParams = new URLSearchParams();
@@ -277,7 +295,6 @@ function EducadorDisciplinaEspecificaPage() {
         const response = await fetch(url, {
           method: "POST",
           headers: {
-            // NÃO seta Content-Type manualmente, o browser cuida do boundary
             Authorization: `Bearer ${token}`,
           },
           body: formData,
@@ -333,9 +350,6 @@ function EducadorDisciplinaEspecificaPage() {
         return;
       }
 
-      // Para cada arquivo:
-      // POST /arquivos/upload/{disciplinaId}?descricao={file.name}&usuarioId={usuarioId}
-      // Body multipart: campo "arquivo" com o file
       for (const file of arqFiles) {
         await uploadArquivoMutation.mutateAsync({
           disciplinaId: disciplinaIdNumber,
@@ -349,10 +363,8 @@ function EducadorDisciplinaEspecificaPage() {
         });
       }
 
-      // refresh da listagem de arquivos
       await arquivosQuery.refetch();
 
-      // limpa e fecha
       setArqFiles([]);
       setOpenArq(false);
       setUploadError(null);
@@ -384,7 +396,7 @@ function EducadorDisciplinaEspecificaPage() {
         arquivoId,
         params: {
           usuarioId: Number(usuarioId),
-          isEducador: true, // educador pode deletar arquivos da disciplina
+          isEducador: true,
         },
       });
 
@@ -468,11 +480,6 @@ function EducadorDisciplinaEspecificaPage() {
     client: authClientConfig,
   });
 
-  /**
-   * Cria a publicação:
-   * 1) (Opcional) faz upload do anexo em /arquivos/upload/{disciplinaId}
-   * 2) Salva a publicação em /publicacoes com caminhoAnexo = "/arquivos/download/{arquivoId}"
-   */
   const handleCreatePublicacao = async () => {
     try {
       setPubError(null);
@@ -500,7 +507,6 @@ function EducadorDisciplinaEspecificaPage() {
 
       let caminhoAnexo: string | undefined;
 
-      // Se existir arquivo, primeiro fazemos o upload real em /arquivos/upload/{disciplinaId}
       if (pubFile) {
         const formData = new FormData();
         formData.append("arquivo", pubFile);
@@ -540,11 +546,9 @@ function EducadorDisciplinaEspecificaPage() {
           throw new Error("Upload de anexo não retornou o ID do arquivo.");
         }
 
-        // caminhoAnexo SEMPRE será o endpoint de download
         caminhoAnexo = `/arquivos/download/${arquivoId}`;
       }
 
-      // Agora criamos a Publicação em /publicacoes com o caminhoAnexo correto
       await createPublicacaoMutation.mutateAsync({
         data: {
           titulo: tituloFinal,
@@ -566,9 +570,6 @@ function EducadorDisciplinaEspecificaPage() {
     }
   };
 
-  /**
-   * Exclui publicação – DELETE /publicacoes/{id}
-   */
   const handleDeletePublicacao = async (publicacaoId: number) => {
     try {
       setPubError(null);
@@ -589,7 +590,7 @@ function EducadorDisciplinaEspecificaPage() {
   };
 
   /**
-   * Abre o anexo com AUTH (Bearer) – evita 403 de Spring Security
+   * Abre o anexo com AUTH (Bearer)
    */
   const handleOpenAnexo = async (caminhoAnexo?: string | null) => {
     try {
@@ -613,7 +614,6 @@ function EducadorDisciplinaEspecificaPage() {
 
       let url: string;
       if (/^https?:\/\//i.test(trimmed)) {
-        // já é uma URL absoluta
         url = trimmed;
       } else {
         const base = API_BASE_URL.replace(/\/+$/, "");
@@ -639,7 +639,6 @@ function EducadorDisciplinaEspecificaPage() {
 
       const win = window.open(blobUrl, "_blank", "noopener,noreferrer");
       if (!win) {
-        // fallback se o navegador bloquear pop-up
         const link = document.createElement("a");
         link.href = blobUrl;
         link.download = "anexo";
@@ -730,7 +729,6 @@ function EducadorDisciplinaEspecificaPage() {
         return;
       }
 
-      // 1) Garantir que temos a lista de usuários da instituição via React Query (Kubb)
       let lista: UsuarioInstituicao[] = [];
 
       if (!usuariosQuery.data) {
@@ -750,7 +748,6 @@ function EducadorDisciplinaEspecificaPage() {
         return;
       }
 
-      // 2) Encontrar usuário com o e-mail digitado
       const encontrado = lista.find(
         (u) => u.email && u.email.toLowerCase() === email,
       );
@@ -760,7 +757,6 @@ function EducadorDisciplinaEspecificaPage() {
         return;
       }
 
-      // 3) Validar se é Estudante
       if (!isEstudanteRole(encontrado.funcao)) {
         setAddStudentError(
           "O usuário encontrado não é um Estudante. Só é possível vincular estudantes à disciplina.",
@@ -768,7 +764,6 @@ function EducadorDisciplinaEspecificaPage() {
         return;
       }
 
-      // 4) Vincular estudante na disciplina (POST /disciplinas/{id}/estudantes via Kubb)
       await addEstudanteMutation.mutateAsync({
         id: disciplinaIdNumber,
         params: {
@@ -776,7 +771,6 @@ function EducadorDisciplinaEspecificaPage() {
         },
       });
 
-      // 5) Refrescar lista de estudantes da disciplina e fechar formulário
       await estudantesQuery.refetch();
       limparFormEstudante();
       setOpenStudent(false);
@@ -790,6 +784,185 @@ function EducadorDisciplinaEspecificaPage() {
   };
 
   const isSavingStudent = addEstudanteMutation.isPending;
+
+  // ---------------------------------------------
+  // TAREFAS / ATIVIDADES – /tarefas/disciplina/{disciplinaId}
+  // (fetch com Bearer token na mão)
+  // ---------------------------------------------
+
+  const tarefasQuery = useQuery<Tarefa[]>({
+    queryKey: ["tarefas", disciplinaIdNumber],
+    enabled: hasDisciplinaId && !!token,
+    queryFn: async () => {
+      if (!token) {
+        throw new Error("Sessão expirada. Faça login novamente.");
+      }
+      if (!hasDisciplinaId) {
+        throw new Error("Disciplina inválida.");
+      }
+
+      const base = API_BASE_URL.replace(/\/+$/, "");
+      const url = `${base}/tarefas/disciplina/${disciplinaIdNumber}`;
+
+      const res = await fetch(url, {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: "application/json",
+        },
+      });
+
+      if (!res.ok) {
+        const text = await res.text().catch(() => "");
+        throw new Error(
+          text || `Erro ao carregar atividades (status ${res.status}).`,
+        );
+      }
+
+      return (await res.json()) as Tarefa[];
+    },
+  });
+
+  const tarefas = tarefasQuery.data ?? [];
+
+  const createTarefaMutation = useMutation({
+    mutationFn: async (payload: {
+      titulo: string;
+      conteudo: string;
+      disciplinaId: number;
+      autorId: number;
+      dataExpiracao?: string;
+      valorTotal?: number;
+      permitirArquivoResposta?: boolean;
+    }) => {
+      if (!token) {
+        throw new Error("Sessão expirada. Faça login novamente.");
+      }
+
+      const base = API_BASE_URL.replace(/\/+$/, "");
+      const url = `${base}/tarefas`;
+
+      const res = await fetch(url, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify(payload),
+      });
+
+      if (!res.ok) {
+        const text = await res.text().catch(() => "");
+        throw new Error(
+          text || `Erro ao criar atividade (status ${res.status}).`,
+        );
+      }
+
+      return res.json();
+    },
+    onSuccess: () => {
+      tarefasQuery.refetch();
+    },
+  });
+
+  const removeTarefaMutation = useMutation({
+    mutationFn: async (tarefaId: number) => {
+      if (!token) {
+        throw new Error("Sessão expirada. Faça login novamente.");
+      }
+
+      const base = API_BASE_URL.replace(/\/+$/, "");
+      const url = `${base}/tarefas/${tarefaId}`;
+
+      const res = await fetch(url, {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (!res.ok) {
+        const text = await res.text().catch(() => "");
+        throw new Error(
+          text || `Erro ao excluir atividade (status ${res.status}).`,
+        );
+      }
+    },
+    onSuccess: () => {
+      tarefasQuery.refetch();
+    },
+  });
+
+  const handleCreateTarefa = async () => {
+    try {
+      setTaskError(null);
+
+      if (!token) {
+        setTaskError("Sessão expirada. Faça login novamente.");
+        return;
+      }
+
+      if (!hasDisciplinaId) {
+        setTaskError(
+          "Disciplina inválida (ID na URL está incorreto ou ausente).",
+        );
+        return;
+      }
+
+      const autorId = getUsuarioIdFromUser(user as any);
+      if (!autorId) {
+        setTaskError("Não foi possível identificar o educador logado.");
+        return;
+      }
+
+      const titulo = taskTitulo.trim();
+      if (!titulo) {
+        setTaskError("Informe o título da atividade.");
+        return;
+      }
+
+      const conteudo = taskDescricao.trim();
+      const dataExpiracao = taskPrazo
+        ? `${taskPrazo}T23:59:59`
+        : undefined;
+
+      await createTarefaMutation.mutateAsync({
+        titulo,
+        conteudo,
+        disciplinaId: disciplinaIdNumber,
+        autorId,
+        dataExpiracao,
+        valorTotal: 10,
+        permitirArquivoResposta: true,
+      });
+
+      closeTaskDialog();
+    } catch (error: any) {
+      console.error("Erro ao criar atividade:", error);
+      setTaskError(
+        error?.message ?? "Erro ao criar atividade. Tente novamente.",
+      );
+    }
+  };
+
+  const handleDeleteTarefa = async (tarefaId: number) => {
+    try {
+      setTaskError(null);
+
+      if (!token) {
+        setTaskError("Sessão expirada. Faça login novamente.");
+        return;
+      }
+
+      await removeTarefaMutation.mutateAsync(tarefaId);
+    } catch (error: any) {
+      console.error("Erro ao excluir atividade:", error);
+      setTaskError(
+        error?.message ?? "Erro ao excluir atividade. Tente novamente.",
+      );
+    }
+  };
 
   // RENDER -------------------------------------------------
 
@@ -848,7 +1021,7 @@ function EducadorDisciplinaEspecificaPage() {
         )}
       </Box>
 
-      {/* PUBLICAÇÕES – INTEGRAÇÃO REAL */}
+      {/* PUBLICAÇÕES */}
       {tab === 0 && (
         <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
           {publicacoesQuery.isLoading && hasDisciplinaId && (
@@ -891,8 +1064,7 @@ function EducadorDisciplinaEspecificaPage() {
               <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
                 {publicacoes.map((p) => {
                   const fileName =
-                    p.caminhoAnexo?.split(/[\\/]/).pop() ||
-                    "Abrir anexo";
+                    p.caminhoAnexo?.split(/[\\/]/).pop() || "Abrir anexo";
 
                   return (
                     <Card key={p.id}>
@@ -936,9 +1108,7 @@ function EducadorDisciplinaEspecificaPage() {
                               size="small"
                               variant="outlined"
                               startIcon={<AttachFileIcon />}
-                              onClick={() =>
-                                handleOpenAnexo(p.caminhoAnexo)
-                              }
+                              onClick={() => handleOpenAnexo(p.caminhoAnexo)}
                             >
                               {fileName}
                             </Button>
@@ -953,7 +1123,7 @@ function EducadorDisciplinaEspecificaPage() {
         </Box>
       )}
 
-      {/* ARQUIVOS – INTEGRAÇÃO REAL */}
+      {/* ARQUIVOS */}
       {tab === 1 && (
         <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
           {arquivosQuery.isLoading && hasDisciplinaId && (
@@ -1050,7 +1220,7 @@ function EducadorDisciplinaEspecificaPage() {
         </Box>
       )}
 
-      {/* ESTUDANTES – INTEGRAÇÃO REAL */}
+      {/* ESTUDANTES */}
       {tab === 2 && (
         <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
           {estudantesQuery.isLoading && hasDisciplinaId && (
@@ -1108,20 +1278,102 @@ function EducadorDisciplinaEspecificaPage() {
         </Box>
       )}
 
-      {/* TAREFAS (mock) */}
+      {/* ATIVIDADES (TAREFAS) */}
       {tab === 3 && (
         <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
-          {mockTarefas.map((t) => (
-            <Card key={t.id}>
-              <CardHeader
-                title={t.titulo}
-                subheader={`Prazo: ${new Date(
-                  t.prazo,
-                ).toLocaleDateString()}`}
-                action={<Chip label={t.status} color="primary" />}
-              />
-            </Card>
-          ))}
+          {tarefasQuery.isLoading && hasDisciplinaId && (
+            <Box sx={{ display: "flex", justifyContent: "center", mt: 2 }}>
+              <CircularProgress size={28} />
+            </Box>
+          )}
+
+          {tarefasQuery.isError &&
+            hasDisciplinaId &&
+            !tarefasQuery.isLoading && (
+              <Alert severity="error">
+                Erro ao carregar atividades desta disciplina.
+              </Alert>
+            )}
+
+          {taskError && (
+            <Alert
+              severity="error"
+              onClose={() => setTaskError(null)}
+              sx={{ mb: 1 }}
+            >
+              {taskError}
+            </Alert>
+          )}
+
+          {hasDisciplinaId &&
+            !tarefasQuery.isLoading &&
+            !tarefasQuery.isError &&
+            tarefas.length === 0 && (
+              <Typography color="text.secondary">
+                Nenhuma atividade criada para esta disciplina.
+              </Typography>
+            )}
+
+          {hasDisciplinaId &&
+            !tarefasQuery.isLoading &&
+            !tarefasQuery.isError &&
+            tarefas.length > 0 && (
+              <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+                {tarefas.map((t) => {
+                  const expiracao = t.dataExpiracao
+                    ? new Date(t.dataExpiracao)
+                    : null;
+                  const agora = new Date();
+                  const status =
+                    expiracao && expiracao < agora ? "Encerrada" : "Aberta";
+
+                  return (
+                    <Card key={t.id}>
+                      <CardHeader
+                        title={t.titulo}
+                        subheader={`Prazo: ${
+                          expiracao
+                            ? expiracao.toLocaleDateString()
+                            : "Sem prazo"
+                        } • Valor: ${
+                          t.valorTotal != null
+                            ? t.valorTotal.toLocaleString("pt-BR", {
+                                maximumFractionDigits: 2,
+                              })
+                            : "-"
+                        } pts`}
+                        action={
+                          <IconButton
+                            aria-label="Excluir atividade"
+                            onClick={() => handleDeleteTarefa(t.id)}
+                            disabled={removeTarefaMutation.isPending}
+                          >
+                            <DeleteIcon />
+                          </IconButton>
+                        }
+                      />
+                      <CardContent
+                        sx={{
+                          display: "flex",
+                          justifyContent: "space-between",
+                          alignItems: "center",
+                          gap: 2,
+                          flexWrap: "wrap",
+                        }}
+                      >
+                        <Typography variant="body2" color="text.secondary">
+                          {t.resumoConteudo || "Sem descrição."}
+                        </Typography>
+                        <Chip
+                          label={status}
+                          color={status === "Aberta" ? "primary" : "default"}
+                        />
+                      </CardContent>
+                    </Card>
+                  );
+                })}
+              </Box>
+            )}
         </Box>
       )}
 
@@ -1303,8 +1555,8 @@ function EducadorDisciplinaEspecificaPage() {
 
           <Typography variant="body2" color="text.secondary">
             Digite o e-mail de um usuário já cadastrado como{" "}
-            <strong>Estudante</strong> na instituição. Ele será vinculado a
-            esta disciplina.
+            <strong>Estudante</strong> na instituição. Ele será vinculado a esta
+            disciplina.
           </Typography>
 
           {addStudentError && (
@@ -1330,10 +1582,10 @@ function EducadorDisciplinaEspecificaPage() {
         </DialogActions>
       </Dialog>
 
-      {/* Nova tarefa */}
+      {/* Nova atividade */}
       <Dialog
         open={openTask}
-        onClose={() => setOpenTask(false)}
+        onClose={closeTaskDialog}
         fullWidth
         maxWidth="sm"
       >
@@ -1346,18 +1598,45 @@ function EducadorDisciplinaEspecificaPage() {
             gap: 2,
           }}
         >
-          <TextField fullWidth placeholder="Título da tarefa" />
-          <TextField fullWidth multiline rows={3} placeholder="Descrição" />
+          <TextField
+            fullWidth
+            label="Título da atividade"
+            value={taskTitulo}
+            onChange={(e) => setTaskTitulo(e.target.value)}
+          />
+          <TextField
+            fullWidth
+            multiline
+            rows={3}
+            label="Descrição"
+            placeholder="Descreva a atividade que os estudantes deverão realizar..."
+            value={taskDescricao}
+            onChange={(e) => setTaskDescricao(e.target.value)}
+          />
           <TextField
             fullWidth
             type="date"
             label="Prazo"
             InputLabelProps={{ shrink: true }}
+            value={taskPrazo}
+            onChange={(e) => setTaskPrazo(e.target.value)}
           />
+
+          {taskError && (
+            <Alert severity="error" sx={{ mt: 1 }}>
+              {taskError}
+            </Alert>
+          )}
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setOpenTask(false)}>Cancelar</Button>
-          <Button variant="contained">Criar</Button>
+          <Button onClick={closeTaskDialog}>Cancelar</Button>
+          <Button
+            variant="contained"
+            disabled={createTarefaMutation.isPending || !hasDisciplinaId}
+            onClick={handleCreateTarefa}
+          >
+            {createTarefaMutation.isPending ? "Criando..." : "Criar"}
+          </Button>
         </DialogActions>
       </Dialog>
     </Box>
