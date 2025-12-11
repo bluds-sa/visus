@@ -84,7 +84,6 @@ function EstudantePerfilPage() {
   // 3) Estados do formulário (apenas campos editáveis no back-end)
   const [form, setForm] = React.useState({
     nome: "",
-    email: "",
     telefone: "",
     genero: "",
     dataNascimento: "",
@@ -98,7 +97,6 @@ function EstudantePerfilPage() {
     if (data) {
       setForm({
         nome: data.nome ?? "",
-        email: data.email ?? "",
         telefone: data.telefone ?? "",
         genero: data.genero ?? "",
         // já vem como "YYYY-MM-DD", serve direto para <input type="date" />
@@ -126,7 +124,6 @@ function EstudantePerfilPage() {
     // Monta o payload conforme EstudanteUpdateDTO
     const payload: EstudanteUpdateDTO = {
       nome: form.nome.trim(),
-      email: form.email.trim(),
       telefone: form.telefone.trim(),
       genero: form.genero as EstudanteUpdateDTO["genero"],
       dataNascimento: form.dataNascimento, // "YYYY-MM-DD" conforme contrato
@@ -206,16 +203,6 @@ function EstudantePerfilPage() {
                       fullWidth
                       value={form.nome}
                       onChange={(e) => handleChangeField("nome", e.target.value)}
-                    />
-                  </Grid>
-
-                  <Grid item xs={12} sm={6}>
-                    <TextField
-                      label="E-mail"
-                      type="email"
-                      fullWidth
-                      value={form.email}
-                      onChange={(e) => handleChangeField("email", e.target.value)}
                     />
                   </Grid>
 
