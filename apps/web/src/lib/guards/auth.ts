@@ -35,6 +35,10 @@ export function redirectIfAuthenticated() {
     const roles = user.roles || [];
     
     if (roles.includes('GESTOR')) {
+      // Check if gestor has an institution
+      if (!user.instituicao) {
+        throw redirect({ to: '/gestor/instituicao/criar' });
+      }
       throw redirect({ to: '/gestor' });
     } else if (roles.includes('EDUCADOR')) {
       throw redirect({ to: '/educador' });

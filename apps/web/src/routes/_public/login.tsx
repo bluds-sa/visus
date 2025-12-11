@@ -17,9 +17,15 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import * as React from "react";
 import { useAuth } from "../../contexts/AuthContext";
 
-function getDashboardRoute(user?: { roles?: string[] }) {
+function getDashboardRoute(user?: { roles?: string[]; instituicao?: any }) {
   if (!user?.roles) return "/";
-  if (user.roles.includes("GESTOR")) return "/gestor";
+  if (user.roles.includes("GESTOR")) {
+    // If gestor has no institution, redirect to create institution page
+    if (!user.instituicao) {
+      return "/gestor/instituicao/criar";
+    }
+    return "/gestor";
+  }
   if (user.roles.includes("EDUCADOR")) return "/educador";
   if (user.roles.includes("ESTUDANTE")) return "/estudante";
   return "/";

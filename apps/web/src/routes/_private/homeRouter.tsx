@@ -1,5 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
+import { authStorage } from "../../lib/api/auth";
 
 export const Route = createFileRoute("/_private/homeRouter")({
     component: HomeRedirect,
@@ -12,6 +13,7 @@ function HomeRedirect() {
 
     useEffect(() => {
         const currentRole = localStorage.getItem("role") || "ESTUDANTE";
+        const user = authStorage.getUser();
 
         switch (currentRole) {
             case "ESTUDANTE":
@@ -21,7 +23,12 @@ function HomeRedirect() {
                 navigate({ to: "/educador" });
                 break;
             case "GESTOR":
-                navigate({ to: "/gestor" });
+                // Check if gestor has an institution
+                if (!user?.instituicao) {
+                    navigate({ to: "/gestor/instituicao/criar" });
+                } else {
+                    navigate({ to: "/gestor" });
+                }
                 break;
             default:
                 navigate({

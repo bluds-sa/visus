@@ -15,10 +15,14 @@ import { useState } from "react";
 
 export function GestorSidebar() {
     const [expanded, setExpanded] = useState(false);
-    const { logout } = useAuth();
+    const { logout, user } = useAuth();
     const navigate = useNavigate();
 
-    const menu = [
+    // Check if gestor has an institution assigned
+    const hasInstitution = user?.instituicao != null;
+
+    // If no institution, only show Acessibilidade menu item
+    const menu = hasInstitution ? [
         {
             icon: <HomeIcon />,
             label: "Home",
@@ -46,6 +50,12 @@ export function GestorSidebar() {
             label: "Relatórios",
             to: "/gestor/relatorios",
         },
+    ] : [
+        {
+            icon: <SettingsAccessibilityIcon />,
+            label: "Acessibilidade",
+            to: "/gestor/acessibilidade",
+        },
     ];
 
     const handleLogout = () => {
@@ -53,8 +63,10 @@ export function GestorSidebar() {
         navigate({ to: "/" });
     };
 
-    const bottom = [
+    const bottom = hasInstitution ? [
         { icon: <HelpIcon />, label: "Ajuda", to: "/gestor/ajuda" },
+        { icon: <LogoutIcon />, label: "Sair", onClick: handleLogout, color: "error.main" },
+    ] : [
         { icon: <LogoutIcon />, label: "Sair", onClick: handleLogout, color: "error.main" },
     ];
 
