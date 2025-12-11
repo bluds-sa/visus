@@ -1,7 +1,6 @@
 // apps/web/src/routes/_private/educador/disciplinas/$disciplina.tsx
 import AttachFileIcon from "@mui/icons-material/AttachFile";
 import DeleteIcon from "@mui/icons-material/Delete";
-import EditIcon from "@mui/icons-material/Edit";
 import {
   Avatar,
   Box,
@@ -43,7 +42,6 @@ import {
   useGetPublicacoes,
   useCreatePublicacao,
   useDeletePublicacao,
-  useUpdatePublicacao,
 } from "@visus/api";
 
 export const Route = createFileRoute(
@@ -57,8 +55,7 @@ export const Route = createFileRoute(
 const API_BASE_URL =
   import.meta.env.VITE_API_URL ?? "http://localhost:8080";
 
-// MOCKS APENAS PARA OUTRAS ABAS (tarefas) ----------------------------------------
-
+// MOCK TAREFAS (ainda fake só pra layout)
 const mockTarefas = [
   {
     id: "t1",
@@ -98,21 +95,19 @@ interface Arquivo {
   enviadoPor: string;
 }
 
-interface PublicacaoAutor {
-  id: number;
-  nome: string;
-  email: string;
-  matricula: string;
-  titulo: string;
-}
-
 interface Publicacao {
   id: number;
   titulo: string;
-  conteudo?: string | null;
-  caminhoAnexo?: string | null;
+  conteudo?: string;
+  caminhoAnexo?: string;
   dataEnvio: string;
-  autor?: PublicacaoAutor | null;
+  autor?: {
+    id: number;
+    nome: string;
+    email: string;
+    matricula: string;
+    titulo: string;
+  };
 }
 
 // Helpers --------------------------------------------------
@@ -133,6 +128,15 @@ function guessInstituicaoIdFromUser(user: any): number | null {
     user.institution?.id,
   ];
 
+  const found = candidates.find(
+    (v) => typeof v === "number" || typeof v === "string",
+  );
+  return found != null ? Number(found) : null;
+}
+
+function getUsuarioIdFromUser(user?: any): number | null {
+  if (!user) return null;
+  const candidates = [user.id, user.usuarioId, user.userId];
   const found = candidates.find(
     (v) => typeof v === "number" || typeof v === "string",
   );
@@ -171,42 +175,28 @@ function EducadorDisciplinaEspecificaPage() {
 
   // Dialogs
   const [openPub, setOpenPub] = useState(false);
-  const [openEditPub, setOpenEditPub] = useState(false);
   const [openArq, setOpenArq] = useState(false);
   const [openTask, setOpenTask] = useState(false);
   const [openStudent, setOpenStudent] = useState(false);
 
-  // PUBLICAÇÕES – estado do formulário / edição
-  const [pubTitulo, setPubTitulo] = useState("");
-  const [pubConteudo, setPubConteudo] = useState("");
+  // Upload publicações / arquivos
   const [pubFile, setPubFile] = useState<File | null>(null);
-  const [pubError, setPubError] = useState<string | null>(null);
-
-  const [editingPub, setEditingPub] = useState<Publicacao | null>(null);
-  const [editTitulo, setEditTitulo] = useState("");
-  const [editConteudo, setEditConteudo] = useState("");
-  const [editError, setEditError] = useState<string | null>(null);
-
-  // ARQUIVOS – upload
   const [arqFiles, setArqFiles] = useState<File[]>([]);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [downloadError, setDownloadError] = useState<string | null>(null);
+
+  // Estado das publicações
+  const [pubTitulo, setPubTitulo] = useState("");
+  const [pubConteudo, setPubConteudo] = useState("");
+  const [pubError, setPubError] = useState<string | null>(null);
 
   const acceptTypes =
     "image/*,application/pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt";
 
-  // handlers de publicação (arquivo opcional)
   const handlePubFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0] ?? null;
     setPubFile(f);
-  };
-
-  const handleOpenNovaPublicacao = () => {
-    setPubTitulo("");
-    setPubConteudo("");
-    setPubFile(null);
-    setPubError(null);
-    setOpenPub(true);
   };
 
   const closePub = () => {
@@ -217,7 +207,6 @@ function EducadorDisciplinaEspecificaPage() {
     setOpenPub(false);
   };
 
-  // arquivos (aba Arquivos)
   const handleArqFilesChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const list = e.target.files ? Array.from(e.target.files) : [];
     setArqFiles(list);
@@ -231,166 +220,6 @@ function EducadorDisciplinaEspecificaPage() {
     setArqFiles([]);
     setOpenArq(false);
     setUploadError(null);
-  };
-
-  // ---------------------------------------------
-  // PUBLICAÇÕES – /publicacoes/disciplina (Kubb)
-  // ---------------------------------------------
-
-  const publicacoesQuery = useGetPublicacoes(
-    {
-      // sim, o nome do parâmetro na API é "discplinaId" mesmo
-      discplinaId: hasDisciplinaId ? disciplinaIdNumber : 0,
-    } as any,
-    {
-      query: {
-        enabled: hasDisciplinaId && !!token,
-      },
-      client: authClientConfig,
-    },
-  );
-
-  const publicacoes = (publicacoesQuery.data ?? []) as Publicacao[];
-
-  const createPublicacaoMutation = useCreatePublicacao({
-    client: authClientConfig,
-  });
-
-  const deletePublicacaoMutation = useDeletePublicacao({
-    client: authClientConfig,
-  });
-
-  const updatePublicacaoMutation = useUpdatePublicacao({
-    client: authClientConfig,
-  });
-
-  const isCreatingPub = createPublicacaoMutation.isPending;
-  const isUpdatingPub = updatePublicacaoMutation.isPending;
-  const isDeletingPub = deletePublicacaoMutation.isPending;
-
-  const getUsuarioIdFromUser = (): number | null => {
-    const raw =
-      (user as any)?.id ??
-      (user as any)?.usuarioId ??
-      (user as any)?.userId ??
-      null;
-    return raw != null ? Number(raw) : null;
-  };
-
-  const handleCreatePublicacao = async () => {
-    try {
-      setPubError(null);
-
-      if (!token) {
-        setPubError("Sessão expirada. Faça login novamente.");
-        return;
-      }
-
-      if (!hasDisciplinaId) {
-        setPubError(
-          "Disciplina inválida (ID na URL está incorreto ou ausente).",
-        );
-        return;
-      }
-
-      const educadorId = getUsuarioIdFromUser();
-      if (!educadorId) {
-        setPubError("Não foi possível identificar o educador logado.");
-        return;
-      }
-
-      const tituloFinal = pubTitulo.trim() || "Publicação sem título";
-      const conteudoFinal = pubConteudo.trim() || "";
-
-      // Por enquanto, usamos apenas o nome do arquivo como caminhoAnexo.
-      // Se quiser, depois dá pra integrar com /arquivos/upload e salvar o caminho real.
-      const caminhoAnexo = pubFile ? pubFile.name : undefined;
-
-      await createPublicacaoMutation.mutateAsync({
-        data: {
-          titulo: tituloFinal,
-          conteudo: conteudoFinal,
-          caminhoAnexo,
-          disciplinaId: disciplinaIdNumber,
-          educadorId,
-        },
-      });
-
-      await publicacoesQuery.refetch();
-      closePub();
-    } catch (error: any) {
-      console.error("Erro ao criar publicação:", error);
-      setPubError(
-        error?.message ??
-          "Erro ao criar publicação. Verifique os dados e tente novamente.",
-      );
-    }
-  };
-
-  const handleOpenEditPublicacao = (pub: Publicacao) => {
-    setEditingPub(pub);
-    setEditTitulo(pub.titulo ?? "");
-    setEditConteudo(pub.conteudo ?? "");
-    setEditError(null);
-    setOpenEditPub(true);
-  };
-
-  const handleCloseEditPublicacao = () => {
-    setOpenEditPub(false);
-    setEditingPub(null);
-    setEditTitulo("");
-    setEditConteudo("");
-    setEditError(null);
-  };
-
-  const handleUpdatePublicacao = async () => {
-    if (!editingPub) return;
-
-    try {
-      setEditError(null);
-
-      if (!token) {
-        setEditError("Sessão expirada. Faça login novamente.");
-        return;
-      }
-
-      const tituloFinal = editTitulo.trim() || editingPub.titulo;
-      const conteudoFinal = editConteudo.trim() || editingPub.conteudo || "";
-
-      await updatePublicacaoMutation.mutateAsync({
-        publicacaoId: editingPub.id,
-        data: {
-          titulo: tituloFinal,
-          conteudo: conteudoFinal,
-          caminhoAnexo: editingPub.caminhoAnexo,
-        },
-      });
-
-      await publicacoesQuery.refetch();
-      handleCloseEditPublicacao();
-    } catch (error: any) {
-      console.error("Erro ao atualizar publicação:", error);
-      setEditError(
-        error?.message ??
-          "Erro ao atualizar publicação. Verifique os dados e tente novamente.",
-      );
-    }
-  };
-
-  const handleDeletePublicacao = async (publicacaoId: number) => {
-    try {
-      if (!token) {
-        // usamos o mesmo pattern de outras ações
-        alert("Sessão expirada. Faça login novamente.");
-        return;
-      }
-
-      await deletePublicacaoMutation.mutateAsync({ publicacaoId });
-      await publicacoesQuery.refetch();
-    } catch (error: any) {
-      console.error("Erro ao deletar publicação:", error);
-      // se quiser, podemos adicionar um estado de erro específico depois
-    }
   };
 
   // ---------------------------------------------
@@ -497,7 +326,7 @@ function EducadorDisciplinaEspecificaPage() {
         return;
       }
 
-      const usuarioId = getUsuarioIdFromUser();
+      const usuarioId = getUsuarioIdFromUser(user as any);
 
       if (!usuarioId) {
         setUploadError("Não foi possível identificar o usuário logado.");
@@ -514,7 +343,7 @@ function EducadorDisciplinaEspecificaPage() {
             arquivo: file as any,
           },
           params: {
-            usuarioId,
+            usuarioId: Number(usuarioId),
             descricao: file.name,
           },
         });
@@ -544,7 +373,7 @@ function EducadorDisciplinaEspecificaPage() {
         return;
       }
 
-      const usuarioId = getUsuarioIdFromUser();
+      const usuarioId = getUsuarioIdFromUser(user as any);
 
       if (!usuarioId) {
         setDeleteError("Não foi possível identificar o usuário logado.");
@@ -554,7 +383,7 @@ function EducadorDisciplinaEspecificaPage() {
       await deletarArquivoMutation.mutateAsync({
         arquivoId,
         params: {
-          usuarioId,
+          usuarioId: Number(usuarioId),
           isEducador: true, // educador pode deletar arquivos da disciplina
         },
       });
@@ -564,6 +393,264 @@ function EducadorDisciplinaEspecificaPage() {
       console.error("Erro ao excluir arquivo:", error);
       setDeleteError(
         error?.message ?? "Erro ao excluir arquivo. Tente novamente.",
+      );
+    }
+  };
+
+  /**
+   * Download de arquivo da aba Arquivos – GET /arquivos/download/{id}
+   * usando Bearer token e forçando o browser a baixar.
+   */
+  const handleDownloadArquivo = async (arquivo: Arquivo) => {
+    try {
+      setDownloadError(null);
+
+      if (!token) {
+        setDownloadError("Sessão expirada. Faça login novamente.");
+        return;
+      }
+
+      const base = API_BASE_URL.replace(/\/+$/, "");
+      const url = `${base}/arquivos/download/${arquivo.id}`;
+
+      const response = await fetch(url, {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error(
+          `Erro ao baixar arquivo (status ${response.status}). Verifique suas permissões.`,
+        );
+      }
+
+      const blob = await response.blob();
+      const blobUrl = URL.createObjectURL(blob);
+
+      const link = document.createElement("a");
+      link.href = blobUrl;
+      link.download = arquivo.nomeOriginal || "arquivo";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(blobUrl);
+    } catch (error: any) {
+      console.error("Erro ao baixar arquivo:", error);
+      setDownloadError(
+        error?.message ?? "Erro ao baixar arquivo. Tente novamente.",
+      );
+    }
+  };
+
+  // ---------------------------------------------
+  // PUBLICAÇÕES – GET /publicacoes/disciplina, POST /publicacoes, DELETE /publicacoes/{id}
+  // ---------------------------------------------
+
+  const publicacoesQuery = useGetPublicacoes(
+    { discplinaId: hasDisciplinaId ? disciplinaIdNumber : 0 },
+    {
+      query: {
+        enabled: hasDisciplinaId && !!token,
+      },
+      client: authClientConfig,
+    },
+  );
+
+  const publicacoes = (publicacoesQuery.data ?? []) as Publicacao[];
+
+  const createPublicacaoMutation = useCreatePublicacao({
+    client: authClientConfig,
+  });
+
+  const deletePublicacaoMutation = useDeletePublicacao({
+    client: authClientConfig,
+  });
+
+  /**
+   * Cria a publicação:
+   * 1) (Opcional) faz upload do anexo em /arquivos/upload/{disciplinaId}
+   * 2) Salva a publicação em /publicacoes com caminhoAnexo = "/arquivos/download/{arquivoId}"
+   */
+  const handleCreatePublicacao = async () => {
+    try {
+      setPubError(null);
+
+      if (!token) {
+        setPubError("Sessão expirada. Faça login novamente.");
+        return;
+      }
+
+      if (!hasDisciplinaId) {
+        setPubError(
+          "Disciplina inválida (ID na URL está incorreto ou ausente).",
+        );
+        return;
+      }
+
+      const educadorId = getUsuarioIdFromUser(user as any);
+      if (!educadorId) {
+        setPubError("Não foi possível identificar o educador logado.");
+        return;
+      }
+
+      const tituloFinal = pubTitulo.trim() || "Publicação sem título";
+      const conteudoFinal = pubConteudo.trim() || "";
+
+      let caminhoAnexo: string | undefined;
+
+      // Se existir arquivo, primeiro fazemos o upload real em /arquivos/upload/{disciplinaId}
+      if (pubFile) {
+        const formData = new FormData();
+        formData.append("arquivo", pubFile);
+
+        const searchParams = new URLSearchParams();
+        searchParams.set("descricao", pubFile.name);
+        searchParams.set("usuarioId", String(educadorId));
+
+        const base = API_BASE_URL.replace(/\/+$/, "");
+        const url = `${base}/arquivos/upload/${disciplinaIdNumber}?${searchParams.toString()}`;
+
+        const response = await fetch(url, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+          body: formData,
+        });
+
+        if (!response.ok) {
+          const text = await response.text().catch(() => "");
+          throw new Error(
+            text ||
+              `Erro ao enviar anexo da publicação (status ${response.status})`,
+          );
+        }
+
+        const contentType = response.headers.get("content-type") ?? "";
+        let uploadJson: any = null;
+
+        if (contentType.includes("application/json")) {
+          uploadJson = await response.json();
+        }
+
+        const arquivoId = uploadJson?.id;
+        if (!arquivoId) {
+          throw new Error("Upload de anexo não retornou o ID do arquivo.");
+        }
+
+        // caminhoAnexo SEMPRE será o endpoint de download
+        caminhoAnexo = `/arquivos/download/${arquivoId}`;
+      }
+
+      // Agora criamos a Publicação em /publicacoes com o caminhoAnexo correto
+      await createPublicacaoMutation.mutateAsync({
+        data: {
+          titulo: tituloFinal,
+          conteudo: conteudoFinal,
+          caminhoAnexo: caminhoAnexo ?? "",
+          disciplinaId: disciplinaIdNumber,
+          educadorId,
+        },
+      });
+
+      await publicacoesQuery.refetch();
+      closePub();
+    } catch (error: any) {
+      console.error("Erro ao criar publicação:", error);
+      setPubError(
+        error?.message ??
+          "Erro ao criar publicação. Verifique os dados e tente novamente.",
+      );
+    }
+  };
+
+  /**
+   * Exclui publicação – DELETE /publicacoes/{id}
+   */
+  const handleDeletePublicacao = async (publicacaoId: number) => {
+    try {
+      setPubError(null);
+
+      if (!token) {
+        setPubError("Sessão expirada. Faça login novamente.");
+        return;
+      }
+
+      await deletePublicacaoMutation.mutateAsync({ publicacaoId });
+      await publicacoesQuery.refetch();
+    } catch (error: any) {
+      console.error("Erro ao excluir publicação:", error);
+      setPubError(
+        error?.message ?? "Erro ao excluir publicação. Tente novamente.",
+      );
+    }
+  };
+
+  /**
+   * Abre o anexo com AUTH (Bearer) – evita 403 de Spring Security
+   */
+  const handleOpenAnexo = async (caminhoAnexo?: string | null) => {
+    try {
+      setPubError(null);
+
+      if (!caminhoAnexo) {
+        setPubError("Publicação não possui anexo.");
+        return;
+      }
+
+      if (!token) {
+        setPubError("Sessão expirada. Faça login novamente.");
+        return;
+      }
+
+      const trimmed = caminhoAnexo.trim();
+      if (!trimmed) {
+        setPubError("Caminho do anexo inválido.");
+        return;
+      }
+
+      let url: string;
+      if (/^https?:\/\//i.test(trimmed)) {
+        // já é uma URL absoluta
+        url = trimmed;
+      } else {
+        const base = API_BASE_URL.replace(/\/+$/, "");
+        const path = trimmed.startsWith("/") ? trimmed : `/${trimmed}`;
+        url = `${base}${path}`;
+      }
+
+      const response = await fetch(url, {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error(
+          `Erro ao baixar anexo (status ${response.status}). Verifique suas permissões.`,
+        );
+      }
+
+      const blob = await response.blob();
+      const blobUrl = URL.createObjectURL(blob);
+
+      const win = window.open(blobUrl, "_blank", "noopener,noreferrer");
+      if (!win) {
+        // fallback se o navegador bloquear pop-up
+        const link = document.createElement("a");
+        link.href = blobUrl;
+        link.download = "anexo";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      }
+    } catch (error: any) {
+      console.error("Erro ao abrir anexo:", error);
+      setPubError(
+        error?.message ?? "Erro ao abrir anexo. Tente novamente mais tarde.",
       );
     }
   };
@@ -733,7 +820,7 @@ function EducadorDisciplinaEspecificaPage() {
       {/* BOTÕES DE AÇÃO POR ABA */}
       <Box sx={{ mb: 3 }}>
         {tab === 0 && (
-          <Button variant="contained" onClick={handleOpenNovaPublicacao}>
+          <Button variant="contained" onClick={() => setOpenPub(true)}>
             Nova publicação
           </Button>
         )}
@@ -778,12 +865,22 @@ function EducadorDisciplinaEspecificaPage() {
               </Alert>
             )}
 
+          {pubError && (
+            <Alert
+              severity="error"
+              onClose={() => setPubError(null)}
+              sx={{ mb: 1 }}
+            >
+              {pubError}
+            </Alert>
+          )}
+
           {hasDisciplinaId &&
             !publicacoesQuery.isLoading &&
             !publicacoesQuery.isError &&
             publicacoes.length === 0 && (
               <Typography color="text.secondary">
-                Nenhuma publicação cadastrada nesta disciplina.
+                Nenhuma publicação criada para esta disciplina.
               </Typography>
             )}
 
@@ -792,57 +889,65 @@ function EducadorDisciplinaEspecificaPage() {
             !publicacoesQuery.isError &&
             publicacoes.length > 0 && (
               <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
-                {publicacoes.map((p) => (
-                  <Card key={p.id}>
-                    <CardHeader
-                      avatar={
-                        <Avatar>
-                          {p.autor?.nome
-                            ? p.autor.nome.charAt(0).toUpperCase()
-                            : "?"}
-                        </Avatar>
-                      }
-                      title={p.titulo}
-                      subheader={`Postado por ${
-                        p.autor?.nome || "—"
-                      } em ${new Date(p.dataEnvio).toLocaleString()}`}
-                      action={
-                        <Box sx={{ display: "flex", gap: 1 }}>
-                          <IconButton
-                            aria-label="Editar publicação"
-                            onClick={() => handleOpenEditPublicacao(p)}
-                            disabled={isUpdatingPub}
-                          >
-                            <EditIcon />
-                          </IconButton>
+                {publicacoes.map((p) => {
+                  const fileName =
+                    p.caminhoAnexo?.split(/[\\/]/).pop() ||
+                    "Abrir anexo";
+
+                  return (
+                    <Card key={p.id}>
+                      <CardHeader
+                        avatar={
+                          <Avatar>
+                            {(p.autor?.nome || "A")
+                              .trim()
+                              .charAt(0)
+                              .toUpperCase()}
+                          </Avatar>
+                        }
+                        title={p.titulo}
+                        subheader={`${p.autor?.nome ?? "Autor desconhecido"} • ${new Date(
+                          p.dataEnvio,
+                        ).toLocaleString()}`}
+                        action={
                           <IconButton
                             aria-label="Excluir publicação"
                             onClick={() => handleDeletePublicacao(p.id)}
-                            disabled={isDeletingPub}
+                            disabled={deletePublicacaoMutation.isPending}
                           >
                             <DeleteIcon />
                           </IconButton>
-                        </Box>
-                      }
-                    />
-                    <CardContent>
-                      {p.conteudo && (
-                        <Typography sx={{ mb: p.caminhoAnexo ? 1 : 0 }}>
-                          {p.conteudo}
-                        </Typography>
-                      )}
-                      {p.caminhoAnexo && (
-                        <Typography
-                          variant="body2"
-                          color="text.secondary"
-                          sx={{ fontStyle: "italic" }}
-                        >
-                          Anexo: {p.caminhoAnexo}
-                        </Typography>
-                      )}
-                    </CardContent>
-                  </Card>
-                ))}
+                        }
+                      />
+                      <CardContent
+                        sx={{
+                          display: "flex",
+                          flexDirection: "column",
+                          gap: 1,
+                        }}
+                      >
+                        {p.conteudo && (
+                          <Typography variant="body2">{p.conteudo}</Typography>
+                        )}
+
+                        {p.caminhoAnexo && (
+                          <Box sx={{ mt: 1 }}>
+                            <Button
+                              size="small"
+                              variant="outlined"
+                              startIcon={<AttachFileIcon />}
+                              onClick={() =>
+                                handleOpenAnexo(p.caminhoAnexo)
+                              }
+                            >
+                              {fileName}
+                            </Button>
+                          </Box>
+                        )}
+                      </CardContent>
+                    </Card>
+                  );
+                })}
               </Box>
             )}
         </Box>
@@ -872,6 +977,16 @@ function EducadorDisciplinaEspecificaPage() {
               sx={{ mb: 1 }}
             >
               {deleteError}
+            </Alert>
+          )}
+
+          {downloadError && (
+            <Alert
+              severity="error"
+              onClose={() => setDownloadError(null)}
+              sx={{ mb: 1 }}
+            >
+              {downloadError}
             </Alert>
           )}
 
@@ -906,10 +1021,27 @@ function EducadorDisciplinaEspecificaPage() {
                         </IconButton>
                       }
                     />
-                    <CardContent>
+                    <CardContent
+                      sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        gap: 2,
+                        flexWrap: "wrap",
+                      }}
+                    >
                       <Typography variant="body2" color="text.secondary">
                         {arq.tipoMime || "application/octet-stream"}
                       </Typography>
+
+                      <Button
+                        size="small"
+                        variant="outlined"
+                        startIcon={<AttachFileIcon />}
+                        onClick={() => handleDownloadArquivo(arq)}
+                      >
+                        Baixar arquivo
+                      </Button>
                     </CardContent>
                   </Card>
                 ))}
@@ -976,7 +1108,7 @@ function EducadorDisciplinaEspecificaPage() {
         </Box>
       )}
 
-      {/* TAREFAS */}
+      {/* TAREFAS (mock) */}
       {tab === 3 && (
         <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
           {mockTarefas.map((t) => (
@@ -1052,14 +1184,13 @@ function EducadorDisciplinaEspecificaPage() {
                 color="text.secondary"
                 sx={{ display: "block", mt: 1 }}
               >
-                Formatos: imagens, PDF, Office, TXT. (Máx. 1 arquivo – anexo
-                opcional)
+                Formatos: imagens, PDF, Office, TXT. (Máx. 1 arquivo)
               </Typography>
             )}
           </Box>
 
           {pubError && (
-            <Alert severity="error">
+            <Alert severity="error" sx={{ mt: 1 }}>
               {pubError}
             </Alert>
           )}
@@ -1068,66 +1199,10 @@ function EducadorDisciplinaEspecificaPage() {
           <Button onClick={closePub}>Cancelar</Button>
           <Button
             variant="contained"
+            disabled={createPublicacaoMutation.isPending || !hasDisciplinaId}
             onClick={handleCreatePublicacao}
-            disabled={isCreatingPub || !hasDisciplinaId}
           >
-            {isCreatingPub ? "Publicando..." : "Publicar"}
-          </Button>
-        </DialogActions>
-      </Dialog>
-
-      {/* Editar publicação */}
-      <Dialog
-        open={openEditPub}
-        onClose={handleCloseEditPublicacao}
-        fullWidth
-        maxWidth="sm"
-      >
-        <DialogTitle>Editar publicação</DialogTitle>
-        <DialogContent
-          sx={{
-            mt: 1,
-            display: "flex",
-            flexDirection: "column",
-            gap: 2,
-          }}
-        >
-          <TextField
-            fullWidth
-            label="Título"
-            value={editTitulo}
-            onChange={(e) => setEditTitulo(e.target.value)}
-          />
-
-          <TextField
-            fullWidth
-            multiline
-            rows={4}
-            label="Conteúdo"
-            value={editConteudo}
-            onChange={(e) => setEditConteudo(e.target.value)}
-          />
-
-          {editingPub?.caminhoAnexo && (
-            <Typography variant="body2" color="text.secondary">
-              Anexo atual: {editingPub.caminhoAnexo}
-            </Typography>
-          )}
-
-          {editError && (
-            <Alert severity="error">
-              {editError}
-            </Alert>
-          )}
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={handleCloseEditPublicacao}>Cancelar</Button>
-          <Button
-            variant="contained"
-            onClick={handleUpdatePublicacao}
-            disabled={isUpdatingPub || !editingPub}
-          >
-            {isUpdatingPub ? "Salvando..." : "Salvar alterações"}
+            {createPublicacaoMutation.isPending ? "Publicando..." : "Publicar"}
           </Button>
         </DialogActions>
       </Dialog>
