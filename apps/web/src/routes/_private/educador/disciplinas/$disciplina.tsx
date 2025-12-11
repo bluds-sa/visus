@@ -1,5 +1,6 @@
 // apps/web/src/routes/_private/educador/disciplinas/$disciplina.tsx
 import AttachFileIcon from "@mui/icons-material/AttachFile";
+import DeleteIcon from "@mui/icons-material/Delete";
 import {
   Avatar,
   Box,
@@ -22,6 +23,7 @@ import {
   Typography,
   CircularProgress,
   Alert,
+  IconButton,
 } from "@mui/material";
 import { createFileRoute } from "@tanstack/react-router";
 import React, { useState } from "react";
@@ -29,11 +31,14 @@ import React, { useState } from "react";
 // Auth
 import { useAuth } from "../../../../contexts/AuthContext";
 
-// Kubb – disciplina + usuários da instituição
+// Kubb – disciplina + usuários da instituição + arquivos
 import {
   useGetEstudantesFromDisciplina,
   useAddEstudanteToDisciplina,
   useGetUsuariosFromInstituicao,
+  useListarArquivos,
+  useUploadArquivo,
+  useDeletarArquivo,
 } from "@visus/api";
 
 export const Route = createFileRoute(
@@ -41,6 +46,11 @@ export const Route = createFileRoute(
 )({
   component: EducadorDisciplinaEspecificaPage,
 });
+
+// Base da API (backend Spring Boot)
+// Em dev, Vite expõe import.meta.env.VITE_API_URL. Se não tiver, cai em http://localhost:8080
+const API_BASE_URL =
+  import.meta.env.VITE_API_URL ?? "http://localhost:8080";
 
 // MOCKS APENAS PARA OUTRAS ABAS ----------------------------------------
 
@@ -52,10 +62,6 @@ const mockPublicacoes = [
       "Bem-vindos à disciplina! Materiais da primeira aula já disponíveis.",
     data: "2025-02-01",
   },
-];
-
-const mockArquivos = [
-  { id: 1, nome: "Plano de Aula - Semana 1.pdf", tamanho: "300KB" },
 ];
 
 const mockTarefas = [
@@ -86,6 +92,15 @@ interface UsuarioInstituicao {
   nome: string;
   email: string;
   funcao: string;
+}
+
+interface Arquivo {
+  id: number;
+  nomeOriginal: string;
+  caminho: string;
+  dataEnvio: string;
+  tipoMime: string;
+  enviadoPor: string;
 }
 
 // Helpers --------------------------------------------------
@@ -132,6 +147,16 @@ function EducadorDisciplinaEspecificaPage() {
 
   const { user, token } = useAuth();
 
+  // Config padrão de cliente Kubb com Authorization (sem forçar Content-Type)
+  const authClientConfig = token
+    ? ({
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: "*/*",
+        },
+      } as const)
+    : undefined;
+
   // Dialogs
   const [openPub, setOpenPub] = useState(false);
   const [openArq, setOpenArq] = useState(false);
@@ -141,6 +166,8 @@ function EducadorDisciplinaEspecificaPage() {
   // Upload publicações / arquivos
   const [pubFile, setPubFile] = useState<File | null>(null);
   const [arqFiles, setArqFiles] = useState<File[]>([]);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const acceptTypes =
     "image/*,application/pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt";
@@ -167,6 +194,190 @@ function EducadorDisciplinaEspecificaPage() {
   const closeArq = () => {
     setArqFiles([]);
     setOpenArq(false);
+    setUploadError(null);
+  };
+
+  // ---------------------------------------------
+  // ARQUIVOS – Kubb (listar, upload, deletar)
+  // ---------------------------------------------
+
+  const arquivosQuery = useListarArquivos(
+    hasDisciplinaId ? disciplinaIdNumber : 0,
+    {
+      query: {
+        enabled: hasDisciplinaId && !!token,
+      },
+      client: authClientConfig,
+    },
+  );
+
+  const arquivos = (arquivosQuery.data ?? []) as Arquivo[];
+
+  /**
+   * Upload:
+   * - Continuamos usando useUploadArquivo,
+   * - Mas sobrescrevemos o mutationFn para fazer a requisição
+   *   exatamente como o OkHttp/Postman (multipart/form-data + arquivo),
+   *   apontando explicitamente para o backend (8080).
+   */
+  const uploadArquivoMutation = useUploadArquivo({
+    mutation: {
+      mutationFn: async ({ disciplinaId, data, params }) => {
+        if (!token) {
+          throw new Error("Sessão expirada. Faça login novamente.");
+        }
+
+        const formData = new FormData();
+
+        // data.arquivo vem do mutateAsync({ data: { arquivo: file } })
+        const file = (data as any)?.arquivo as File | Blob | null | undefined;
+        if (!file) {
+          throw new Error("Nenhum arquivo informado para upload.");
+        }
+
+        // campo "arquivo" como File, igual ao Postman
+        formData.append("arquivo", file as Blob);
+
+        const searchParams = new URLSearchParams();
+        if (params?.descricao) {
+          searchParams.set("descricao", params.descricao);
+        }
+        if (params?.usuarioId != null) {
+          searchParams.set("usuarioId", String(params.usuarioId));
+        }
+
+        const base = API_BASE_URL.replace(/\/+$/, "");
+        const url = `${base}/arquivos/upload/${disciplinaId}?${searchParams.toString()}`;
+
+        const response = await fetch(url, {
+          method: "POST",
+          headers: {
+            // NÃO seta Content-Type manualmente, o browser cuida do boundary
+            Authorization: `Bearer ${token}`,
+          },
+          body: formData,
+        });
+
+        if (!response.ok) {
+          const text = await response.text().catch(() => "");
+          throw new Error(
+            text || `Erro ao enviar arquivo (status ${response.status})`,
+          );
+        }
+
+        const contentType = response.headers.get("content-type") ?? "";
+        if (contentType.includes("application/json")) {
+          return (await response.json()) as any;
+        }
+        return (await response.text()) as any;
+      },
+    },
+  });
+
+  const deletarArquivoMutation = useDeletarArquivo({
+    client: authClientConfig,
+  });
+
+  const isUploading = uploadArquivoMutation.isPending;
+
+  const handleUploadFiles = async () => {
+    try {
+      setUploadError(null);
+
+      if (!token) {
+        setUploadError("Sessão expirada. Faça login novamente.");
+        return;
+      }
+
+      if (!hasDisciplinaId) {
+        setUploadError(
+          "Disciplina inválida (ID na URL está incorreto ou ausente).",
+        );
+        return;
+      }
+
+      if (arqFiles.length === 0) {
+        setUploadError("Selecione pelo menos um arquivo.");
+        return;
+      }
+
+      const usuarioId =
+        (user as any)?.id ??
+        (user as any)?.usuarioId ??
+        (user as any)?.userId ??
+        null;
+
+      if (!usuarioId) {
+        setUploadError("Não foi possível identificar o usuário logado.");
+        return;
+      }
+
+      // Para cada arquivo:
+      // POST /arquivos/upload/{disciplinaId}?descricao={file.name}&usuarioId={usuarioId}
+      // Body multipart: campo "arquivo" com o file
+      for (const file of arqFiles) {
+        await uploadArquivoMutation.mutateAsync({
+          disciplinaId: disciplinaIdNumber,
+          data: {
+            arquivo: file as any,
+          },
+          params: {
+            usuarioId: Number(usuarioId),
+            descricao: file.name,
+          },
+        });
+      }
+
+      // refresh da listagem de arquivos
+      await arquivosQuery.refetch();
+
+      // limpa e fecha
+      setArqFiles([]);
+      setOpenArq(false);
+      setUploadError(null);
+    } catch (error: any) {
+      console.error("Erro ao enviar arquivo(s):", error);
+      setUploadError(
+        error?.message ?? "Erro ao enviar arquivo(s). Tente novamente.",
+      );
+    }
+  };
+
+  const handleDeleteArquivo = async (arquivoId: number) => {
+    try {
+      setDeleteError(null);
+
+      if (!token) {
+        setDeleteError("Sessão expirada. Faça login novamente.");
+        return;
+      }
+
+      const usuarioId =
+        (user as any)?.id ??
+        (user as any)?.usuarioId ??
+        (user as any)?.userId ??
+        null;
+
+      if (!usuarioId) {
+        setDeleteError("Não foi possível identificar o usuário logado.");
+        return;
+      }
+
+      await deletarArquivoMutation.mutateAsync({
+        arquivoId,
+        params: {
+          usuarioId: Number(usuarioId),
+          isEducador: true, // educador pode deletar arquivos da disciplina
+        },
+      });
+
+      await arquivosQuery.refetch();
+    } catch (error: any) {
+      console.error("Erro ao excluir arquivo:", error);
+      setDeleteError(
+        error?.message ?? "Erro ao excluir arquivo. Tente novamente.",
+      );
+    }
   };
 
   // ---------------------------------------------
@@ -179,13 +390,7 @@ function EducadorDisciplinaEspecificaPage() {
       query: {
         enabled: hasDisciplinaId && !!token,
       },
-      client: token
-        ? {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        : undefined,
+      client: authClientConfig,
     },
   );
 
@@ -198,21 +403,12 @@ function EducadorDisciplinaEspecificaPage() {
 
   const instituicaoId = guessInstituicaoIdFromUser(user as any);
 
-  const usuariosQuery = useGetUsuariosFromInstituicao(
-    instituicaoId ?? 0,
-    {
-      query: {
-        enabled: !!token && !!instituicaoId,
-      },
-      client: token
-        ? {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        : undefined,
+  const usuariosQuery = useGetUsuariosFromInstituicao(instituicaoId ?? 0, {
+    query: {
+      enabled: !!token && !!instituicaoId,
     },
-  );
+    client: authClientConfig,
+  });
 
   // ---------------------------------------------
   // VINCULAR ESTUDANTE POR E-MAIL (somente Kubb)
@@ -222,13 +418,7 @@ function EducadorDisciplinaEspecificaPage() {
   const [addStudentError, setAddStudentError] = useState<string | null>(null);
 
   const addEstudanteMutation = useAddEstudanteToDisciplina({
-    client: token
-      ? {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      : undefined,
+    client: authClientConfig,
   });
 
   const limparFormEstudante = () => {
@@ -316,7 +506,7 @@ function EducadorDisciplinaEspecificaPage() {
       limparFormEstudante();
       setOpenStudent(false);
     } catch (error: any) {
-      console.error(error);
+      console.error("Erro ao vincular estudante:", error);
       setAddStudentError(
         error?.message ??
           "Erro ao vincular estudante. Verifique o e-mail e tente novamente.",
@@ -401,19 +591,73 @@ function EducadorDisciplinaEspecificaPage() {
         </Box>
       )}
 
-      {/* ARQUIVOS */}
+      {/* ARQUIVOS – INTEGRAÇÃO REAL */}
       {tab === 1 && (
         <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
-          {mockArquivos.map((arq) => (
-            <Card key={arq.id}>
-              <CardContent>
-                <Typography variant="subtitle1">{arq.nome}</Typography>
-                <Typography variant="body2" color="text.secondary">
-                  {arq.tamanho}
-                </Typography>
-              </CardContent>
-            </Card>
-          ))}
+          {arquivosQuery.isLoading && hasDisciplinaId && (
+            <Box sx={{ display: "flex", justifyContent: "center", mt: 2 }}>
+              <CircularProgress size={28} />
+            </Box>
+          )}
+
+          {arquivosQuery.isError &&
+            hasDisciplinaId &&
+            !arquivosQuery.isLoading && (
+              <Alert severity="error">
+                Erro ao carregar arquivos desta disciplina.
+              </Alert>
+            )}
+
+          {deleteError && (
+            <Alert
+              severity="error"
+              onClose={() => setDeleteError(null)}
+              sx={{ mb: 1 }}
+            >
+              {deleteError}
+            </Alert>
+          )}
+
+          {hasDisciplinaId &&
+            !arquivosQuery.isLoading &&
+            !arquivosQuery.isError &&
+            arquivos.length === 0 && (
+              <Typography color="text.secondary">
+                Nenhum arquivo enviado para esta disciplina.
+              </Typography>
+            )}
+
+          {hasDisciplinaId &&
+            !arquivosQuery.isLoading &&
+            !arquivosQuery.isError &&
+            arquivos.length > 0 && (
+              <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+                {arquivos.map((arq) => (
+                  <Card key={arq.id}>
+                    <CardHeader
+                      title={arq.nomeOriginal}
+                      subheader={`Enviado por ${
+                        arq.enviadoPor || "—"
+                      } em ${new Date(arq.dataEnvio).toLocaleString()}`}
+                      action={
+                        <IconButton
+                          aria-label="Excluir arquivo"
+                          onClick={() => handleDeleteArquivo(arq.id)}
+                          disabled={deletarArquivoMutation.isPending}
+                        >
+                          <DeleteIcon />
+                        </IconButton>
+                      }
+                    />
+                    <CardContent>
+                      <Typography variant="body2" color="text.secondary">
+                        {arq.tipoMime || "application/octet-stream"}
+                      </Typography>
+                    </CardContent>
+                  </Card>
+                ))}
+              </Box>
+            )}
         </Box>
       )}
 
@@ -529,8 +773,7 @@ function EducadorDisciplinaEspecificaPage() {
 
             {pubFile ? (
               <Chip
-                sx={{ ml: 1, mt: { xs: 1, sm: 0 } }
-                }
+                sx={{ ml: 1, mt: { xs: 1, sm: 0 } }}
                 label={`${pubFile.name} (${Math.round(
                   pubFile.size / 1024,
                 )} KB)`}
@@ -602,18 +845,21 @@ function EducadorDisciplinaEspecificaPage() {
               Você pode selecionar vários arquivos (imagens, PDF, Office, TXT).
             </Typography>
           )}
+
+          {uploadError && (
+            <Alert severity="error" sx={{ mt: 2 }}>
+              {uploadError}
+            </Alert>
+          )}
         </DialogContent>
         <DialogActions>
           <Button onClick={closeArq}>Cancelar</Button>
           <Button
             variant="contained"
-            disabled={arqFiles.length === 0}
-            onClick={() => {
-              // se quiser, depois implementa upload real com outro endpoint do Kubb
-              closeArq();
-            }}
+            disabled={arqFiles.length === 0 || isUploading || !hasDisciplinaId}
+            onClick={handleUploadFiles}
           >
-            Enviar
+            {isUploading ? "Enviando..." : "Enviar"}
           </Button>
         </DialogActions>
       </Dialog>
