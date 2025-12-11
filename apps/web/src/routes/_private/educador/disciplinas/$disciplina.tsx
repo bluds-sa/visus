@@ -24,6 +24,9 @@ import {
   CircularProgress,
   Alert,
   IconButton,
+  Stack,
+  FormControlLabel,
+  Switch,
 } from "@mui/material";
 import { createFileRoute } from "@tanstack/react-router";
 import React, { useState } from "react";
@@ -56,11 +59,10 @@ export const Route = createFileRoute(
 });
 
 // Base da API (backend Spring Boot)
-// Em dev, Vite expõe import.meta.env.VITE_API_URL. Se não tiver, cai em http://localhost:8080
 const API_BASE_URL =
   import.meta.env.VITE_API_URL ?? "http://localhost:8080";
 
-// Tipos (pra facilitar)
+// Tipos
 interface Estudante {
   id: number;
   nome: string;
@@ -154,7 +156,7 @@ function getUsuarioIdFromUser(user?: any): number | null {
 function EducadorDisciplinaEspecificaPage() {
   const [tab, setTab] = useState(0);
 
-  // agora o param "disciplina" é o ID numérico da disciplina
+  // param "disciplina" é o ID numérico da disciplina
   const { disciplina } = Route.useParams();
   const disciplinaIdNumber = Number(disciplina);
   const hasDisciplinaId = !Number.isNaN(disciplinaIdNumber);
@@ -169,7 +171,7 @@ function EducadorDisciplinaEspecificaPage() {
 
   const { user, token } = useAuth();
 
-  // Config padrão de cliente Kubb com Authorization (sem forçar Content-Type)
+  // Config padrão de cliente Kubb com Authorization
   const authClientConfig = token
     ? ({
         headers: {
@@ -197,11 +199,22 @@ function EducadorDisciplinaEspecificaPage() {
   const [pubConteudo, setPubConteudo] = useState("");
   const [pubError, setPubError] = useState<string | null>(null);
 
-  // Estado das atividades (tarefas)
+  // Estado das atividades (tarefas) – NOVO layout baseado em NovaTarefaPage
   const [taskTitulo, setTaskTitulo] = useState("");
   const [taskDescricao, setTaskDescricao] = useState("");
-  const [taskPrazo, setTaskPrazo] = useState(""); // yyyy-MM-dd
+  const [taskPrazoData, setTaskPrazoData] = useState(""); // yyyy-MM-dd
+  const [taskPrazoHora, setTaskPrazoHora] = useState(""); // HH:mm
+  const [taskValorTotal, setTaskValorTotal] = useState("10"); // default 10 pts
+  const [taskPermitirArquivoResposta, setTaskPermitirArquivoResposta] =
+    useState<boolean>(true);
   const [taskError, setTaskError] = useState<string | null>(null);
+
+  const canSubmitTask =
+    taskTitulo.trim() &&
+    taskDescricao.trim() &&
+    taskPrazoData.trim() &&
+    taskPrazoHora.trim() &&
+    taskValorTotal.trim();
 
   const acceptTypes =
     "image/*,application/pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt";
@@ -237,7 +250,10 @@ function EducadorDisciplinaEspecificaPage() {
   const closeTaskDialog = () => {
     setTaskTitulo("");
     setTaskDescricao("");
-    setTaskPrazo("");
+    setTaskPrazoData("");
+    setTaskPrazoHora("");
+    setTaskValorTotal("10");
+    setTaskPermitirArquivoResposta(true);
     setTaskError(null);
     setOpenTask(false);
   };
@@ -258,13 +274,6 @@ function EducadorDisciplinaEspecificaPage() {
 
   const arquivos = (arquivosQuery.data ?? []) as Arquivo[];
 
-  /**
-   * Upload:
-   * - Continuamos usando useUploadArquivo,
-   * - Mas sobrescrevemos o mutationFn para fazer a requisição
-   *   exatamente como o OkHttp/Postman (multipart/form-data + arquivo),
-   *   apontando explicitamente para o backend (8080).
-   */
   const uploadArquivoMutation = useUploadArquivo({
     mutation: {
       mutationFn: async ({ disciplinaId, data, params }) => {
@@ -409,10 +418,6 @@ function EducadorDisciplinaEspecificaPage() {
     }
   };
 
-  /**
-   * Download de arquivo da aba Arquivos – GET /arquivos/download/{id}
-   * usando Bearer token e forçando o browser a baixar.
-   */
   const handleDownloadArquivo = async (arquivo: Arquivo) => {
     try {
       setDownloadError(null);
@@ -457,7 +462,7 @@ function EducadorDisciplinaEspecificaPage() {
   };
 
   // ---------------------------------------------
-  // PUBLICAÇÕES – GET /publicacoes/disciplina, POST /publicacoes, DELETE /publicacoes/{id}
+  // PUBLICAÇÕES
   // ---------------------------------------------
 
   const publicacoesQuery = useGetPublicacoes(
@@ -589,9 +594,6 @@ function EducadorDisciplinaEspecificaPage() {
     }
   };
 
-  /**
-   * Abre o anexo com AUTH (Bearer)
-   */
   const handleOpenAnexo = async (caminhoAnexo?: string | null) => {
     try {
       setPubError(null);
@@ -655,7 +657,7 @@ function EducadorDisciplinaEspecificaPage() {
   };
 
   // ---------------------------------------------
-  // ESTUDANTES – GET /disciplinas/{id}/estudantes (Kubb)
+  // ESTUDANTES
   // ---------------------------------------------
 
   const estudantesQuery = useGetEstudantesFromDisciplina(
@@ -671,8 +673,7 @@ function EducadorDisciplinaEspecificaPage() {
   const estudantes = (estudantesQuery.data ?? []) as Estudante[];
 
   // ---------------------------------------------
-  // LISTA DE USUÁRIOS DA INSTITUIÇÃO (Kubb)
-  // GET /instituicoes/{instituicaoId}/usuarios
+  // LISTA DE USUÁRIOS DA INSTITUIÇÃO
   // ---------------------------------------------
 
   const instituicaoId = guessInstituicaoIdFromUser(user as any);
@@ -685,7 +686,7 @@ function EducadorDisciplinaEspecificaPage() {
   });
 
   // ---------------------------------------------
-  // VINCULAR ESTUDANTE POR E-MAIL (somente Kubb)
+  // VINCULAR ESTUDANTE POR E-MAIL
   // ---------------------------------------------
 
   const [emailEstudante, setEmailEstudante] = useState("");
@@ -786,8 +787,7 @@ function EducadorDisciplinaEspecificaPage() {
   const isSavingStudent = addEstudanteMutation.isPending;
 
   // ---------------------------------------------
-  // TAREFAS / ATIVIDADES – /tarefas/disciplina/{disciplinaId}
-  // (fetch com Bearer token na mão)
+  // TAREFAS / ATIVIDADES – fetch manual
   // ---------------------------------------------
 
   const tarefasQuery = useQuery<Tarefa[]>({
@@ -894,6 +894,7 @@ function EducadorDisciplinaEspecificaPage() {
     },
   });
 
+  // CREATE TAREFA – USANDO MESMA LÓGICA DA TELA NOVA
   const handleCreateTarefa = async () => {
     try {
       setTaskError(null);
@@ -917,24 +918,42 @@ function EducadorDisciplinaEspecificaPage() {
       }
 
       const titulo = taskTitulo.trim();
+      const conteudo = taskDescricao.trim();
+
       if (!titulo) {
         setTaskError("Informe o título da atividade.");
         return;
       }
+      if (!conteudo) {
+        setTaskError("Informe o conteúdo / enunciado da atividade.");
+        return;
+      }
+      if (!taskPrazoData || !taskPrazoHora) {
+        setTaskError("Informe a data e o horário de expiração.");
+        return;
+      }
+      if (!taskValorTotal.trim()) {
+        setTaskError("Informe o valor total da atividade (pontos).");
+        return;
+      }
 
-      const conteudo = taskDescricao.trim();
-      const dataExpiracao = taskPrazo
-        ? `${taskPrazo}T23:59:59`
-        : undefined;
+      const valorNumerico = Number(taskValorTotal.replace(",", "."));
+      if (Number.isNaN(valorNumerico)) {
+        setTaskError("Valor total inválido. Use apenas números.");
+        return;
+      }
+
+      const combined = `${taskPrazoData}T${taskPrazoHora}`;
+      const dataExpiracaoIso = new Date(combined).toISOString();
 
       await createTarefaMutation.mutateAsync({
         titulo,
         conteudo,
         disciplinaId: disciplinaIdNumber,
         autorId,
-        dataExpiracao,
-        valorTotal: 10,
-        permitirArquivoResposta: true,
+        dataExpiracao: dataExpiracaoIso,
+        valorTotal: valorNumerico,
+        permitirArquivoResposta: taskPermitirArquivoResposta,
       });
 
       closeTaskDialog();
@@ -1582,7 +1601,7 @@ function EducadorDisciplinaEspecificaPage() {
         </DialogActions>
       </Dialog>
 
-      {/* Nova atividade */}
+      {/* Nova atividade – FORM igual ao modelo da NovaTarefaPage */}
       <Dialog
         open={openTask}
         onClose={closeTaskDialog}
@@ -1603,23 +1622,69 @@ function EducadorDisciplinaEspecificaPage() {
             label="Título da atividade"
             value={taskTitulo}
             onChange={(e) => setTaskTitulo(e.target.value)}
+            required
           />
+
           <TextField
             fullWidth
             multiline
-            rows={3}
-            label="Descrição"
+            rows={4}
+            label="Conteúdo / Enunciado"
             placeholder="Descreva a atividade que os estudantes deverão realizar..."
             value={taskDescricao}
             onChange={(e) => setTaskDescricao(e.target.value)}
+            required
           />
+
+          {/* Data + Hora separados, igual ao modelo */}
+          <Stack
+            direction={{ xs: "column", sm: "row" }}
+            spacing={2}
+          >
+            <TextField
+              label="Data de expiração"
+              type="date"
+              value={taskPrazoData}
+              onChange={(e) => setTaskPrazoData(e.target.value)}
+              fullWidth
+              required
+              InputLabelProps={{ shrink: true }}
+            />
+            <TextField
+              label="Horário de expiração"
+              type="time"
+              value={taskPrazoHora}
+              onChange={(e) => setTaskPrazoHora(e.target.value)}
+              fullWidth
+              required
+              InputLabelProps={{ shrink: true }}
+            />
+          </Stack>
+
           <TextField
+            label="Valor total (pontos)"
+            value={taskValorTotal}
+            onChange={(e) => {
+              const v = e.target.value.replace(",", ".");
+              if (/^\d*\.?\d*$/.test(v)) setTaskValorTotal(v);
+            }}
+            slotProps={{
+              htmlInput: { inputMode: "decimal" },
+            }}
             fullWidth
-            type="date"
-            label="Prazo"
-            InputLabelProps={{ shrink: true }}
-            value={taskPrazo}
-            onChange={(e) => setTaskPrazo(e.target.value)}
+            required
+          />
+
+          <FormControlLabel
+            control={
+              <Switch
+                checked={taskPermitirArquivoResposta}
+                onChange={(e) =>
+                  setTaskPermitirArquivoResposta(e.target.checked)
+                }
+              />
+            }
+            label="Permitir envio de arquivo como resposta"
           />
 
           {taskError && (
@@ -1632,10 +1697,12 @@ function EducadorDisciplinaEspecificaPage() {
           <Button onClick={closeTaskDialog}>Cancelar</Button>
           <Button
             variant="contained"
-            disabled={createTarefaMutation.isPending || !hasDisciplinaId}
+            disabled={
+              createTarefaMutation.isPending || !hasDisciplinaId || !canSubmitTask
+            }
             onClick={handleCreateTarefa}
           >
-            {createTarefaMutation.isPending ? "Criando..." : "Criar"}
+            {createTarefaMutation.isPending ? "Criando..." : "Criar tarefa"}
           </Button>
         </DialogActions>
       </Dialog>
