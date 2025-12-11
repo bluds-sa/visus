@@ -1,7 +1,7 @@
 import * as React from "react";
 import AddCircleIcon from "@mui/icons-material/AddCircle";
 import DeleteIcon from "@mui/icons-material/Delete";
-import { Box, Button, IconButton, TextField, Typography } from "@mui/material";
+import { Alert, Box, Button, IconButton, TextField, Typography } from "@mui/material";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 import { useAuth } from "../../../contexts/AuthContext";
@@ -147,11 +147,30 @@ function EducadorAjustes() {
             titulo: form.titulo.trim(),
         };
 
-        const payload = { ...trimmedForm, formacaoAcademica: formacoes };
+        const payload = { ...trimmedForm};
         
+        setSaveError(null);
+        setSaveSuccess(false);
 
-        // TODO: send payload to API
-        console.log("Submit educador ajustes", payload);
+        try {
+            await updateMutation.mutateAsync({
+                id: educadorId, 
+                data: payload
+            })
+
+            setSaveSuccess(true);
+
+            setTimeout(() => {
+                // Navega para a página de instituição e força reload
+                router.navigate({ to: "/educador/perfil" }).then(() => {
+                    // Força o reload da página para atualizar todos os componentes
+                    window.location.reload();
+                });
+            }, 1500);
+        } catch(e) {
+            console.error(e);
+            setSaveError("Não foi possível salvar as alterações. Tente novamente.");
+        }
     };
 
     return (
@@ -169,6 +188,26 @@ function EducadorAjustes() {
                     maxWidth: 800,
                 }}
             >
+                {isLoading && <Typography>Carregando dados…</Typography>}
+                            
+                {isError && (
+                <Alert severity="error" sx={{ mb: 2 }}>
+                    Erro ao carregar os dados do estudante.
+                </Alert>
+                )}
+        
+                {saveError && (
+                <Alert severity="error" sx={{ mb: 2 }}>
+                    {saveError}
+                </Alert>
+                )}
+        
+                {saveSuccess && (
+                <Alert severity="success" sx={{ mb: 2 }}>
+                    Dados atualizados com sucesso.
+                </Alert>
+                )}
+
                 <TextField
                     label="Nome"
                     name="nome"
