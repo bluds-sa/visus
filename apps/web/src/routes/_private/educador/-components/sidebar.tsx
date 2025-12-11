@@ -9,8 +9,8 @@ import LogoutIcon from "@mui/icons-material/Logout";
 import SettingsAccessibilityIcon from "@mui/icons-material/SettingsAccessibility";
 import { Box, Tooltip, Typography } from "@mui/material";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useAuth } from "../../../../contexts/AuthContext";
 import { useState } from "react";
+import { useAuth } from "../../../../contexts/AuthContext";
 
 export function EducadorSidebar() {
     const [expanded, setExpanded] = useState(false);
@@ -57,7 +57,12 @@ export function EducadorSidebar() {
 
     const bottom = [
         { icon: <HelpIcon />, label: "Ajuda", to: "/educador/ajuda" },
-        { icon: <LogoutIcon />, label: "Sair", onClick: handleLogout, color: "error.main" },
+        {
+            icon: <LogoutIcon />,
+            label: "Sair",
+            onClick: handleLogout,
+            color: "error.main",
+        },
     ];
 
     return (
@@ -132,11 +137,21 @@ export function EducadorSidebar() {
                                 transition: "all 0.3s",
                             }}
                         >
-                            <Box sx={{ fontSize: 28, display: "flex", alignItems: "center" }}>
+                            <Box
+                                sx={{
+                                    fontSize: 28,
+                                    display: "flex",
+                                    alignItems: "center",
+                                }}
+                            >
                                 {item.icon}
                             </Box>
                             {expanded && (
-                                <Typography variant="body2" sx={{ ml: 1 }} aria-hidden="true">
+                                <Typography
+                                    variant="body2"
+                                    sx={{ ml: 1 }}
+                                    aria-hidden="true"
+                                >
                                     {item.label}
                                 </Typography>
                             )}
@@ -178,9 +193,7 @@ export function EducadorSidebar() {
                             },
                         }}
                     >
-                        <Box sx={{ fontSize: 28 }}>
-                            {item.icon}
-                        </Box>
+                        <Box sx={{ fontSize: 28 }}>{item.icon}</Box>
                     </Box>
                 </Tooltip>
             ))}

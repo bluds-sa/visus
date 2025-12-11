@@ -11,13 +11,13 @@ import {
     Typography,
 } from "@mui/material";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
+import {
+    getInstituicaoById,
+    type InstituicaoDetailsDTO,
+    updateInstituicao,
+} from "@visus/api";
 import * as React from "react";
 import { useAuth } from "../../../../contexts/AuthContext";
-import { 
-    getInstituicaoById,
-    updateInstituicao,
-    type InstituicaoDetailsDTO
-} from "@visus/api";
 
 export const Route = createFileRoute("/_private/gestor/instituicao/editar")({
     component: EditarInstituicaoPage,
@@ -114,22 +114,22 @@ function EditarInstituicaoPage() {
 
         const load = async () => {
             try {
-                const instituicao: InstituicaoDetailsDTO = await getInstituicaoById(instituicaoId, {
-                    headers: { Authorization: `Bearer ${token}` },
-                });
+                const instituicao: InstituicaoDetailsDTO =
+                    await getInstituicaoById(instituicaoId, {
+                        headers: { Authorization: `Bearer ${token}` },
+                    });
 
                 setNome(instituicao.nome ?? "");
                 setTelefone(formatPhoneBR(instituicao.telefone ?? ""));
                 setCnpj(formatCNPJ(instituicao.cnpj ?? ""));
                 setEmail(instituicao.email ?? "");
-            
+
                 setLogradouro(instituicao.endereco?.logradouro ?? "");
                 setNumero(instituicao.endereco?.numero ?? "");
                 setBairro(instituicao.endereco?.bairro ?? "");
                 setCidade(instituicao.endereco?.cidade ?? "");
                 setEstado(instituicao.endereco?.estado ?? "");
                 setCep(formatCEP(instituicao.endereco?.cep ?? ""));
-
             } catch (err) {
                 console.error("Erro ao buscar instituição:", err);
             }
@@ -169,17 +169,18 @@ function EditarInstituicaoPage() {
         };
 
         try {
-            if (!user?.instituicao?.id) throw new Error('ID da instituição não encontrado');
-        
+            if (!user?.instituicao?.id)
+                throw new Error("ID da instituição não encontrado");
+
             await updateInstituicao(user.instituicao.id, payload, {
-              headers: { Authorization: `Bearer ${token}` },
+                headers: { Authorization: `Bearer ${token}` },
             });
-        
-            console.log('Instituição atualizada com sucesso');
-            router.navigate({ to: '/gestor' });
-          } catch (err) {
-            console.error('Erro ao atualizar instituição:', err);
-          }
+
+            console.log("Instituição atualizada com sucesso");
+            router.navigate({ to: "/gestor" });
+        } catch (err) {
+            console.error("Erro ao atualizar instituição:", err);
+        }
     }
 
     return (

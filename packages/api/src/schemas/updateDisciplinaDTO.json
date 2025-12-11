@@ -1,1 +1,9 @@
-{"type":"object","properties":{"nome":{"type":"string"},"descricao":{"type":"string"},"idEducadorResponsavel":{"type":"integer","format":"int64"}},"x-readme-ref-name":"UpdateDisciplinaDTO"}
+{
+    "type": "object",
+    "properties": {
+        "nome": { "type": "string" },
+        "descricao": { "type": "string" },
+        "idEducadorResponsavel": { "type": "integer", "format": "int64" }
+    },
+    "x-readme-ref-name": "UpdateDisciplinaDTO"
+}

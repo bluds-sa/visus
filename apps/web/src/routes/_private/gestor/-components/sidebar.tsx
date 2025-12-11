@@ -10,8 +10,8 @@ import SettingsAccessibilityIcon from "@mui/icons-material/SettingsAccessibility
 import SummarizeIcon from "@mui/icons-material/Summarize";
 import { Box, IconButton, Tooltip, Typography } from "@mui/material";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useAuth } from "../../../../contexts/AuthContext";
 import { useState } from "react";
+import { useAuth } from "../../../../contexts/AuthContext";
 
 export function GestorSidebar() {
     const [expanded, setExpanded] = useState(false);
@@ -22,53 +22,71 @@ export function GestorSidebar() {
     const hasInstitution = user?.instituicao != null;
 
     // If no institution, only show Acessibilidade menu item
-    const menu = hasInstitution ? [
-        {
-            icon: <HomeIcon />,
-            label: "Home",
-            to: "/gestor",
-        },
-        {
-            icon: <SettingsAccessibilityIcon />,
-            label: "Acessibilidade",
-            to: "/gestor/acessibilidade",
-        },
-        {
-            icon: <DashboardIcon />,
-            label: "Dashboard",
-            to: "/gestor/dashboard",
-        },
-        {
-            icon: <SchoolIcon />,
-            label: "Disciplinas",
-            to: "/gestor/disciplinas",
-        },
-        { icon: <GroupsIcon />, label: "Usuários", to: "/gestor/usuarios" },
-     
-        {
-            icon: <SummarizeIcon />,
-            label: "Relatórios",
-            to: "/gestor/relatorios",
-        },
-    ] : [
-        {
-            icon: <SettingsAccessibilityIcon />,
-            label: "Acessibilidade",
-            to: "/gestor/acessibilidade",
-        },
-    ];
+    const menu = hasInstitution
+        ? [
+              {
+                  icon: <HomeIcon />,
+                  label: "Home",
+                  to: "/gestor",
+              },
+              {
+                  icon: <SettingsAccessibilityIcon />,
+                  label: "Acessibilidade",
+                  to: "/gestor/acessibilidade",
+              },
+              {
+                  icon: <DashboardIcon />,
+                  label: "Dashboard",
+                  to: "/gestor/dashboard",
+              },
+              {
+                  icon: <SchoolIcon />,
+                  label: "Disciplinas",
+                  to: "/gestor/disciplinas",
+              },
+              {
+                  icon: <GroupsIcon />,
+                  label: "Usuários",
+                  to: "/gestor/usuarios",
+              },
+
+              {
+                  icon: <SummarizeIcon />,
+                  label: "Relatórios",
+                  to: "/gestor/relatorios",
+              },
+          ]
+        : [
+              {
+                  icon: <SettingsAccessibilityIcon />,
+                  label: "Acessibilidade",
+                  to: "/gestor/acessibilidade",
+              },
+          ];
 
     const handleLogout = () => {
         logout();
         navigate({ to: "/" });
     };
 
-    const bottom = hasInstitution ? [
-        { icon: <HelpIcon />, label: "Ajuda", to: "/gestor/ajuda" },
-        { icon: <LogoutIcon />, label: "Sair", onClick: handleLogout, color: "error.main" },
-    ] : [
-        { icon: <LogoutIcon />, label: "Sair", onClick: handleLogout, color: "error.main" },
-    ];
+    const bottom = hasInstitution
+        ? [
+              { icon: <HelpIcon />, label: "Ajuda", to: "/gestor/ajuda" },
+              {
+                  icon: <LogoutIcon />,
+                  label: "Sair",
+                  onClick: handleLogout,
+                  color: "error.main",
+              },
+          ]
+        : [
+              {
+                  icon: <LogoutIcon />,
+                  label: "Sair",
+                  onClick: handleLogout,
+                  color: "error.main",
+              },
+          ];
 
     return (
         <Box
@@ -142,11 +160,21 @@ export function GestorSidebar() {
                                 transition: "all 0.3s",
                             }}
                         >
-                            <Box sx={{ fontSize: 28, display: "flex", alignItems: "center" }}>
+                            <Box
+                                sx={{
+                                    fontSize: 28,
+                                    display: "flex",
+                                    alignItems: "center",
+                                }}
+                            >
                                 {item.icon}
                             </Box>
                             {expanded && (
-                                <Typography variant="body2" sx={{ ml: 1 }} aria-hidden="true">
+                                <Typography
+                                    variant="body2"
+                                    sx={{ ml: 1 }}
+                                    aria-hidden="true"
+                                >
                                     {item.label}
                                 </Typography>
                             )}
@@ -188,9 +216,7 @@ export function GestorSidebar() {
                             },
                         }}
                     >
-                        <Box sx={{ fontSize: 28 }}>
-                            {item.icon}
-                        </Box>
+                        <Box sx={{ fontSize: 28 }}>{item.icon}</Box>
                     </Box>
                 </Tooltip>
             ))}

@@ -1,1 +1,8 @@
-{"type":"object","properties":{"email":{"type":"string"},"senha":{"type":"string"}},"x-readme-ref-name":"AuthenticationDTO"}
+{
+    "type": "object",
+    "properties": {
+        "email": { "type": "string" },
+        "senha": { "type": "string" }
+    },
+    "x-readme-ref-name": "AuthenticationDTO"
+}

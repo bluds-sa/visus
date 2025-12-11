@@ -1,134 +1,606 @@
-export type { AddEstudanteToDisciplinaPathParams, AddEstudanteToDisciplinaQueryParams, AddEstudanteToDisciplina200, AddEstudanteToDisciplina404, AddEstudanteToDisciplinaMutationResponse, AddEstudanteToDisciplinaMutation } from "./AddEstudanteToDisciplina.ts";
-export type { AddUsuarioToInstituicaoPathParams, AddUsuarioToInstituicao200, AddUsuarioToInstituicao404, AddUsuarioToInstituicao409, AddUsuarioToInstituicaoMutationResponse, AddUsuarioToInstituicaoMutation } from "./AddUsuarioToInstituicao.ts";
-export type { AdicionarFormacaoPathParams, AdicionarFormacao200, AdicionarFormacaoMutationRequest, AdicionarFormacaoMutationResponse, AdicionarFormacaoMutation } from "./AdicionarFormacao.ts";
+export type {
+    AddEstudanteToDisciplina200,
+    AddEstudanteToDisciplina404,
+    AddEstudanteToDisciplinaMutation,
+    AddEstudanteToDisciplinaMutationResponse,
+    AddEstudanteToDisciplinaPathParams,
+    AddEstudanteToDisciplinaQueryParams,
+} from "./AddEstudanteToDisciplina.ts";
+export type {
+    AddUsuarioToInstituicao200,
+    AddUsuarioToInstituicao404,
+    AddUsuarioToInstituicao409,
+    AddUsuarioToInstituicaoMutation,
+    AddUsuarioToInstituicaoMutationResponse,
+    AddUsuarioToInstituicaoPathParams,
+} from "./AddUsuarioToInstituicao.ts";
+export type {
+    AdicionarFormacao200,
+    AdicionarFormacaoMutation,
+    AdicionarFormacaoMutationRequest,
+    AdicionarFormacaoMutationResponse,
+    AdicionarFormacaoPathParams,
+} from "./AdicionarFormacao.ts";
 export type { ArquivoDTO } from "./ArquivoDTO.ts";
-export type { AtualizarPathParams, Atualizar200, Atualizar400, Atualizar404, AtualizarMutationRequest, AtualizarMutationResponse, AtualizarMutation } from "./Atualizar.ts";
-export type { AtualizarComentarioPathParams, AtualizarComentario200, AtualizarComentario404, AtualizarComentarioMutationRequest, AtualizarComentarioMutationResponse, AtualizarComentarioMutation } from "./AtualizarComentario.ts";
+export type {
+    Atualizar200,
+    Atualizar400,
+    Atualizar404,
+    AtualizarMutation,
+    AtualizarMutationRequest,
+    AtualizarMutationResponse,
+    AtualizarPathParams,
+} from "./Atualizar.ts";
+export type {
+    AtualizarComentario200,
+    AtualizarComentario404,
+    AtualizarComentarioMutation,
+    AtualizarComentarioMutationRequest,
+    AtualizarComentarioMutationResponse,
+    AtualizarComentarioPathParams,
+} from "./AtualizarComentario.ts";
 export type { AuthenticationDTO } from "./AuthenticationDTO.ts";
-export type { AvaliarRespostaPathParams, AvaliarResposta200, AvaliarRespostaMutationRequest, AvaliarRespostaMutationResponse, AvaliarRespostaMutation } from "./AvaliarResposta.ts";
+export type {
+    AvaliarResposta200,
+    AvaliarRespostaMutation,
+    AvaliarRespostaMutationRequest,
+    AvaliarRespostaMutationResponse,
+    AvaliarRespostaPathParams,
+} from "./AvaliarResposta.ts";
 export type { AvaliarRespostaDTO } from "./AvaliarRespostaDTO.ts";
-export type { BuscarPorIdPathParams, BuscarPorId200, BuscarPorId404, BuscarPorIdQueryResponse, BuscarPorIdQuery } from "./BuscarPorId.ts";
+export type {
+    BuscarPorId200,
+    BuscarPorId404,
+    BuscarPorIdPathParams,
+    BuscarPorIdQuery,
+    BuscarPorIdQueryResponse,
+} from "./BuscarPorId.ts";
 export type { ComentarioSummaryDTO } from "./ComentarioSummaryDTO.ts";
 export type { CreateComentarioDTO } from "./CreateComentarioDTO.ts";
-export type { CreateDisciplina201, CreateDisciplina404, CreateDisciplina409, CreateDisciplinaMutationRequest, CreateDisciplinaMutationResponse, CreateDisciplinaMutation } from "./CreateDisciplina.ts";
+export type {
+    CreateDisciplina201,
+    CreateDisciplina404,
+    CreateDisciplina409,
+    CreateDisciplinaMutation,
+    CreateDisciplinaMutationRequest,
+    CreateDisciplinaMutationResponse,
+} from "./CreateDisciplina.ts";
 export type { CreateDisciplinaDTO } from "./CreateDisciplinaDTO.ts";
-export type { CreateInstituicao201, CreateInstituicao409, CreateInstituicao422, CreateInstituicaoMutationRequest, CreateInstituicaoMutationResponse, CreateInstituicaoMutation } from "./CreateInstituicao.ts";
+export type {
+    CreateInstituicao201,
+    CreateInstituicao409,
+    CreateInstituicao422,
+    CreateInstituicaoMutation,
+    CreateInstituicaoMutationRequest,
+    CreateInstituicaoMutationResponse,
+} from "./CreateInstituicao.ts";
 export type { CreateInstituicaoDTO } from "./CreateInstituicaoDTO.ts";
-export type { CreatePerfilAcessibilidadeQueryParams, CreatePerfilAcessibilidade201, CreatePerfilAcessibilidade400, CreatePerfilAcessibilidade404, CreatePerfilAcessibilidadeMutationRequest, CreatePerfilAcessibilidadeMutationResponse, CreatePerfilAcessibilidadeMutation } from "./CreatePerfilAcessibilidade.ts";
-export type { CreatePerfilAcessibilidadeDTOTipoDeficienciaEnumKey, CreatePerfilAcessibilidadeDTO } from "./CreatePerfilAcessibilidadeDTO.ts";
-export type { CreatePublicacao201, CreatePublicacao403, CreatePublicacao404, CreatePublicacao409, CreatePublicacaoMutationRequest, CreatePublicacaoMutationResponse, CreatePublicacaoMutation } from "./CreatePublicacao.ts";
+export type {
+    CreatePerfilAcessibilidade201,
+    CreatePerfilAcessibilidade400,
+    CreatePerfilAcessibilidade404,
+    CreatePerfilAcessibilidadeMutation,
+    CreatePerfilAcessibilidadeMutationRequest,
+    CreatePerfilAcessibilidadeMutationResponse,
+    CreatePerfilAcessibilidadeQueryParams,
+} from "./CreatePerfilAcessibilidade.ts";
+export type {
+    CreatePerfilAcessibilidadeDTO,
+    CreatePerfilAcessibilidadeDTOTipoDeficienciaEnumKey,
+} from "./CreatePerfilAcessibilidadeDTO.ts";
+export { createPerfilAcessibilidadeDTOTipoDeficienciaEnum } from "./CreatePerfilAcessibilidadeDTO.ts";
+export type {
+    CreatePublicacao201,
+    CreatePublicacao403,
+    CreatePublicacao404,
+    CreatePublicacao409,
+    CreatePublicacaoMutation,
+    CreatePublicacaoMutationRequest,
+    CreatePublicacaoMutationResponse,
+} from "./CreatePublicacao.ts";
 export type { CreatePublicacaoDTO } from "./CreatePublicacaoDTO.ts";
 export type { CreateRespostaDTO } from "./CreateRespostaDTO.ts";
 export type { CreateRespostaMultipartDTO } from "./CreateRespostaMultipartDTO.ts";
-export type { CreateTarefa200, CreateTarefaMutationRequest, CreateTarefaMutationResponse, CreateTarefaMutation } from "./CreateTarefa.ts";
+export type {
+    CreateTarefa200,
+    CreateTarefaMutation,
+    CreateTarefaMutationRequest,
+    CreateTarefaMutationResponse,
+} from "./CreateTarefa.ts";
 export type { CreateTarefaDTO } from "./CreateTarefaDTO.ts";
-export type { CriarRespostaComUpload200, CriarRespostaComUploadMutationRequest, CriarRespostaComUploadMutationResponse, CriarRespostaComUploadMutation } from "./CriarRespostaComUpload.ts";
-export type { DeletarArquivoPathParams, DeletarArquivoQueryParams, DeletarArquivo200, DeletarArquivoMutationResponse, DeletarArquivoMutation } from "./DeletarArquivo.ts";
-export type { DeletePublicacaoPathParams, DeletePublicacao204, DeletePublicacao404, DeletePublicacaoMutationResponse, DeletePublicacaoMutation } from "./DeletePublicacao.ts";
+export type {
+    CriarRespostaComUpload200,
+    CriarRespostaComUploadMutation,
+    CriarRespostaComUploadMutationRequest,
+    CriarRespostaComUploadMutationResponse,
+} from "./CriarRespostaComUpload.ts";
+export type {
+    DeletarArquivo200,
+    DeletarArquivoMutation,
+    DeletarArquivoMutationResponse,
+    DeletarArquivoPathParams,
+    DeletarArquivoQueryParams,
+} from "./DeletarArquivo.ts";
+export type {
+    DeletePublicacao204,
+    DeletePublicacao404,
+    DeletePublicacaoMutation,
+    DeletePublicacaoMutationResponse,
+    DeletePublicacaoPathParams,
+} from "./DeletePublicacao.ts";
 export type { DisciplinaSummaryDTO } from "./DisciplinaSummaryDTO.ts";
-export type { DownloadArquivoPathParams, DownloadArquivo200, DownloadArquivoQueryResponse, DownloadArquivoQuery } from "./DownloadArquivo.ts";
+export type {
+    DownloadArquivo200,
+    DownloadArquivoPathParams,
+    DownloadArquivoQuery,
+    DownloadArquivoQueryResponse,
+} from "./DownloadArquivo.ts";
 export type { EducadorResponseDTO } from "./EducadorResponseDTO.ts";
 export type { EducadorSummaryDTO } from "./EducadorSummaryDTO.ts";
 export type { Endereco } from "./Endereco.ts";
-export type { EnviarResposta200, EnviarRespostaMutationRequest, EnviarRespostaMutationResponse, EnviarRespostaMutation } from "./EnviarResposta.ts";
-export type { EstudanteListDTOAnoEscolarEnumKey, EstudanteListDTOPeriodoEnumKey, EstudanteListDTO } from "./EstudanteListDTO.ts";
-export type { EstudanteResponseDTOPeriodoEnumKey, EstudanteResponseDTOAnoEscolarEnumKey, EstudanteResponseDTOGeneroEnumKey, EstudanteResponseDTO } from "./EstudanteResponseDTO.ts";
-export type { EstudanteSummaryDTOPeriodoEnumKey, EstudanteSummaryDTOAnoEscolarEnumKey, EstudanteSummaryDTOGeneroEnumKey, EstudanteSummaryDTO } from "./EstudanteSummaryDTO.ts";
-export type { EstudanteUpdateDTOGeneroEnumKey, EstudanteUpdateDTO } from "./EstudanteUpdateDTO.ts";
-export type { ForgotPassword200, ForgotPasswordMutationRequest, ForgotPasswordMutationResponse, ForgotPasswordMutation } from "./ForgotPassword.ts";
+export type {
+    EnviarResposta200,
+    EnviarRespostaMutation,
+    EnviarRespostaMutationRequest,
+    EnviarRespostaMutationResponse,
+} from "./EnviarResposta.ts";
+export type {
+    EstudanteListDTO,
+    EstudanteListDTOAnoEscolarEnumKey,
+    EstudanteListDTOPeriodoEnumKey,
+} from "./EstudanteListDTO.ts";
+export {
+    estudanteListDTOAnoEscolarEnum,
+    estudanteListDTOPeriodoEnum,
+} from "./EstudanteListDTO.ts";
+export type {
+    EstudanteResponseDTO,
+    EstudanteResponseDTOAnoEscolarEnumKey,
+    EstudanteResponseDTOGeneroEnumKey,
+    EstudanteResponseDTOPeriodoEnumKey,
+} from "./EstudanteResponseDTO.ts";
+export {
+    estudanteResponseDTOAnoEscolarEnum,
+    estudanteResponseDTOGeneroEnum,
+    estudanteResponseDTOPeriodoEnum,
+} from "./EstudanteResponseDTO.ts";
+export type {
+    EstudanteSummaryDTO,
+    EstudanteSummaryDTOAnoEscolarEnumKey,
+    EstudanteSummaryDTOGeneroEnumKey,
+    EstudanteSummaryDTOPeriodoEnumKey,
+} from "./EstudanteSummaryDTO.ts";
+export {
+    estudanteSummaryDTOAnoEscolarEnum,
+    estudanteSummaryDTOGeneroEnum,
+    estudanteSummaryDTOPeriodoEnum,
+} from "./EstudanteSummaryDTO.ts";
+export type {
+    EstudanteUpdateDTO,
+    EstudanteUpdateDTOGeneroEnumKey,
+} from "./EstudanteUpdateDTO.ts";
+export { estudanteUpdateDTOGeneroEnum } from "./EstudanteUpdateDTO.ts";
+export type {
+    ForgotPassword200,
+    ForgotPasswordMutation,
+    ForgotPasswordMutationRequest,
+    ForgotPasswordMutationResponse,
+} from "./ForgotPassword.ts";
 export type { FormacaoListResponseDTO } from "./FormacaoListResponseDTO.ts";
 export type { FormacaoRequestDTO } from "./FormacaoRequestDTO.ts";
 export type { FormacaoResponseDTO } from "./FormacaoResponseDTO.ts";
-export type { GestorDetailsDTOGeneroEnumKey, GestorDetailsDTO } from "./GestorDetailsDTO.ts";
+export type {
+    GestorDetailsDTO,
+    GestorDetailsDTOGeneroEnumKey,
+} from "./GestorDetailsDTO.ts";
+export { gestorDetailsDTOGeneroEnum } from "./GestorDetailsDTO.ts";
 export type { GestorGetByEmailDTO } from "./GestorGetByEmailDTO.ts";
-export type { GetAllUsuarios200, GetAllUsuarios204, GetAllUsuariosQueryResponse, GetAllUsuariosQuery } from "./GetAllUsuarios.ts";
-export type { GetComentarioByIdPathParams, GetComentarioById200, GetComentarioById404, GetComentarioByIdQueryResponse, GetComentarioByIdQuery } from "./GetComentarioById.ts";
-export type { GetDisciplinaByIdPathParams, GetDisciplinaById200, GetDisciplinaById404, GetDisciplinaByIdQueryResponse, GetDisciplinaByIdQuery } from "./GetDisciplinaById.ts";
-export type { GetDisciplinasByEducadorQueryParams, GetDisciplinasByEducador200, GetDisciplinasByEducador204, GetDisciplinasByEducadorQueryResponse, GetDisciplinasByEducadorQuery } from "./GetDisciplinasByEducador.ts";
-export type { GetDisciplinasByEstudanteQueryParams, GetDisciplinasByEstudante200, GetDisciplinasByEstudante204, GetDisciplinasByEstudante404, GetDisciplinasByEstudanteQueryResponse, GetDisciplinasByEstudanteQuery } from "./GetDisciplinasByEstudante.ts";
-export type { GetDisciplinasByInstituicaoQueryParams, GetDisciplinasByInstituicao200, GetDisciplinasByInstituicao204, GetDisciplinasByInstituicao404, GetDisciplinasByInstituicaoQueryResponse, GetDisciplinasByInstituicaoQuery } from "./GetDisciplinasByInstituicao.ts";
-export type { GetEducadorPathParams, GetEducador200, GetEducadorQueryResponse, GetEducadorQuery } from "./GetEducador.ts";
-export type { GetEstudantesFromDisciplinaPathParams, GetEstudantesFromDisciplina200, GetEstudantesFromDisciplina204, GetEstudantesFromDisciplina404, GetEstudantesFromDisciplinaQueryResponse, GetEstudantesFromDisciplinaQuery } from "./GetEstudantesFromDisciplina.ts";
-export type { GetGestorByEmail200, GetGestorByEmail400, GetGestorByEmail404, GetGestorByEmailQueryRequest, GetGestorByEmailQueryResponse, GetGestorByEmailQuery } from "./GetGestorByEmail.ts";
-export type { GetGestorByIdPathParams, GetGestorById200, GetGestorById400, GetGestorById404, GetGestorByIdQueryResponse, GetGestorByIdQuery } from "./GetGestorById.ts";
-export type { GetInstituicaoByCnpj200, GetInstituicaoByCnpj404, GetInstituicaoByCnpjQueryRequest, GetInstituicaoByCnpjQueryResponse, GetInstituicaoByCnpjQuery } from "./GetInstituicaoByCnpj.ts";
-export type { GetInstituicaoByEmail200, GetInstituicaoByEmailQueryRequest, GetInstituicaoByEmailQueryResponse, GetInstituicaoByEmailQuery } from "./GetInstituicaoByEmail.ts";
-export type { GetInstituicaoByIdPathParams, GetInstituicaoById200, GetInstituicaoById404, GetInstituicaoByIdQueryResponse, GetInstituicaoByIdQuery } from "./GetInstituicaoById.ts";
-export type { GetInstituicoes200, GetInstituicoes204, GetInstituicoesQueryResponse, GetInstituicoesQuery } from "./GetInstituicoes.ts";
-export type { GetPerfilByEstudanteIdPathParams, GetPerfilByEstudanteId200, GetPerfilByEstudanteId404, GetPerfilByEstudanteIdQueryResponse, GetPerfilByEstudanteIdQuery } from "./GetPerfilByEstudanteId.ts";
-export type { GetPerfilByIdPathParams, GetPerfilById200, GetPerfilById404, GetPerfilByIdQueryResponse, GetPerfilByIdQuery } from "./GetPerfilById.ts";
-export type { GetPublicacaoPathParams, GetPublicacao200, GetPublicacao404, GetPublicacaoQueryResponse, GetPublicacaoQuery } from "./GetPublicacao.ts";
-export type { GetPublicacoesQueryParams, GetPublicacoes200, GetPublicacoes204, GetPublicacoes404, GetPublicacoesQueryResponse, GetPublicacoesQuery } from "./GetPublicacoes.ts";
-export type { GetTarefaByIdPathParams, GetTarefaById200, GetTarefaByIdQueryResponse, GetTarefaByIdQuery } from "./GetTarefaById.ts";
-export type { GetTarefasByDisciplinaPathParams, GetTarefasByDisciplina200, GetTarefasByDisciplinaQueryResponse, GetTarefasByDisciplinaQuery } from "./GetTarefasByDisciplina.ts";
-export type { GetUsuarioByIdPathParams, GetUsuarioById200, GetUsuarioById404, GetUsuarioByIdQueryResponse, GetUsuarioByIdQuery } from "./GetUsuarioById.ts";
-export type { GetUsuariosFromInstituicaoPathParams, GetUsuariosFromInstituicao200, GetUsuariosFromInstituicao204, GetUsuariosFromInstituicao404, GetUsuariosFromInstituicaoQueryResponse, GetUsuariosFromInstituicaoQuery } from "./GetUsuariosFromInstituicao.ts";
+export type {
+    GetAllUsuarios200,
+    GetAllUsuarios204,
+    GetAllUsuariosQuery,
+    GetAllUsuariosQueryResponse,
+} from "./GetAllUsuarios.ts";
+export type {
+    GetComentarioById200,
+    GetComentarioById404,
+    GetComentarioByIdPathParams,
+    GetComentarioByIdQuery,
+    GetComentarioByIdQueryResponse,
+} from "./GetComentarioById.ts";
+export type {
+    GetDisciplinaById200,
+    GetDisciplinaById404,
+    GetDisciplinaByIdPathParams,
+    GetDisciplinaByIdQuery,
+    GetDisciplinaByIdQueryResponse,
+} from "./GetDisciplinaById.ts";
+export type {
+    GetDisciplinasByEducador200,
+    GetDisciplinasByEducador204,
+    GetDisciplinasByEducadorQuery,
+    GetDisciplinasByEducadorQueryParams,
+    GetDisciplinasByEducadorQueryResponse,
+} from "./GetDisciplinasByEducador.ts";
+export type {
+    GetDisciplinasByEstudante200,
+    GetDisciplinasByEstudante204,
+    GetDisciplinasByEstudante404,
+    GetDisciplinasByEstudanteQuery,
+    GetDisciplinasByEstudanteQueryParams,
+    GetDisciplinasByEstudanteQueryResponse,
+} from "./GetDisciplinasByEstudante.ts";
+export type {
+    GetDisciplinasByInstituicao200,
+    GetDisciplinasByInstituicao204,
+    GetDisciplinasByInstituicao404,
+    GetDisciplinasByInstituicaoQuery,
+    GetDisciplinasByInstituicaoQueryParams,
+    GetDisciplinasByInstituicaoQueryResponse,
+} from "./GetDisciplinasByInstituicao.ts";
+export type {
+    GetEducador200,
+    GetEducadorPathParams,
+    GetEducadorQuery,
+    GetEducadorQueryResponse,
+} from "./GetEducador.ts";
+export type {
+    GetEstudantesFromDisciplina200,
+    GetEstudantesFromDisciplina204,
+    GetEstudantesFromDisciplina404,
+    GetEstudantesFromDisciplinaPathParams,
+    GetEstudantesFromDisciplinaQuery,
+    GetEstudantesFromDisciplinaQueryResponse,
+} from "./GetEstudantesFromDisciplina.ts";
+export type {
+    GetGestorByEmail200,
+    GetGestorByEmail400,
+    GetGestorByEmail404,
+    GetGestorByEmailQuery,
+    GetGestorByEmailQueryRequest,
+    GetGestorByEmailQueryResponse,
+} from "./GetGestorByEmail.ts";
+export type {
+    GetGestorById200,
+    GetGestorById400,
+    GetGestorById404,
+    GetGestorByIdPathParams,
+    GetGestorByIdQuery,
+    GetGestorByIdQueryResponse,
+} from "./GetGestorById.ts";
+export type {
+    GetInstituicaoByCnpj200,
+    GetInstituicaoByCnpj404,
+    GetInstituicaoByCnpjQuery,
+    GetInstituicaoByCnpjQueryRequest,
+    GetInstituicaoByCnpjQueryResponse,
+} from "./GetInstituicaoByCnpj.ts";
+export type {
+    GetInstituicaoByEmail200,
+    GetInstituicaoByEmailQuery,
+    GetInstituicaoByEmailQueryRequest,
+    GetInstituicaoByEmailQueryResponse,
+} from "./GetInstituicaoByEmail.ts";
+export type {
+    GetInstituicaoById200,
+    GetInstituicaoById404,
+    GetInstituicaoByIdPathParams,
+    GetInstituicaoByIdQuery,
+    GetInstituicaoByIdQueryResponse,
+} from "./GetInstituicaoById.ts";
+export type {
+    GetInstituicoes200,
+    GetInstituicoes204,
+    GetInstituicoesQuery,
+    GetInstituicoesQueryResponse,
+} from "./GetInstituicoes.ts";
+export type {
+    GetPerfilByEstudanteId200,
+    GetPerfilByEstudanteId404,
+    GetPerfilByEstudanteIdPathParams,
+    GetPerfilByEstudanteIdQuery,
+    GetPerfilByEstudanteIdQueryResponse,
+} from "./GetPerfilByEstudanteId.ts";
+export type {
+    GetPerfilById200,
+    GetPerfilById404,
+    GetPerfilByIdPathParams,
+    GetPerfilByIdQuery,
+    GetPerfilByIdQueryResponse,
+} from "./GetPerfilById.ts";
+export type {
+    GetPublicacao200,
+    GetPublicacao404,
+    GetPublicacaoPathParams,
+    GetPublicacaoQuery,
+    GetPublicacaoQueryResponse,
+} from "./GetPublicacao.ts";
+export type {
+    GetPublicacoes200,
+    GetPublicacoes204,
+    GetPublicacoes404,
+    GetPublicacoesQuery,
+    GetPublicacoesQueryParams,
+    GetPublicacoesQueryResponse,
+} from "./GetPublicacoes.ts";
+export type {
+    GetTarefaById200,
+    GetTarefaByIdPathParams,
+    GetTarefaByIdQuery,
+    GetTarefaByIdQueryResponse,
+} from "./GetTarefaById.ts";
+export type {
+    GetTarefasByDisciplina200,
+    GetTarefasByDisciplinaPathParams,
+    GetTarefasByDisciplinaQuery,
+    GetTarefasByDisciplinaQueryResponse,
+} from "./GetTarefasByDisciplina.ts";
+export type {
+    GetUsuarioById200,
+    GetUsuarioById404,
+    GetUsuarioByIdPathParams,
+    GetUsuarioByIdQuery,
+    GetUsuarioByIdQueryResponse,
+} from "./GetUsuarioById.ts";
+export type {
+    GetUsuariosFromInstituicao200,
+    GetUsuariosFromInstituicao204,
+    GetUsuariosFromInstituicao404,
+    GetUsuariosFromInstituicaoPathParams,
+    GetUsuariosFromInstituicaoQuery,
+    GetUsuariosFromInstituicaoQueryResponse,
+} from "./GetUsuariosFromInstituicao.ts";
 export type { InstituicaoCnpjDTO } from "./InstituicaoCnpjDTO.ts";
 export type { InstituicaoDetailsDTO } from "./InstituicaoDetailsDTO.ts";
 export type { InstituicaoEmailDTO } from "./InstituicaoEmailDTO.ts";
-export type { ListarQueryParamsAnoEscolarEnumKey, ListarQueryParamsPeriodoEnumKey, ListarQueryParams, Listar200, Listar404, ListarQueryResponse, ListarQuery } from "./Listar.ts";
-export type { ListarArquivosPathParams, ListarArquivos200, ListarArquivos204, ListarArquivosQueryResponse, ListarArquivosQuery } from "./ListarArquivos.ts";
-export type { ListarFormacoesPathParams, ListarFormacoes200, ListarFormacoesQueryResponse, ListarFormacoesQuery } from "./ListarFormacoes.ts";
-export type { Login200, Login400, LoginMutationRequest, LoginMutationResponse, LoginMutation } from "./Login.ts";
-export type { ObterComentariosDaPublicacaoQueryParams, ObterComentariosDaPublicacao200, ObterComentariosDaPublicacao204, ObterComentariosDaPublicacao404, ObterComentariosDaPublicacaoQueryResponse, ObterComentariosDaPublicacaoQuery } from "./ObterComentariosDaPublicacao.ts";
+export type {
+    Listar200,
+    Listar404,
+    ListarQuery,
+    ListarQueryParams,
+    ListarQueryParamsAnoEscolarEnumKey,
+    ListarQueryParamsPeriodoEnumKey,
+    ListarQueryResponse,
+} from "./Listar.ts";
+export {
+    listarQueryParamsAnoEscolarEnum,
+    listarQueryParamsPeriodoEnum,
+} from "./Listar.ts";
+export type {
+    ListarArquivos200,
+    ListarArquivos204,
+    ListarArquivosPathParams,
+    ListarArquivosQuery,
+    ListarArquivosQueryResponse,
+} from "./ListarArquivos.ts";
+export type {
+    ListarFormacoes200,
+    ListarFormacoesPathParams,
+    ListarFormacoesQuery,
+    ListarFormacoesQueryResponse,
+} from "./ListarFormacoes.ts";
+export type {
+    Login200,
+    Login400,
+    LoginMutation,
+    LoginMutationRequest,
+    LoginMutationResponse,
+} from "./Login.ts";
+export type {
+    ObterComentariosDaPublicacao200,
+    ObterComentariosDaPublicacao204,
+    ObterComentariosDaPublicacao404,
+    ObterComentariosDaPublicacaoQuery,
+    ObterComentariosDaPublicacaoQueryParams,
+    ObterComentariosDaPublicacaoQueryResponse,
+} from "./ObterComentariosDaPublicacao.ts";
 export type { PasswordResetDTO } from "./PasswordResetDTO.ts";
 export type { PublicacaoDetailsDTO } from "./PublicacaoDetailsDTO.ts";
 export type { PublicacaoSummaryDTO } from "./PublicacaoSummaryDTO.ts";
-export type { Register201, Register400, RegisterMutationRequest, RegisterMutationResponse, RegisterMutation } from "./Register.ts";
-export type { RegisterDTOGeneroEnumKey, RegisterDTOUserTypeEnumKey, RegisterDTOPeriodoEnumKey, RegisterDTOAnoEscolarEnumKey, RegisterDTO } from "./RegisterDTO.ts";
-export type { RemoveEstudanteToDisciplinaPathParams, RemoveEstudanteToDisciplinaQueryParams, RemoveEstudanteToDisciplina200, RemoveEstudanteToDisciplina404, RemoveEstudanteToDisciplinaMutationResponse, RemoveEstudanteToDisciplinaMutation } from "./RemoveEstudanteToDisciplina.ts";
-export type { RemovePerfilAcessibilidadePathParams, RemovePerfilAcessibilidade204, RemovePerfilAcessibilidade404, RemovePerfilAcessibilidadeMutationResponse, RemovePerfilAcessibilidadeMutation } from "./RemovePerfilAcessibilidade.ts";
-export type { RemoverPathParams, Remover204, Remover404, RemoverMutationResponse, RemoverMutation } from "./Remover.ts";
-export type { RemoverComentarioPathParams, RemoverComentario204, RemoverComentario404, RemoverComentarioMutationResponse, RemoverComentarioMutation } from "./RemoverComentario.ts";
-export type { RemoverFormacaoPathParams, RemoverFormacao204, RemoverFormacaoMutationResponse, RemoverFormacaoMutation } from "./RemoverFormacao.ts";
-export type { RemoveTarefaPathParams, RemoveTarefa200, RemoveTarefaMutationResponse, RemoveTarefaMutation } from "./RemoveTarefa.ts";
-export type { RemoveUsuarioFromInstituicaoPathParams, RemoveUsuarioFromInstituicao200, RemoveUsuarioFromInstituicao404, RemoveUsuarioFromInstituicao409, RemoveUsuarioFromInstituicaoMutationResponse, RemoveUsuarioFromInstituicaoMutation } from "./RemoveUsuarioFromInstituicao.ts";
+export type {
+    Register201,
+    Register400,
+    RegisterMutation,
+    RegisterMutationRequest,
+    RegisterMutationResponse,
+} from "./Register.ts";
+export type {
+    RegisterDTO,
+    RegisterDTOAnoEscolarEnumKey,
+    RegisterDTOGeneroEnumKey,
+    RegisterDTOPeriodoEnumKey,
+    RegisterDTOUserTypeEnumKey,
+} from "./RegisterDTO.ts";
+export {
+    registerDTOAnoEscolarEnum,
+    registerDTOGeneroEnum,
+    registerDTOPeriodoEnum,
+    registerDTOUserTypeEnum,
+} from "./RegisterDTO.ts";
+export type {
+    RemoveEstudanteToDisciplina200,
+    RemoveEstudanteToDisciplina404,
+    RemoveEstudanteToDisciplinaMutation,
+    RemoveEstudanteToDisciplinaMutationResponse,
+    RemoveEstudanteToDisciplinaPathParams,
+    RemoveEstudanteToDisciplinaQueryParams,
+} from "./RemoveEstudanteToDisciplina.ts";
+export type {
+    RemovePerfilAcessibilidade204,
+    RemovePerfilAcessibilidade404,
+    RemovePerfilAcessibilidadeMutation,
+    RemovePerfilAcessibilidadeMutationResponse,
+    RemovePerfilAcessibilidadePathParams,
+} from "./RemovePerfilAcessibilidade.ts";
+export type {
+    Remover204,
+    Remover404,
+    RemoverMutation,
+    RemoverMutationResponse,
+    RemoverPathParams,
+} from "./Remover.ts";
+export type {
+    RemoverComentario204,
+    RemoverComentario404,
+    RemoverComentarioMutation,
+    RemoverComentarioMutationResponse,
+    RemoverComentarioPathParams,
+} from "./RemoverComentario.ts";
+export type {
+    RemoverFormacao204,
+    RemoverFormacaoMutation,
+    RemoverFormacaoMutationResponse,
+    RemoverFormacaoPathParams,
+} from "./RemoverFormacao.ts";
+export type {
+    RemoveTarefa200,
+    RemoveTarefaMutation,
+    RemoveTarefaMutationResponse,
+    RemoveTarefaPathParams,
+} from "./RemoveTarefa.ts";
+export type {
+    RemoveUsuarioFromInstituicao200,
+    RemoveUsuarioFromInstituicao404,
+    RemoveUsuarioFromInstituicao409,
+    RemoveUsuarioFromInstituicaoMutation,
+    RemoveUsuarioFromInstituicaoMutationResponse,
+    RemoveUsuarioFromInstituicaoPathParams,
+} from "./RemoveUsuarioFromInstituicao.ts";
 export type { RequestResetDTO } from "./RequestResetDTO.ts";
-export type { ResponderComentarioQueryParams, ResponderComentario200, ResponderComentario404, ResponderComentario409, ResponderComentarioMutationRequest, ResponderComentarioMutationResponse, ResponderComentarioMutation } from "./ResponderComentario.ts";
-export type { ResponderPublicacaoQueryParams, ResponderPublicacao201, ResponderPublicacao404, ResponderPublicacao409, ResponderPublicacaoMutationRequest, ResponderPublicacaoMutationResponse, ResponderPublicacaoMutation } from "./ResponderPublicacao.ts";
+export type {
+    ResponderComentario200,
+    ResponderComentario404,
+    ResponderComentario409,
+    ResponderComentarioMutation,
+    ResponderComentarioMutationRequest,
+    ResponderComentarioMutationResponse,
+    ResponderComentarioQueryParams,
+} from "./ResponderComentario.ts";
+export type {
+    ResponderPublicacao201,
+    ResponderPublicacao404,
+    ResponderPublicacao409,
+    ResponderPublicacaoMutation,
+    ResponderPublicacaoMutationRequest,
+    ResponderPublicacaoMutationResponse,
+    ResponderPublicacaoQueryParams,
+} from "./ResponderPublicacao.ts";
 export type { RespostaAComentarioSummaryDTO } from "./RespostaAComentarioSummaryDTO.ts";
 export type { RespostaDTO } from "./RespostaDTO.ts";
 export type { SummaryTarefaDTO } from "./SummaryTarefaDTO.ts";
 export type { TarefaDetailsDTO } from "./TarefaDetailsDTO.ts";
 export type { UpdateComentarioDTO } from "./UpdateComentarioDTO.ts";
-export type { UpdateDisciplinaPathParams, UpdateDisciplina200, UpdateDisciplina404, UpdateDisciplina409, UpdateDisciplinaMutationRequest, UpdateDisciplinaMutationResponse, UpdateDisciplinaMutation } from "./UpdateDisciplina.ts";
+export type {
+    UpdateDisciplina200,
+    UpdateDisciplina404,
+    UpdateDisciplina409,
+    UpdateDisciplinaMutation,
+    UpdateDisciplinaMutationRequest,
+    UpdateDisciplinaMutationResponse,
+    UpdateDisciplinaPathParams,
+} from "./UpdateDisciplina.ts";
 export type { UpdateDisciplinaDTO } from "./UpdateDisciplinaDTO.ts";
-export type { UpdateEducadorPathParams, UpdateEducador200, UpdateEducador404, UpdateEducador409, UpdateEducadorMutationRequest, UpdateEducadorMutationResponse, UpdateEducadorMutation } from "./UpdateEducador.ts";
-export type { UpdateEducadorDTOGeneroEnumKey, UpdateEducadorDTO } from "./UpdateEducadorDTO.ts";
-export type { UpdateGestorPathParams, UpdateGestor200, UpdateGestor400, UpdateGestor404, UpdateGestorMutationRequest, UpdateGestorMutationResponse, UpdateGestorMutation } from "./UpdateGestor.ts";
-export type { UpdateGestorDTOGeneroEnumKey, UpdateGestorDTO } from "./UpdateGestorDTO.ts";
-export type { UpdateInstituicaoPathParams, UpdateInstituicao200, UpdateInstituicao404, UpdateInstituicao422, UpdateInstituicaoMutationRequest, UpdateInstituicaoMutationResponse, UpdateInstituicaoMutation } from "./UpdateInstituicao.ts";
-export type { UpdateInstituicaoDTO } from "./UpdateInstituicaoDTO.ts";
-export type { UpdatePassword200, UpdatePassword400, UpdatePasswordMutationRequest, UpdatePasswordMutationResponse, UpdatePasswordMutation } from "./UpdatePassword.ts";
-export type { UpdatePerfilAcessibilidadePathParams, UpdatePerfilAcessibilidade200, UpdatePerfilAcessibilidade400, UpdatePerfilAcessibilidade404, UpdatePerfilAcessibilidadeMutationRequest, UpdatePerfilAcessibilidadeMutationResponse, UpdatePerfilAcessibilidadeMutation } from "./UpdatePerfilAcessibilidade.ts";
-export type { UpdatePerfilAcessibilidadeDTOTipoDeficienciaEnumKey, UpdatePerfilAcessibilidadeDTO } from "./UpdatePerfilAcessibilidadeDTO.ts";
-export type { UpdatePublicacaoPathParams, UpdatePublicacao200, UpdatePublicacao404, UpdatePublicacao409, UpdatePublicacaoMutationRequest, UpdatePublicacaoMutationResponse, UpdatePublicacaoMutation } from "./UpdatePublicacao.ts";
-export type { UpdatePublicacaoDTO } from "./UpdatePublicacaoDTO.ts";
-export type { UpdateTarefaPathParams, UpdateTarefa200, UpdateTarefaMutationRequest, UpdateTarefaMutationResponse, UpdateTarefaMutation } from "./UpdateTarefa.ts";
-export type { UpdateTarefaDTO } from "./UpdateTarefaDTO.ts";
-export type { UploadArquivoPathParams, UploadArquivoQueryParams, UploadArquivo201, UploadArquivo400, UploadArquivo404, UploadArquivoMutationRequest, UploadArquivoMutationResponse, UploadArquivoMutation } from "./UploadArquivo.ts";
-export type { UsuarioDetailsDTOGeneroEnumKey, UsuarioDetailsDTORolesEnumKey, UsuarioDetailsDTO } from "./UsuarioDetailsDTO.ts";
-export type { UsuarioSummaryDTO } from "./UsuarioSummaryDTO.ts";
-export type { ValidateTokenQueryParams, ValidateToken200, ValidateToken400, ValidateTokenMutationResponse, ValidateTokenMutation } from "./ValidateToken.ts";
-export { createPerfilAcessibilidadeDTOTipoDeficienciaEnum } from "./CreatePerfilAcessibilidadeDTO.ts";
-export { estudanteListDTOAnoEscolarEnum } from "./EstudanteListDTO.ts";
-export { estudanteListDTOPeriodoEnum } from "./EstudanteListDTO.ts";
-export { estudanteResponseDTOPeriodoEnum } from "./EstudanteResponseDTO.ts";
-export { estudanteResponseDTOAnoEscolarEnum } from "./EstudanteResponseDTO.ts";
-export { estudanteResponseDTOGeneroEnum } from "./EstudanteResponseDTO.ts";
-export { estudanteSummaryDTOPeriodoEnum } from "./EstudanteSummaryDTO.ts";
-export { estudanteSummaryDTOAnoEscolarEnum } from "./EstudanteSummaryDTO.ts";
-export { estudanteSummaryDTOGeneroEnum } from "./EstudanteSummaryDTO.ts";
-export { estudanteUpdateDTOGeneroEnum } from "./EstudanteUpdateDTO.ts";
-export { gestorDetailsDTOGeneroEnum } from "./GestorDetailsDTO.ts";
-export { listarQueryParamsAnoEscolarEnum } from "./Listar.ts";
-export { listarQueryParamsPeriodoEnum } from "./Listar.ts";
-export { registerDTOGeneroEnum } from "./RegisterDTO.ts";
-export { registerDTOUserTypeEnum } from "./RegisterDTO.ts";
-export { registerDTOPeriodoEnum } from "./RegisterDTO.ts";
-export { registerDTOAnoEscolarEnum } from "./RegisterDTO.ts";
+export type {
+    UpdateEducador200,
+    UpdateEducador404,
+    UpdateEducador409,
+    UpdateEducadorMutation,
+    UpdateEducadorMutationRequest,
+    UpdateEducadorMutationResponse,
+    UpdateEducadorPathParams,
+} from "./UpdateEducador.ts";
+export type {
+    UpdateEducadorDTO,
+    UpdateEducadorDTOGeneroEnumKey,
+} from "./UpdateEducadorDTO.ts";
 export { updateEducadorDTOGeneroEnum } from "./UpdateEducadorDTO.ts";
+export type {
+    UpdateGestor200,
+    UpdateGestor400,
+    UpdateGestor404,
+    UpdateGestorMutation,
+    UpdateGestorMutationRequest,
+    UpdateGestorMutationResponse,
+    UpdateGestorPathParams,
+} from "./UpdateGestor.ts";
+export type {
+    UpdateGestorDTO,
+    UpdateGestorDTOGeneroEnumKey,
+} from "./UpdateGestorDTO.ts";
 export { updateGestorDTOGeneroEnum } from "./UpdateGestorDTO.ts";
+export type {
+    UpdateInstituicao200,
+    UpdateInstituicao404,
+    UpdateInstituicao422,
+    UpdateInstituicaoMutation,
+    UpdateInstituicaoMutationRequest,
+    UpdateInstituicaoMutationResponse,
+    UpdateInstituicaoPathParams,
+} from "./UpdateInstituicao.ts";
+export type { UpdateInstituicaoDTO } from "./UpdateInstituicaoDTO.ts";
+export type {
+    UpdatePassword200,
+    UpdatePassword400,
+    UpdatePasswordMutation,
+    UpdatePasswordMutationRequest,
+    UpdatePasswordMutationResponse,
+} from "./UpdatePassword.ts";
+export type {
+    UpdatePerfilAcessibilidade200,
+    UpdatePerfilAcessibilidade400,
+    UpdatePerfilAcessibilidade404,
+    UpdatePerfilAcessibilidadeMutation,
+    UpdatePerfilAcessibilidadeMutationRequest,
+    UpdatePerfilAcessibilidadeMutationResponse,
+    UpdatePerfilAcessibilidadePathParams,
+} from "./UpdatePerfilAcessibilidade.ts";
+export type {
+    UpdatePerfilAcessibilidadeDTO,
+    UpdatePerfilAcessibilidadeDTOTipoDeficienciaEnumKey,
+} from "./UpdatePerfilAcessibilidadeDTO.ts";
 export { updatePerfilAcessibilidadeDTOTipoDeficienciaEnum } from "./UpdatePerfilAcessibilidadeDTO.ts";
-export { usuarioDetailsDTOGeneroEnum } from "./UsuarioDetailsDTO.ts";
-export { usuarioDetailsDTORolesEnum } from "./UsuarioDetailsDTO.ts";
+export type {
+    UpdatePublicacao200,
+    UpdatePublicacao404,
+    UpdatePublicacao409,
+    UpdatePublicacaoMutation,
+    UpdatePublicacaoMutationRequest,
+    UpdatePublicacaoMutationResponse,
+    UpdatePublicacaoPathParams,
+} from "./UpdatePublicacao.ts";
+export type { UpdatePublicacaoDTO } from "./UpdatePublicacaoDTO.ts";
+export type {
+    UpdateTarefa200,
+    UpdateTarefaMutation,
+    UpdateTarefaMutationRequest,
+    UpdateTarefaMutationResponse,
+    UpdateTarefaPathParams,
+} from "./UpdateTarefa.ts";
+export type { UpdateTarefaDTO } from "./UpdateTarefaDTO.ts";
+export type {
+    UploadArquivo201,
+    UploadArquivo400,
+    UploadArquivo404,
+    UploadArquivoMutation,
+    UploadArquivoMutationRequest,
+    UploadArquivoMutationResponse,
+    UploadArquivoPathParams,
+    UploadArquivoQueryParams,
+} from "./UploadArquivo.ts";
+export type {
+    UsuarioDetailsDTO,
+    UsuarioDetailsDTOGeneroEnumKey,
+    UsuarioDetailsDTORolesEnumKey,
+} from "./UsuarioDetailsDTO.ts";
+export {
+    usuarioDetailsDTOGeneroEnum,
+    usuarioDetailsDTORolesEnum,
+} from "./UsuarioDetailsDTO.ts";
+export type { UsuarioSummaryDTO } from "./UsuarioSummaryDTO.ts";
+export type {
+    ValidateToken200,
+    ValidateToken400,
+    ValidateTokenMutation,
+    ValidateTokenMutationResponse,
+    ValidateTokenQueryParams,
+} from "./ValidateToken.ts";

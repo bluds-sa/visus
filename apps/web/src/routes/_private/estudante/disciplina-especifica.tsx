@@ -1,10 +1,11 @@
 // apps/web/src/routes/_private/estudante/disciplina-especifica.tsx
 import AttachFileIcon from "@mui/icons-material/AttachFile";
 import CloseIcon from "@mui/icons-material/Close";
-import UploadFileIcon from "@mui/icons-material/UploadFile";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import SendIcon from "@mui/icons-material/Send";
+import UploadFileIcon from "@mui/icons-material/UploadFile";
 import {
+    Alert,
     Avatar,
     Box,
     Button,
@@ -12,46 +13,43 @@ import {
     CardActions,
     CardContent,
     CardHeader,
+    Checkbox,
     Chip,
     CircularProgress,
+    Collapse,
+    Dialog,
+    DialogActions,
+    DialogContent,
+    DialogTitle,
+    Divider,
+    FormControlLabel,
+    IconButton,
     List,
     ListItem,
     ListItemAvatar,
     ListItemText,
     Tab,
     Tabs,
-    Typography,
-    Alert,
-    Dialog,
-    DialogActions,
-    DialogContent,
-    DialogTitle,
-    IconButton,
     TextField,
-    Divider,
-    Collapse,
-    FormControlLabel,
-    Checkbox,
+    Typography,
 } from "@mui/material";
-import { createFileRoute } from "@tanstack/react-router";
-import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-
-// Auth
-import { useAuth } from "../../../contexts/AuthContext";
-
+import { createFileRoute } from "@tanstack/react-router";
 // Kubb hooks
 import {
-    useGetEstudantesFromDisciplina,
-    useListarArquivos,
-    useGetPublicacoes,
-    useObterComentariosDaPublicacao,
-    useResponderPublicacao,
-    useResponderComentario,
     useCriarRespostaComUpload,
     useEnviarResposta,
+    useGetEstudantesFromDisciplina,
+    useGetPublicacoes,
     useGetTarefaById,
+    useListarArquivos,
+    useObterComentariosDaPublicacao,
+    useResponderComentario,
+    useResponderPublicacao,
 } from "@visus/api";
+import React, { useState } from "react";
+// Auth
+import { useAuth } from "../../../contexts/AuthContext";
 
 export const Route = createFileRoute(
     "/_private/estudante/disciplina-especifica",
@@ -60,8 +58,7 @@ export const Route = createFileRoute(
 });
 
 // Base da API
-const API_BASE_URL =
-    import.meta.env.VITE_API_URL ?? "http://localhost:8080";
+const API_BASE_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8080";
 
 // Tipos
 interface Estudante {
@@ -136,9 +133,12 @@ function DisciplinaEspecificaPage() {
     };
 
     const disciplinaIdNumber = disciplinaId ? Number(disciplinaId) : 0;
-    const hasDisciplinaId = disciplinaIdNumber > 0 && !Number.isNaN(disciplinaIdNumber);
+    const hasDisciplinaId =
+        disciplinaIdNumber > 0 && !Number.isNaN(disciplinaIdNumber);
 
-    const nomeDisciplina = nome ?? (hasDisciplinaId ? `Disciplina #${disciplinaIdNumber}` : "Disciplina");
+    const nomeDisciplina =
+        nome ??
+        (hasDisciplinaId ? `Disciplina #${disciplinaIdNumber}` : "Disciplina");
 
     const { user, token } = useAuth();
 
@@ -146,7 +146,7 @@ function DisciplinaEspecificaPage() {
     const [selectedTarefa, setSelectedTarefa] = useState<Tarefa | null>(null);
     const [tarefaDialogOpen, setTarefaDialogOpen] = useState(false);
     const [confirmOpen, setConfirmOpen] = useState(false);
-    
+
     // Tarefa submission states
     const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
     const [tarefaComment, setTarefaComment] = useState("");
@@ -155,52 +155,67 @@ function DisciplinaEspecificaPage() {
     const [isAlreadySubmitted, setIsAlreadySubmitted] = useState(false);
 
     // Comments state
-    const [expandedComments, setExpandedComments] = useState<Record<number, boolean>>({});
+    const [expandedComments, setExpandedComments] = useState<
+        Record<number, boolean>
+    >({});
     const [commentText, setCommentText] = useState<Record<number, string>>({});
     const [replyText, setReplyText] = useState<Record<number, string>>({});
     const [replyingTo, setReplyingTo] = useState<number | null>(null);
     const [commentError, setCommentError] = useState<string | null>(null);
 
     // Delivered assignments state with local storage
-    const [deliveredAssignments, setDeliveredAssignments] = useState<Record<number, boolean>>(() => {
-        const stored = localStorage.getItem('deliveredAssignments');
+    const [deliveredAssignments, setDeliveredAssignments] = useState<
+        Record<number, boolean>
+    >(() => {
+        const stored = localStorage.getItem("deliveredAssignments");
         return stored ? JSON.parse(stored) : {};
     });
 
     // Assignment submissions content with local storage
-    const [assignmentSubmissions, setAssignmentSubmissions] = useState<Record<number, { comment: string; fileNames: string[]; respostaId?: number }>>(() => {
-        const stored = localStorage.getItem('assignmentSubmissions');
+    const [assignmentSubmissions, setAssignmentSubmissions] = useState<
+        Record<
+            number,
+            { comment: string; fileNames: string[]; respostaId?: number }
+        >
+    >(() => {
+        const stored = localStorage.getItem("assignmentSubmissions");
         return stored ? JSON.parse(stored) : {};
     });
 
     // Persist delivered assignments to local storage
     React.useEffect(() => {
-        localStorage.setItem('deliveredAssignments', JSON.stringify(deliveredAssignments));
+        localStorage.setItem(
+            "deliveredAssignments",
+            JSON.stringify(deliveredAssignments),
+        );
     }, [deliveredAssignments]);
 
     // Persist assignment submissions to local storage
     React.useEffect(() => {
-        localStorage.setItem('assignmentSubmissions', JSON.stringify(assignmentSubmissions));
+        localStorage.setItem(
+            "assignmentSubmissions",
+            JSON.stringify(assignmentSubmissions),
+        );
     }, [assignmentSubmissions]);
 
     const toggleDelivered = (tarefaId: number) => {
-        setDeliveredAssignments(prev => ({
+        setDeliveredAssignments((prev) => ({
             ...prev,
-            [tarefaId]: !prev[tarefaId]
+            [tarefaId]: !prev[tarefaId],
         }));
     };
 
     const toggleComments = (publicacaoId: number) => {
-        setExpandedComments(prev => ({
+        setExpandedComments((prev) => ({
             ...prev,
-            [publicacaoId]: !prev[publicacaoId]
+            [publicacaoId]: !prev[publicacaoId],
         }));
     };
 
     const openTarefa = (tarefa: Tarefa) => {
         setSelectedTarefa(tarefa);
         setTarefaDialogOpen(true);
-        
+
         // Restore saved submission content if exists
         const savedSubmission = assignmentSubmissions[tarefa.id];
         if (savedSubmission) {
@@ -208,7 +223,7 @@ function DisciplinaEspecificaPage() {
             // Note: We can't restore actual File objects, but we show the file names
             setIsAlreadySubmitted(true);
         }
-        
+
         // Check if there are existing responses for this task
         checkExistingSubmission(tarefa.id);
     };
@@ -216,7 +231,7 @@ function DisciplinaEspecificaPage() {
     const checkExistingSubmission = async (tarefaId: number) => {
         try {
             if (!token) return;
-            
+
             const base = API_BASE_URL.replace(/\/+$/, "");
             const url = `${base}/tarefas/${tarefaId}`;
 
@@ -231,9 +246,13 @@ function DisciplinaEspecificaPage() {
             if (response.ok) {
                 const data = await response.json();
                 const userId = getUserIdFromUser(user as any);
-                
+
                 // Check if the current user has submitted a response
-                if (data.respostas && Array.isArray(data.respostas) && data.respostas.length > 0) {
+                if (
+                    data.respostas &&
+                    Array.isArray(data.respostas) &&
+                    data.respostas.length > 0
+                ) {
                     // If there are any responses, mark as delivered
                     // You could also check if one of the responses belongs to current user
                     // by comparing estudanteId or estudanteNome
@@ -241,26 +260,28 @@ function DisciplinaEspecificaPage() {
                         // The API might return different field names, adjust as needed
                         return true; // For now, any response marks it as delivered
                     });
-                    
+
                     if (hasUserResponse) {
-                        setDeliveredAssignments(prev => ({
+                        setDeliveredAssignments((prev) => ({
                             ...prev,
-                            [tarefaId]: true
+                            [tarefaId]: true,
                         }));
                         setIsAlreadySubmitted(true);
-                        
+
                         // Save submission content from server response
                         const userResponse = data.respostas[0]; // Take first response
                         if (userResponse) {
-                            setAssignmentSubmissions(prev => ({
+                            setAssignmentSubmissions((prev) => ({
                                 ...prev,
                                 [tarefaId]: {
                                     comment: userResponse.conteudoTexto || "",
-                                    fileNames: userResponse.arquivo ? [userResponse.arquivo.nomeOriginal] : [],
-                                    respostaId: userResponse.id
-                                }
+                                    fileNames: userResponse.arquivo
+                                        ? [userResponse.arquivo.nomeOriginal]
+                                        : [],
+                                    respostaId: userResponse.id,
+                                },
                             }));
-                            
+
                             // Set the comment in the UI
                             setTarefaComment(userResponse.conteudoTexto || "");
                         }
@@ -286,14 +307,14 @@ function DisciplinaEspecificaPage() {
     const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
         const files = event.target.files;
         if (files) {
-            setSelectedFiles(prev => [...prev, ...Array.from(files)]);
+            setSelectedFiles((prev) => [...prev, ...Array.from(files)]);
         }
         // Reset input value so same file can be selected again
         event.target.value = "";
     };
 
     const handleRemoveFile = (index: number) => {
-        setSelectedFiles(prev => prev.filter((_, i) => i !== index));
+        setSelectedFiles((prev) => prev.filter((_, i) => i !== index));
     };
 
     const confirmEntrega = () => {
@@ -329,21 +350,27 @@ function DisciplinaEspecificaPage() {
             if (existingRespostaId) {
                 // Update existing answer - use direct API call since there might not be a mutation
                 const base = API_BASE_URL.replace(/\/+$/, "");
-                
+
                 // For updates, we need to handle file uploads differently
                 // We'll delete old answer and create a new one as a workaround
                 // or just create additional responses
                 if (selectedFiles.length > 0) {
                     for (const file of selectedFiles) {
-                        const response = await criarRespostaComUploadMutation.mutateAsync({
-                            data: {
-                                tarefaId: selectedTarefa.id,
-                                conteudoTexto: tarefaComment.trim() || undefined,
-                                arquivo: file,
-                            },
-                        });
+                        const response =
+                            await criarRespostaComUploadMutation.mutateAsync({
+                                data: {
+                                    tarefaId: selectedTarefa.id,
+                                    conteudoTexto:
+                                        tarefaComment.trim() || undefined,
+                                    arquivo: file,
+                                },
+                            });
                         // Update respostaId with the latest response
-                        if (response && typeof response === 'object' && 'id' in response) {
+                        if (
+                            response &&
+                            typeof response === "object" &&
+                            "id" in response
+                        ) {
                             respostaId = (response as any).id;
                         }
                     }
@@ -355,26 +382,39 @@ function DisciplinaEspecificaPage() {
                             conteudoTexto: tarefaComment.trim(),
                         },
                     });
-                    if (response && typeof response === 'object' && 'id' in response) {
+                    if (
+                        response &&
+                        typeof response === "object" &&
+                        "id" in response
+                    ) {
                         respostaId = (response as any).id;
                     }
                 } else {
-                    setSubmissionError("Por favor, adicione arquivos ou escreva um comentário antes de entregar.");
+                    setSubmissionError(
+                        "Por favor, adicione arquivos ou escreva um comentário antes de entregar.",
+                    );
                     return;
                 }
             } else {
                 // Create new answer
                 if (selectedFiles.length > 0) {
                     for (const file of selectedFiles) {
-                        const response = await criarRespostaComUploadMutation.mutateAsync({
-                            data: {
-                                tarefaId: selectedTarefa.id,
-                                conteudoTexto: tarefaComment.trim() || undefined,
-                                arquivo: file,
-                            },
-                        });
+                        const response =
+                            await criarRespostaComUploadMutation.mutateAsync({
+                                data: {
+                                    tarefaId: selectedTarefa.id,
+                                    conteudoTexto:
+                                        tarefaComment.trim() || undefined,
+                                    arquivo: file,
+                                },
+                            });
                         // Store the first response ID
-                        if (!respostaId && response && typeof response === 'object' && 'id' in response) {
+                        if (
+                            !respostaId &&
+                            response &&
+                            typeof response === "object" &&
+                            "id" in response
+                        ) {
                             respostaId = (response as any).id;
                         }
                     }
@@ -386,31 +426,37 @@ function DisciplinaEspecificaPage() {
                             conteudoTexto: tarefaComment.trim(),
                         },
                     });
-                    if (response && typeof response === 'object' && 'id' in response) {
+                    if (
+                        response &&
+                        typeof response === "object" &&
+                        "id" in response
+                    ) {
                         respostaId = (response as any).id;
                     }
                 } else {
-                    setSubmissionError("Por favor, adicione arquivos ou escreva um comentário antes de entregar.");
+                    setSubmissionError(
+                        "Por favor, adicione arquivos ou escreva um comentário antes de entregar.",
+                    );
                     return;
                 }
             }
 
             setSubmissionSuccess(true);
             setIsAlreadySubmitted(true);
-            
+
             // Mark as delivered
             toggleDelivered(selectedTarefa.id);
-            
+
             // Save submission content to local storage including answer ID
-            setAssignmentSubmissions(prev => ({
+            setAssignmentSubmissions((prev) => ({
                 ...prev,
                 [selectedTarefa.id]: {
                     comment: tarefaComment.trim(),
-                    fileNames: selectedFiles.map(f => f.name),
-                    respostaId: respostaId
-                }
+                    fileNames: selectedFiles.map((f) => f.name),
+                    respostaId: respostaId,
+                },
             }));
-            
+
             // Reset success message and files after brief display, but keep modal open
             setTimeout(() => {
                 setSubmissionSuccess(false);
@@ -424,7 +470,6 @@ function DisciplinaEspecificaPage() {
             );
         }
     };
-
 
     const authClientConfig = token
         ? ({
@@ -586,9 +631,9 @@ function DisciplinaEspecificaPage() {
             });
 
             // Clear the comment text after successful submission
-            setCommentText(prev => ({
+            setCommentText((prev) => ({
                 ...prev,
-                [publicacaoId]: ''
+                [publicacaoId]: "",
             }));
 
             // Refetch publications to get updated comments
@@ -601,7 +646,10 @@ function DisciplinaEspecificaPage() {
         }
     };
 
-    const handleSubmitReply = async (comentarioId: number, publicacaoId: number) => {
+    const handleSubmitReply = async (
+        comentarioId: number,
+        publicacaoId: number,
+    ) => {
         try {
             setCommentError(null);
 
@@ -633,9 +681,9 @@ function DisciplinaEspecificaPage() {
             });
 
             // Clear the reply text after successful submission
-            setReplyText(prev => ({
+            setReplyText((prev) => ({
                 ...prev,
-                [comentarioId]: ''
+                [comentarioId]: "",
             }));
             setReplyingTo(null);
 
@@ -672,11 +720,11 @@ function DisciplinaEspecificaPage() {
             // Extract arquivo ID from path like "/arquivos/download/123"
             const arquivoIdMatch = trimmed.match(/\/arquivos\/download\/(\d+)/);
             let filename = "anexo";
-            
+
             if (arquivoIdMatch && arquivoIdMatch[1]) {
                 const arquivoId = Number(arquivoIdMatch[1]);
                 // Try to find the arquivo in our list to get the original name
-                const arquivo = arquivos.find(a => a.id === arquivoId);
+                const arquivo = arquivos.find((a) => a.id === arquivoId);
                 if (arquivo && arquivo.nomeOriginal) {
                     filename = arquivo.nomeOriginal;
                 }
@@ -706,9 +754,13 @@ function DisciplinaEspecificaPage() {
 
             // Try to get filename from Content-Disposition header if we don't have it yet
             if (filename === "anexo") {
-                const contentDisposition = response.headers.get("content-disposition");
+                const contentDisposition = response.headers.get(
+                    "content-disposition",
+                );
                 if (contentDisposition) {
-                    const filenameMatch = contentDisposition.match(/filename[^;=\n]*=(['"]?)([^'"\n]*)\1/);
+                    const filenameMatch = contentDisposition.match(
+                        /filename[^;=\n]*=(['"]?)([^'"\n]*)\1/,
+                    );
                     if (filenameMatch && filenameMatch[2]) {
                         filename = decodeURIComponent(filenameMatch[2]);
                     }
@@ -716,7 +768,8 @@ function DisciplinaEspecificaPage() {
             }
 
             const blob = await response.blob();
-            const contentType = blob.type || response.headers.get("content-type") || "";
+            const contentType =
+                blob.type || response.headers.get("content-type") || "";
 
             // If still no extension, add one based on content type
             if (!filename.includes(".")) {
@@ -729,11 +782,14 @@ function DisciplinaEspecificaPage() {
                     "image/svg+xml": ".svg",
                     "application/pdf": ".pdf",
                     "application/msword": ".doc",
-                    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": ".docx",
+                    "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
+                        ".docx",
                     "application/vnd.ms-excel": ".xls",
-                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": ".xlsx",
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":
+                        ".xlsx",
                     "application/vnd.ms-powerpoint": ".ppt",
-                    "application/vnd.openxmlformats-officedocument.presentationml.presentation": ".pptx",
+                    "application/vnd.openxmlformats-officedocument.presentationml.presentation":
+                        ".pptx",
                     "text/plain": ".txt",
                     "application/zip": ".zip",
                 };
@@ -747,7 +803,11 @@ function DisciplinaEspecificaPage() {
 
             // For images, try to open in new tab; otherwise download
             if (contentType.startsWith("image/")) {
-                const win = window.open(blobUrl, "_blank", "noopener,noreferrer");
+                const win = window.open(
+                    blobUrl,
+                    "_blank",
+                    "noopener,noreferrer",
+                );
                 if (!win) {
                     // Fallback to download if popup blocked
                     const link = document.createElement("a");
@@ -771,7 +831,8 @@ function DisciplinaEspecificaPage() {
         } catch (error: any) {
             console.error("Erro ao abrir anexo:", error);
             setPubError(
-                error?.message ?? "Erro ao abrir anexo. Tente novamente mais tarde.",
+                error?.message ??
+                    "Erro ao abrir anexo. Tente novamente mais tarde.",
             );
         }
     };
@@ -827,7 +888,8 @@ function DisciplinaEspecificaPage() {
             if (!response.ok) {
                 const text = await response.text().catch(() => "");
                 throw new Error(
-                    text || `Erro ao buscar atividades (status ${response.status})`,
+                    text ||
+                        `Erro ao buscar atividades (status ${response.status})`,
                 );
             }
 
@@ -860,19 +922,31 @@ function DisciplinaEspecificaPage() {
             {tab === 0 && (
                 <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
                     {publicacoesQuery.isLoading && hasDisciplinaId && (
-                        <Box sx={{ display: "flex", justifyContent: "center", mt: 2 }}>
+                        <Box
+                            sx={{
+                                display: "flex",
+                                justifyContent: "center",
+                                mt: 2,
+                            }}
+                        >
                             <CircularProgress size={28} />
                         </Box>
                     )}
 
-                    {publicacoesQuery.isError && hasDisciplinaId && !publicacoesQuery.isLoading && (
-                        <Alert severity="error">
-                            Erro ao carregar publicações desta disciplina.
-                        </Alert>
-                    )}
+                    {publicacoesQuery.isError &&
+                        hasDisciplinaId &&
+                        !publicacoesQuery.isLoading && (
+                            <Alert severity="error">
+                                Erro ao carregar publicações desta disciplina.
+                            </Alert>
+                        )}
 
                     {pubError && (
-                        <Alert severity="error" onClose={() => setPubError(null)} sx={{ mb: 1 }}>
+                        <Alert
+                            severity="error"
+                            onClose={() => setPubError(null)}
+                            sx={{ mb: 1 }}
+                        >
                             {pubError}
                         </Alert>
                     )}
@@ -890,31 +964,56 @@ function DisciplinaEspecificaPage() {
                         !publicacoesQuery.isLoading &&
                         !publicacoesQuery.isError &&
                         publicacoes.length > 0 && (
-                            <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+                            <Box
+                                sx={{
+                                    display: "flex",
+                                    flexDirection: "column",
+                                    gap: 2,
+                                }}
+                            >
                                 {publicacoes.map((pub) => {
-                                    const autorNome = pub.autor?.nome || "Autor desconhecido";
+                                    const autorNome =
+                                        pub.autor?.nome || "Autor desconhecido";
                                     const dataEnvio = pub.dataEnvio
-                                        ? new Date(pub.dataEnvio).toLocaleString()
+                                        ? new Date(
+                                              pub.dataEnvio,
+                                          ).toLocaleString()
                                         : "Data desconhecida";
 
                                     return (
                                         <Card key={pub.id}>
                                             <CardHeader
-                                                avatar={<Avatar>{autorNome.charAt(0)}</Avatar>}
-                                                title={pub.titulo || "Sem título"}
+                                                avatar={
+                                                    <Avatar>
+                                                        {autorNome.charAt(0)}
+                                                    </Avatar>
+                                                }
+                                                title={
+                                                    pub.titulo || "Sem título"
+                                                }
                                                 subheader={`${autorNome} • ${dataEnvio}`}
                                             />
                                             <CardContent>
-                                                <Typography variant="body1" sx={{ mb: 2 }}>
-                                                    {pub.conteudo || "Sem conteúdo."}
+                                                <Typography
+                                                    variant="body1"
+                                                    sx={{ mb: 2 }}
+                                                >
+                                                    {pub.conteudo ||
+                                                        "Sem conteúdo."}
                                                 </Typography>
 
                                                 {pub.caminhoAnexo && (
                                                     <Button
                                                         size="small"
                                                         variant="outlined"
-                                                        startIcon={<AttachFileIcon />}
-                                                        onClick={() => handleOpenAnexo(pub.caminhoAnexo)}
+                                                        startIcon={
+                                                            <AttachFileIcon />
+                                                        }
+                                                        onClick={() =>
+                                                            handleOpenAnexo(
+                                                                pub.caminhoAnexo,
+                                                            )
+                                                        }
                                                     >
                                                         Abrir anexo
                                                     </Button>
@@ -922,30 +1021,56 @@ function DisciplinaEspecificaPage() {
                                             </CardContent>
 
                                             {/* Comments Section - Always Visible */}
-                                            <CardContent sx={{ bgcolor: 'background.default', pt: 2 }}>
+                                            <CardContent
+                                                sx={{
+                                                    bgcolor:
+                                                        "background.default",
+                                                    pt: 2,
+                                                }}
+                                            >
                                                 <CommentsSection
                                                     publicacaoId={pub.id!}
                                                     token={token}
-                                                    authClientConfig={authClientConfig}
-                                                    commentText={commentText[pub.id!] || ""}
+                                                    authClientConfig={
+                                                        authClientConfig
+                                                    }
+                                                    commentText={
+                                                        commentText[pub.id!] ||
+                                                        ""
+                                                    }
                                                     setCommentText={(text) =>
-                                                        setCommentText(prev => ({
-                                                            ...prev,
-                                                            [pub.id!]: text
-                                                        }))
+                                                        setCommentText(
+                                                            (prev) => ({
+                                                                ...prev,
+                                                                [pub.id!]: text,
+                                                            }),
+                                                        )
                                                     }
                                                     handleSubmitComment={async () => {
-                                                        await handleSubmitComment(pub.id!);
+                                                        await handleSubmitComment(
+                                                            pub.id!,
+                                                        );
                                                     }}
-                                                    isSubmitting={responderPublicacaoMutation.isPending}
+                                                    isSubmitting={
+                                                        responderPublicacaoMutation.isPending
+                                                    }
                                                     replyText={replyText}
                                                     setReplyText={setReplyText}
                                                     replyingTo={replyingTo}
-                                                    setReplyingTo={setReplyingTo}
-                                                    handleSubmitReply={async (comentarioId: number) => {
-                                                        await handleSubmitReply(comentarioId, pub.id!);
+                                                    setReplyingTo={
+                                                        setReplyingTo
+                                                    }
+                                                    handleSubmitReply={async (
+                                                        comentarioId: number,
+                                                    ) => {
+                                                        await handleSubmitReply(
+                                                            comentarioId,
+                                                            pub.id!,
+                                                        );
                                                     }}
-                                                    isSubmittingReply={responderComentarioMutation.isPending}
+                                                    isSubmittingReply={
+                                                        responderComentarioMutation.isPending
+                                                    }
                                                 />
                                             </CardContent>
                                         </Card>
@@ -960,19 +1085,31 @@ function DisciplinaEspecificaPage() {
             {tab === 1 && (
                 <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
                     {arquivosQuery.isLoading && hasDisciplinaId && (
-                        <Box sx={{ display: "flex", justifyContent: "center", mt: 2 }}>
+                        <Box
+                            sx={{
+                                display: "flex",
+                                justifyContent: "center",
+                                mt: 2,
+                            }}
+                        >
                             <CircularProgress size={28} />
                         </Box>
                     )}
 
-                    {arquivosQuery.isError && hasDisciplinaId && !arquivosQuery.isLoading && (
-                        <Alert severity="error">
-                            Erro ao carregar arquivos desta disciplina.
-                        </Alert>
-                    )}
+                    {arquivosQuery.isError &&
+                        hasDisciplinaId &&
+                        !arquivosQuery.isLoading && (
+                            <Alert severity="error">
+                                Erro ao carregar arquivos desta disciplina.
+                            </Alert>
+                        )}
 
                     {downloadError && (
-                        <Alert severity="error" onClose={() => setDownloadError(null)} sx={{ mb: 1 }}>
+                        <Alert
+                            severity="error"
+                            onClose={() => setDownloadError(null)}
+                            sx={{ mb: 1 }}
+                        >
                             {downloadError}
                         </Alert>
                     )}
@@ -990,7 +1127,13 @@ function DisciplinaEspecificaPage() {
                         !arquivosQuery.isLoading &&
                         !arquivosQuery.isError &&
                         arquivos.length > 0 && (
-                            <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+                            <Box
+                                sx={{
+                                    display: "flex",
+                                    flexDirection: "column",
+                                    gap: 2,
+                                }}
+                            >
                                 {arquivos.map((arq) => (
                                     <Card key={arq.id}>
                                         <CardHeader
@@ -1008,15 +1151,21 @@ function DisciplinaEspecificaPage() {
                                                 flexWrap: "wrap",
                                             }}
                                         >
-                                            <Typography variant="body2" color="text.secondary">
-                                                {arq.tipoMime || "application/octet-stream"}
+                                            <Typography
+                                                variant="body2"
+                                                color="text.secondary"
+                                            >
+                                                {arq.tipoMime ||
+                                                    "application/octet-stream"}
                                             </Typography>
 
                                             <Button
                                                 size="small"
                                                 variant="outlined"
                                                 startIcon={<AttachFileIcon />}
-                                                onClick={() => handleDownloadArquivo(arq)}
+                                                onClick={() =>
+                                                    handleDownloadArquivo(arq)
+                                                }
                                             >
                                                 Baixar arquivo
                                             </Button>
@@ -1032,16 +1181,24 @@ function DisciplinaEspecificaPage() {
             {tab === 2 && (
                 <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
                     {estudantesQuery.isLoading && hasDisciplinaId && (
-                        <Box sx={{ display: "flex", justifyContent: "center", mt: 2 }}>
+                        <Box
+                            sx={{
+                                display: "flex",
+                                justifyContent: "center",
+                                mt: 2,
+                            }}
+                        >
                             <CircularProgress size={28} />
                         </Box>
                     )}
 
-                    {estudantesQuery.isError && hasDisciplinaId && !estudantesQuery.isLoading && (
-                        <Alert severity="error">
-                            Erro ao carregar estudantes desta disciplina.
-                        </Alert>
-                    )}
+                    {estudantesQuery.isError &&
+                        hasDisciplinaId &&
+                        !estudantesQuery.isLoading && (
+                            <Alert severity="error">
+                                Erro ao carregar estudantes desta disciplina.
+                            </Alert>
+                        )}
 
                     {hasDisciplinaId &&
                         !estudantesQuery.isLoading &&
@@ -1071,7 +1228,8 @@ function DisciplinaEspecificaPage() {
                                                         variant="body2"
                                                         color="text.primary"
                                                     >
-                                                        Matrícula: {e.matricula || "—"}
+                                                        Matrícula:{" "}
+                                                        {e.matricula || "—"}
                                                     </Typography>
                                                     {` — ${e.email || "sem e-mail"}`}
                                                 </>
@@ -1088,16 +1246,24 @@ function DisciplinaEspecificaPage() {
             {tab === 3 && (
                 <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
                     {tarefasQuery.isLoading && hasDisciplinaId && (
-                        <Box sx={{ display: "flex", justifyContent: "center", mt: 2 }}>
+                        <Box
+                            sx={{
+                                display: "flex",
+                                justifyContent: "center",
+                                mt: 2,
+                            }}
+                        >
                             <CircularProgress size={28} />
                         </Box>
                     )}
 
-                    {tarefasQuery.isError && hasDisciplinaId && !tarefasQuery.isLoading && (
-                        <Alert severity="error">
-                            Erro ao carregar atividades desta disciplina.
-                        </Alert>
-                    )}
+                    {tarefasQuery.isError &&
+                        hasDisciplinaId &&
+                        !tarefasQuery.isLoading && (
+                            <Alert severity="error">
+                                Erro ao carregar atividades desta disciplina.
+                            </Alert>
+                        )}
 
                     {hasDisciplinaId &&
                         !tarefasQuery.isLoading &&
@@ -1112,29 +1278,51 @@ function DisciplinaEspecificaPage() {
                         !tarefasQuery.isLoading &&
                         !tarefasQuery.isError &&
                         tarefas.length > 0 && (
-                            <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+                            <Box
+                                sx={{
+                                    display: "flex",
+                                    flexDirection: "column",
+                                    gap: 2,
+                                }}
+                            >
                                 {tarefas.map((t) => {
-                                    const expiracao = t.dataExpiracao ? new Date(t.dataExpiracao) : null;
+                                    const expiracao = t.dataExpiracao
+                                        ? new Date(t.dataExpiracao)
+                                        : null;
                                     const agora = new Date();
-                                    const status = expiracao && expiracao < agora ? "Encerrada" : "Aberta";
+                                    const status =
+                                        expiracao && expiracao < agora
+                                            ? "Encerrada"
+                                            : "Aberta";
 
-                                    const isDelivered = deliveredAssignments[t.id] || false;
+                                    const isDelivered =
+                                        deliveredAssignments[t.id] || false;
 
                                     return (
                                         <Card key={t.id}>
                                             <CardHeader
                                                 title={t.titulo}
                                                 subheader={`Prazo: ${
-                                                    expiracao ? expiracao.toLocaleDateString() : "Sem prazo"
+                                                    expiracao
+                                                        ? expiracao.toLocaleDateString()
+                                                        : "Sem prazo"
                                                 } • Valor: ${
                                                     t.valorTotal != null
-                                                        ? t.valorTotal.toLocaleString("pt-BR", {
-                                                              maximumFractionDigits: 2,
-                                                          })
+                                                        ? t.valorTotal.toLocaleString(
+                                                              "pt-BR",
+                                                              {
+                                                                  maximumFractionDigits: 2,
+                                                              },
+                                                          )
                                                         : "-"
                                                 } pts`}
                                                 action={
-                                                    <Box sx={{ display: 'flex', gap: 1 }}>
+                                                    <Box
+                                                        sx={{
+                                                            display: "flex",
+                                                            gap: 1,
+                                                        }}
+                                                    >
                                                         {isDelivered && (
                                                             <Chip
                                                                 label="Entregue"
@@ -1144,19 +1332,37 @@ function DisciplinaEspecificaPage() {
                                                         )}
                                                         <Chip
                                                             label={status}
-                                                            color={status === "Aberta" ? "primary" : "default"}
+                                                            color={
+                                                                status ===
+                                                                "Aberta"
+                                                                    ? "primary"
+                                                                    : "default"
+                                                            }
                                                         />
                                                     </Box>
                                                 }
                                             />
                                             <CardContent>
-                                                <Typography variant="body2" color="text.secondary">
-                                                    {t.resumoConteudo || "Sem descrição."}
+                                                <Typography
+                                                    variant="body2"
+                                                    color="text.secondary"
+                                                >
+                                                    {t.resumoConteudo ||
+                                                        "Sem descrição."}
                                                 </Typography>
                                             </CardContent>
                                             <Divider />
-                                            <CardActions sx={{ justifyContent: "flex-end" }}>
-                                                <Button size="small" onClick={() => openTarefa(t)}>
+                                            <CardActions
+                                                sx={{
+                                                    justifyContent: "flex-end",
+                                                }}
+                                            >
+                                                <Button
+                                                    size="small"
+                                                    onClick={() =>
+                                                        openTarefa(t)
+                                                    }
+                                                >
                                                     Abrir tarefa
                                                 </Button>
                                             </CardActions>
@@ -1190,7 +1396,9 @@ function DisciplinaEspecificaPage() {
                                 pb: 2,
                             }}
                         >
-                            <Typography variant="h5">{selectedTarefa.titulo}</Typography>
+                            <Typography variant="h5">
+                                {selectedTarefa.titulo}
+                            </Typography>
 
                             <IconButton onClick={closeTarefa}>
                                 <CloseIcon />
@@ -1201,13 +1409,15 @@ function DisciplinaEspecificaPage() {
                             <Chip
                                 label={
                                     selectedTarefa.dataExpiracao &&
-                                    new Date(selectedTarefa.dataExpiracao) < new Date()
+                                    new Date(selectedTarefa.dataExpiracao) <
+                                        new Date()
                                         ? "Encerrada"
                                         : "Aberta"
                                 }
                                 color={
                                     selectedTarefa.dataExpiracao &&
-                                    new Date(selectedTarefa.dataExpiracao) < new Date()
+                                    new Date(selectedTarefa.dataExpiracao) <
+                                        new Date()
                                         ? "default"
                                         : "primary"
                                 }
@@ -1215,47 +1425,80 @@ function DisciplinaEspecificaPage() {
                             />
 
                             <Typography variant="body1" sx={{ mb: 3 }}>
-                                {selectedTarefa.resumoConteudo || "Sem descrição disponível."}
+                                {selectedTarefa.resumoConteudo ||
+                                    "Sem descrição disponível."}
                             </Typography>
 
-                            <Typography variant="body2" sx={{ mb: 3 }} color="text.secondary">
+                            <Typography
+                                variant="body2"
+                                sx={{ mb: 3 }}
+                                color="text.secondary"
+                            >
                                 Entrega até{" "}
                                 <strong>
                                     {selectedTarefa.dataExpiracao
-                                        ? new Date(selectedTarefa.dataExpiracao).toLocaleString("pt-BR")
+                                        ? new Date(
+                                              selectedTarefa.dataExpiracao,
+                                          ).toLocaleString("pt-BR")
                                         : "Sem prazo definido"}
                                 </strong>
                             </Typography>
 
-                            <Typography variant="body2" sx={{ mb: 3 }} color="text.secondary">
-                                Valor: <strong>{selectedTarefa.valorTotal ?? 0} pts</strong>
+                            <Typography
+                                variant="body2"
+                                sx={{ mb: 3 }}
+                                color="text.secondary"
+                            >
+                                Valor:{" "}
+                                <strong>
+                                    {selectedTarefa.valorTotal ?? 0} pts
+                                </strong>
                             </Typography>
 
                             {submissionError && (
-                                <Alert severity="error" onClose={() => setSubmissionError(null)} sx={{ mb: 2 }}>
+                                <Alert
+                                    severity="error"
+                                    onClose={() => setSubmissionError(null)}
+                                    sx={{ mb: 2 }}
+                                >
                                     {submissionError}
                                 </Alert>
                             )}
 
                             {submissionSuccess && (
                                 <Alert severity="success" sx={{ mb: 2 }}>
-                                    {isAlreadySubmitted && !submissionSuccess ? "Tarefa atualizada com sucesso!" : "Tarefa entregue com sucesso!"}
+                                    {isAlreadySubmitted && !submissionSuccess
+                                        ? "Tarefa atualizada com sucesso!"
+                                        : "Tarefa entregue com sucesso!"}
                                 </Alert>
                             )}
 
                             {/* Show saved submission info if already submitted */}
-                            {selectedTarefa && assignmentSubmissions[selectedTarefa.id] && (
-                                <Alert severity="info" sx={{ mb: 2 }}>
-                                    <Typography variant="body2" fontWeight="bold" sx={{ mb: 1 }}>
-                                        Conteúdo da entrega anterior:
-                                    </Typography>
-                                    {assignmentSubmissions[selectedTarefa.id].fileNames.length > 0 && (
-                                        <Typography variant="body2" sx={{ mb: 0.5 }}>
-                                            Arquivos: {assignmentSubmissions[selectedTarefa.id].fileNames.join(", ")}
+                            {selectedTarefa &&
+                                assignmentSubmissions[selectedTarefa.id] && (
+                                    <Alert severity="info" sx={{ mb: 2 }}>
+                                        <Typography
+                                            variant="body2"
+                                            fontWeight="bold"
+                                            sx={{ mb: 1 }}
+                                        >
+                                            Conteúdo da entrega anterior:
                                         </Typography>
-                                    )}
-                                </Alert>
-                            )}
+                                        {assignmentSubmissions[
+                                            selectedTarefa.id
+                                        ].fileNames.length > 0 && (
+                                            <Typography
+                                                variant="body2"
+                                                sx={{ mb: 0.5 }}
+                                            >
+                                                Arquivos:{" "}
+                                                {assignmentSubmissions[
+                                                    selectedTarefa.id
+                                                ].fileNames.join(", ")}
+                                            </Typography>
+                                        )}
+                                    </Alert>
+                                )}
 
                             <Typography variant="h6" sx={{ mb: 1 }}>
                                 Anexar arquivos
@@ -1269,10 +1512,10 @@ function DisciplinaEspecificaPage() {
                                 disabled={submissionSuccess}
                             >
                                 Selecionar arquivos
-                                <input 
-                                    type="file" 
-                                    hidden 
-                                    multiple 
+                                <input
+                                    type="file"
+                                    hidden
+                                    multiple
                                     onChange={handleFileSelect}
                                     disabled={submissionSuccess}
                                 />
@@ -1280,18 +1523,29 @@ function DisciplinaEspecificaPage() {
 
                             {selectedFiles.length > 0 && (
                                 <Box sx={{ mb: 3 }}>
-                                    <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-                                        Arquivos selecionados ({selectedFiles.length}):
+                                    <Typography
+                                        variant="body2"
+                                        color="text.secondary"
+                                        sx={{ mb: 1 }}
+                                    >
+                                        Arquivos selecionados (
+                                        {selectedFiles.length}):
                                     </Typography>
                                     <List dense>
                                         {selectedFiles.map((file, index) => (
                                             <ListItem
                                                 key={index}
                                                 secondaryAction={
-                                                    <IconButton 
-                                                        edge="end" 
-                                                        onClick={() => handleRemoveFile(index)}
-                                                        disabled={submissionSuccess}
+                                                    <IconButton
+                                                        edge="end"
+                                                        onClick={() =>
+                                                            handleRemoveFile(
+                                                                index,
+                                                            )
+                                                        }
+                                                        disabled={
+                                                            submissionSuccess
+                                                        }
                                                     >
                                                         <CloseIcon />
                                                     </IconButton>
@@ -1322,36 +1576,48 @@ function DisciplinaEspecificaPage() {
                                 fullWidth
                                 placeholder="Escreva sua resposta..."
                                 value={tarefaComment}
-                                onChange={(e) => setTarefaComment(e.target.value)}
+                                onChange={(e) =>
+                                    setTarefaComment(e.target.value)
+                                }
                                 disabled={submissionSuccess}
                             />
                         </DialogContent>
 
                         <DialogActions sx={{ px: 4, py: 2 }}>
-                            <Button 
+                            <Button
                                 onClick={closeTarefa}
-                                disabled={criarRespostaComUploadMutation.isPending || enviarRespostaMutation.isPending}
+                                disabled={
+                                    criarRespostaComUploadMutation.isPending ||
+                                    enviarRespostaMutation.isPending
+                                }
                             >
                                 {submissionSuccess ? "Fechar" : "Cancelar"}
                             </Button>
 
-                            <Button 
-                                variant="contained" 
+                            <Button
+                                variant="contained"
                                 onClick={confirmEntrega}
                                 disabled={
-                                    submissionSuccess || 
-                                    isAlreadySubmitted || 
-                                    criarRespostaComUploadMutation.isPending || 
+                                    submissionSuccess ||
+                                    isAlreadySubmitted ||
+                                    criarRespostaComUploadMutation.isPending ||
                                     enviarRespostaMutation.isPending ||
-                                    (selectedFiles.length === 0 && !tarefaComment.trim())
+                                    (selectedFiles.length === 0 &&
+                                        !tarefaComment.trim())
                                 }
-                                startIcon={criarRespostaComUploadMutation.isPending || enviarRespostaMutation.isPending ? <CircularProgress size={20} /> : undefined}
+                                startIcon={
+                                    criarRespostaComUploadMutation.isPending ||
+                                    enviarRespostaMutation.isPending ? (
+                                        <CircularProgress size={20} />
+                                    ) : undefined
+                                }
                             >
-                                {criarRespostaComUploadMutation.isPending || enviarRespostaMutation.isPending 
-                                    ? "Enviando..." 
-                                    : isAlreadySubmitted 
-                                    ? "Entregue." 
-                                    : "Entregar Tarefa"}
+                                {criarRespostaComUploadMutation.isPending ||
+                                enviarRespostaMutation.isPending
+                                    ? "Enviando..."
+                                    : isAlreadySubmitted
+                                      ? "Entregue."
+                                      : "Entregar Tarefa"}
                             </Button>
                         </DialogActions>
                     </>
@@ -1359,21 +1625,34 @@ function DisciplinaEspecificaPage() {
             </Dialog>
 
             {/* MODAL DE CONFIRMAÇÃO */}
-            <Dialog open={confirmOpen} onClose={() => setConfirmOpen(false)} maxWidth="xs" fullWidth>
-                <DialogTitle>{isAlreadySubmitted ? "Confirmar atualização" : "Confirmar entrega"}</DialogTitle>
+            <Dialog
+                open={confirmOpen}
+                onClose={() => setConfirmOpen(false)}
+                maxWidth="xs"
+                fullWidth
+            >
+                <DialogTitle>
+                    {isAlreadySubmitted
+                        ? "Confirmar atualização"
+                        : "Confirmar entrega"}
+                </DialogTitle>
 
                 <DialogContent sx={{ py: 2 }}>
                     <Typography>
-                        {isAlreadySubmitted 
-                            ? "Tem certeza que deseja atualizar esta tarefa?" 
+                        {isAlreadySubmitted
+                            ? "Tem certeza que deseja atualizar esta tarefa?"
                             : "Tem certeza que deseja entregar esta tarefa agora?"}
                     </Typography>
                 </DialogContent>
 
                 <DialogActions sx={{ p: 2 }}>
-                    <Button onClick={() => setConfirmOpen(false)}>Cancelar</Button>
+                    <Button onClick={() => setConfirmOpen(false)}>
+                        Cancelar
+                    </Button>
                     <Button variant="contained" onClick={finalizarEntrega}>
-                        {isAlreadySubmitted ? "Confirmar atualização" : "Confirmar entrega"}
+                        {isAlreadySubmitted
+                            ? "Confirmar atualização"
+                            : "Confirmar entrega"}
                     </Button>
                 </DialogActions>
             </Dialog>
@@ -1391,10 +1670,15 @@ interface CommentsSectionProps {
     handleSubmitComment: () => Promise<void>;
     isSubmitting: boolean;
     replyText: Record<number, string>;
-    setReplyText: (setter: (prev: Record<number, string>) => Record<number, string>) => void;
+    setReplyText: (
+        setter: (prev: Record<number, string>) => Record<number, string>,
+    ) => void;
     replyingTo: number | null;
     setReplyingTo: (id: number | null) => void;
-    handleSubmitReply: (comentarioId: number, publicacaoId: number) => Promise<void>;
+    handleSubmitReply: (
+        comentarioId: number,
+        publicacaoId: number,
+    ) => Promise<void>;
     isSubmittingReply: boolean;
 }
 
@@ -1438,22 +1722,46 @@ function CommentsSection({
         <Box key={comentario.id} sx={{ mb: 2 }}>
             <ListItem alignItems="flex-start" sx={{ px: 0, pb: 1 }}>
                 <ListItemAvatar>
-                    <Avatar sx={{ width: isReply ? 32 : 40, height: isReply ? 32 : 40 }}>
+                    <Avatar
+                        sx={{
+                            width: isReply ? 32 : 40,
+                            height: isReply ? 32 : 40,
+                        }}
+                    >
                         {comentario.autor?.nome?.charAt(0) || "?"}
                     </Avatar>
                 </ListItemAvatar>
                 <ListItemText
                     primary={
-                        <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 0.5 }}>
-                            <Typography variant={isReply ? "body2" : "subtitle2"} fontWeight="bold">
-                                {comentario.autor?.nome || "Usuário desconhecido"}
+                        <Box
+                            sx={{
+                                display: "flex",
+                                alignItems: "center",
+                                gap: 1,
+                                mb: 0.5,
+                            }}
+                        >
+                            <Typography
+                                variant={isReply ? "body2" : "subtitle2"}
+                                fontWeight="bold"
+                            >
+                                {comentario.autor?.nome ||
+                                    "Usuário desconhecido"}
                             </Typography>
-                            <Typography variant="caption" color="text.secondary">
+                            <Typography
+                                variant="caption"
+                                color="text.secondary"
+                            >
                                 •
                             </Typography>
-                            <Typography variant="caption" color="text.secondary">
+                            <Typography
+                                variant="caption"
+                                color="text.secondary"
+                            >
                                 {comentario.dataEnvio
-                                    ? new Date(comentario.dataEnvio).toLocaleString("pt-BR")
+                                    ? new Date(
+                                          comentario.dataEnvio,
+                                      ).toLocaleString("pt-BR")
                                     : ""}
                             </Typography>
                         </Box>
@@ -1467,7 +1775,11 @@ function CommentsSection({
                                 <Button
                                     size="small"
                                     onClick={() => setReplyingTo(comentario.id)}
-                                    sx={{ minWidth: 'auto', px: 1, textTransform: 'none' }}
+                                    sx={{
+                                        minWidth: "auto",
+                                        px: 1,
+                                        textTransform: "none",
+                                    }}
                                 >
                                     Responder
                                 </Button>
@@ -1480,7 +1792,13 @@ function CommentsSection({
             {/* Reply Form */}
             {!isReply && replyingTo === comentario.id && (
                 <Box sx={{ ml: 6, mb: 2 }}>
-                    <Box sx={{ display: "flex", gap: 1, alignItems: "flex-start" }}>
+                    <Box
+                        sx={{
+                            display: "flex",
+                            gap: 1,
+                            alignItems: "flex-start",
+                        }}
+                    >
                         <TextField
                             fullWidth
                             multiline
@@ -1489,9 +1807,9 @@ function CommentsSection({
                             placeholder="Escreva sua resposta..."
                             value={replyText[comentario.id] || ""}
                             onChange={(e) =>
-                                setReplyText(prev => ({
+                                setReplyText((prev) => ({
                                     ...prev,
-                                    [comentario.id]: e.target.value
+                                    [comentario.id]: e.target.value,
                                 }))
                             }
                             disabled={isSubmittingReply}
@@ -1499,8 +1817,13 @@ function CommentsSection({
                         />
                         <IconButton
                             color="primary"
-                            onClick={() => handleSubmitReply(comentario.id, publicacaoId)}
-                            disabled={isSubmittingReply || !(replyText[comentario.id]?.trim())}
+                            onClick={() =>
+                                handleSubmitReply(comentario.id, publicacaoId)
+                            }
+                            disabled={
+                                isSubmittingReply ||
+                                !replyText[comentario.id]?.trim()
+                            }
                             sx={{ mt: 0.5 }}
                         >
                             <SendIcon />
@@ -1519,7 +1842,9 @@ function CommentsSection({
             {/* Render Replies */}
             {comentario.respostas && comentario.respostas.length > 0 && (
                 <Box sx={{ ml: 6 }}>
-                    {comentario.respostas.map((resposta: any) => renderComment(resposta, true))}
+                    {comentario.respostas.map((resposta: any) =>
+                        renderComment(resposta, true),
+                    )}
                 </Box>
             )}
         </Box>
@@ -1543,17 +1868,27 @@ function CommentsSection({
                 </Alert>
             )}
 
-            {!comentariosQuery.isLoading && !comentariosQuery.isError && comentarios.length === 0 && (
-                <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                    Nenhum comentário ainda. Seja o primeiro a comentar!
-                </Typography>
-            )}
+            {!comentariosQuery.isLoading &&
+                !comentariosQuery.isError &&
+                comentarios.length === 0 && (
+                    <Typography
+                        variant="body2"
+                        color="text.secondary"
+                        sx={{ mb: 2 }}
+                    >
+                        Nenhum comentário ainda. Seja o primeiro a comentar!
+                    </Typography>
+                )}
 
-            {!comentariosQuery.isLoading && !comentariosQuery.isError && comentarios.length > 0 && (
-                <Box sx={{ mb: 2 }}>
-                    {comentarios.map((comentario) => renderComment(comentario))}
-                </Box>
-            )}
+            {!comentariosQuery.isLoading &&
+                !comentariosQuery.isError &&
+                comentarios.length > 0 && (
+                    <Box sx={{ mb: 2 }}>
+                        {comentarios.map((comentario) =>
+                            renderComment(comentario),
+                        )}
+                    </Box>
+                )}
 
             <Divider sx={{ my: 2 }} />
 

@@ -3,9 +3,9 @@ import {
     createContext,
     type ReactNode,
     useContext,
+    useEffect,
     useMemo,
     useState,
-    useEffect
 } from "react";
 import { darkTheme, lightTheme } from "./theme";
 
@@ -29,17 +29,16 @@ export function ThemeRoot({ children }: { children: ReactNode }) {
     // Inicializar com o valor salvo no localStorage
     const [mode, setMode] = useState<"light" | "dark">(() => {
         if (typeof window === "undefined") return "light";
-        
+
         try {
             const saved = localStorage.getItem(COLOR_MODE_KEY);
             if (saved === "dark" || saved === "light") {
                 return saved;
             }
-            
         } catch (e) {
             console.warn("Erro ao ler tema do localStorage:", e);
         }
-        
+
         return "light";
     });
 
@@ -57,7 +56,7 @@ export function ThemeRoot({ children }: { children: ReactNode }) {
         if (typeof window === "undefined") return;
 
         const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
-        
+
         const handleChange = (e: MediaQueryListEvent) => {
             // Opcional: seguir automaticamente a preferência do sistema
             // setMode(e.matches ? "dark" : "light");
@@ -69,7 +68,7 @@ export function ThemeRoot({ children }: { children: ReactNode }) {
 
     const theme = useMemo(() => {
         const base = mode === "light" ? lightTheme : darkTheme;
-    
+
         return {
             ...base,
             typography: {

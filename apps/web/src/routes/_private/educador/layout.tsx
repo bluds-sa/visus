@@ -6,7 +6,7 @@ import { EducadorSidebar } from "./-components/sidebar";
 
 export const Route = createFileRoute("/_private/educador")({
     beforeLoad: () => {
-        requireRole(['EDUCADOR']);
+        requireRole(["EDUCADOR"]);
     },
     component: EducadorLayout,
 });

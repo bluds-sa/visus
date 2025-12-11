@@ -17,8 +17,8 @@ import {
     Typography,
 } from "@mui/material";
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
+import type * as React from "react";
 import { useAuth } from "../../../../lib/hooks/useAuth";
-import * as React from "react";
 
 export const Route = createFileRoute("/_private/gestor/instituicao/")({
     component: InstituicaoPage,
@@ -81,7 +81,8 @@ function InstituicaoPage() {
     // user.instituicao is either null or an object
     const instituicao = user?.instituicao ?? null;
 
-    const goEditar = () => router.navigate({ to: "/gestor/instituicao/editar" });
+    const goEditar = () =>
+        router.navigate({ to: "/gestor/instituicao/editar" });
     const goCriar = () => router.navigate({ to: "/gestor/instituicao/criar" });
 
     return (

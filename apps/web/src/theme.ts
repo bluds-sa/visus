@@ -1,7 +1,6 @@
 import { createTheme } from "@mui/material/styles";
 import { dark, light } from "@visus/theme";
 
-
 const typographyOverrides = {
     h1: { fontWeight: "var(--a11y-font-weight)" },
     h2: { fontWeight: "var(--a11y-font-weight)" },
@@ -16,7 +15,7 @@ const typographyOverrides = {
     button: { fontWeight: "var(--a11y-font-weight)" },
     caption: { fontWeight: "var(--a11y-font-weight)" },
     overline: { fontWeight: "var(--a11y-font-weight)" },
-  };
+};
 
 export const lightTheme = createTheme({
     palette: {

@@ -16,10 +16,9 @@ import {
     Typography,
 } from "@mui/material";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import React, { useEffect, useMemo, useState } from "react";
-
-import { useAuth } from "../../../contexts/AuthContext";
 import { useGetDisciplinasByEstudante } from "@visus/api";
+import React, { useEffect, useMemo, useState } from "react";
+import { useAuth } from "../../../contexts/AuthContext";
 
 export const Route = createFileRoute("/_private/estudante/disciplinas")({
     component: EstudanteDisciplinas,
@@ -96,7 +95,9 @@ export default function EstudanteDisciplinas() {
                 });
 
                 if (!res.ok) {
-                    throw new Error(`Falha ao buscar /usuarios (status ${res.status})`);
+                    throw new Error(
+                        `Falha ao buscar /usuarios (status ${res.status})`,
+                    );
                 }
 
                 const data = (await res.json()) as any[];
@@ -252,7 +253,8 @@ export default function EstudanteDisciplinas() {
 
             {disciplinasQuery.isError && (
                 <Typography color="error" sx={{ mb: 2 }}>
-                    Erro ao carregar disciplinas: {disciplinasQuery.error?.message || "Erro desconhecido"}
+                    Erro ao carregar disciplinas:{" "}
+                    {disciplinasQuery.error?.message || "Erro desconhecido"}
                 </Typography>
             )}
 
@@ -274,7 +276,8 @@ export default function EstudanteDisciplinas() {
                 <Box
                     sx={{
                         display: "grid",
-                        gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
+                        gridTemplateColumns:
+                            "repeat(auto-fit, minmax(260px, 1fr))",
                         gap: 3,
                         mt: 2,
                     }}
@@ -318,7 +321,10 @@ export default function EstudanteDisciplinas() {
                                     size="small"
                                     component={Link}
                                     to="/estudante/disciplina-especifica"
-                                    search={{ disciplinaId: c.id, nome: c.title }}
+                                    search={{
+                                        disciplinaId: c.id,
+                                        nome: c.title,
+                                    }}
                                 >
                                     Entrar
                                 </Button>

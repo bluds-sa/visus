@@ -16,8 +16,8 @@ import {
 } from "@mui/material";
 import { Link } from "@tanstack/react-router";
 import * as React from "react";
-import { useColorMode } from "../../../theme-toggle";
 import { useAuth } from "../../../contexts/AuthContext";
+import { useColorMode } from "../../../theme-toggle";
 import { RoleContext } from "./main-layout";
 
 export function NavBar() {
@@ -27,7 +27,8 @@ export function NavBar() {
     const { user } = useAuth();
 
     const userName = user?.nome || "Usuário";
-    const instituicao = user?.instituicao?.nome || "Não vinculado a instituição";
+    const instituicao =
+        user?.instituicao?.nome || "Não vinculado a instituição";
 
     const [avatarSrc, setAvatarSrc] = React.useState<string | undefined>(
         undefined,

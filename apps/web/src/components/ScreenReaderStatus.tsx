@@ -1,7 +1,7 @@
+import VolumeOffIcon from "@mui/icons-material/VolumeOff";
+import VolumeUpIcon from "@mui/icons-material/VolumeUp";
 import { Box, Button, Chip } from "@mui/material";
 import { useAccessibility } from "../contexts/AccessibilityContext";
-import VolumeUpIcon from "@mui/icons-material/VolumeUp";
-import VolumeOffIcon from "@mui/icons-material/VolumeOff";
 
 /**
  * Small widget that can be added to any page to show screen reader status
@@ -13,29 +13,35 @@ export function ScreenReaderStatus() {
     const handleToggle = () => {
         const newState = !settings.screenReader;
         setSettings((s) => ({ ...s, screenReader: newState }));
-        speak(newState ? "Leitor de tela ativado" : "Leitor de tela desativado");
+        speak(
+            newState ? "Leitor de tela ativado" : "Leitor de tela desativado",
+        );
     };
 
     return (
         <Box
             sx={{
-                position: 'fixed',
+                position: "fixed",
                 bottom: 16,
                 right: 16,
                 zIndex: 1000,
-                display: 'flex',
-                alignItems: 'center',
+                display: "flex",
+                alignItems: "center",
                 gap: 1,
             }}
         >
             <Chip
-                icon={settings.screenReader ? <VolumeUpIcon /> : <VolumeOffIcon />}
-                label={settings.screenReader ? "Leitor Ativo" : "Leitor Inativo"}
+                icon={
+                    settings.screenReader ? <VolumeUpIcon /> : <VolumeOffIcon />
+                }
+                label={
+                    settings.screenReader ? "Leitor Ativo" : "Leitor Inativo"
+                }
                 color={settings.screenReader ? "primary" : "default"}
                 size="small"
                 onClick={handleToggle}
-                aria-label={`Leitor de tela ${settings.screenReader ? 'ativado' : 'desativado'}. Clique para alternar.`}
-                sx={{ cursor: 'pointer' }}
+                aria-label={`Leitor de tela ${settings.screenReader ? "ativado" : "desativado"}. Clique para alternar.`}
+                sx={{ cursor: "pointer" }}
             />
         </Box>
     );

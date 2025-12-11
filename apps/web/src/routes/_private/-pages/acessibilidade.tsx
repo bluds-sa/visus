@@ -1,4 +1,8 @@
+import VolumeOffIcon from "@mui/icons-material/VolumeOff";
+import VolumeUpIcon from "@mui/icons-material/VolumeUp";
 import {
+    Alert,
+    AlertTitle,
     Box,
     Button,
     FormControlLabel,
@@ -7,15 +11,11 @@ import {
     Switch,
     Typography,
     useTheme,
-    Alert,
-    AlertTitle,
 } from "@mui/material";
 import { useEffect } from "react";
-import { useColorMode } from "../../../theme-toggle";
-import { useAccessibility } from "../../../contexts/AccessibilityContext";
 import { ScreenReaderQuickReference } from "../../../components/ScreenReaderQuickReference";
-import VolumeUpIcon from "@mui/icons-material/VolumeUp";
-import VolumeOffIcon from "@mui/icons-material/VolumeOff";
+import { useAccessibility } from "../../../contexts/AccessibilityContext";
+import { useColorMode } from "../../../theme-toggle";
 
 export default function Acessibilidade() {
     const { toggle } = useColorMode();
@@ -23,14 +23,15 @@ export default function Acessibilidade() {
     const themeMode = theme.palette.mode; // "light" | "dark"
 
     // Use the global accessibility context
-    const { settings, setSettings, resetSettings, speak, stop, isSupported } = useAccessibility();
+    const { settings, setSettings, resetSettings, speak, stop, isSupported } =
+        useAccessibility();
 
     useEffect(() => {
         if (settings.highContrast && themeMode !== "dark") {
             toggle();
             return;
         }
-    
+
         if (!settings.highContrast && themeMode !== settings.mode) {
             toggle();
         }
@@ -48,26 +49,49 @@ export default function Acessibilidade() {
             {!isSupported && (
                 <Alert severity="warning" sx={{ mb: 3 }}>
                     <AlertTitle>Leitor de tela não disponível</AlertTitle>
-                    Seu navegador não suporta síntese de voz. O leitor de tela não funcionará.
+                    Seu navegador não suporta síntese de voz. O leitor de tela
+                    não funcionará.
                 </Alert>
             )}
 
             <Stack spacing={3} sx={{ maxWidth: 720 }}>
                 {/* Screen Reader Section */}
-                <Box sx={{ p: 2, border: '1px solid', borderColor: 'divider', borderRadius: 1 }}>
-                    <Typography variant="h6" sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
-                        {settings.screenReader ? <VolumeUpIcon /> : <VolumeOffIcon />}
+                <Box
+                    sx={{
+                        p: 2,
+                        border: "1px solid",
+                        borderColor: "divider",
+                        borderRadius: 1,
+                    }}
+                >
+                    <Typography
+                        variant="h6"
+                        sx={{
+                            mb: 2,
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 1,
+                        }}
+                    >
+                        {settings.screenReader ? (
+                            <VolumeUpIcon />
+                        ) : (
+                            <VolumeOffIcon />
+                        )}
                         Leitor de Tela (TalkBack)
                     </Typography>
-                    
+
                     <FormControlLabel
                         control={
                             <Switch
                                 checked={settings.screenReader}
                                 onChange={(_, v) => {
-                                    setSettings((s) => ({ ...s, screenReader: v }));
+                                    setSettings((s) => ({
+                                        ...s,
+                                        screenReader: v,
+                                    }));
                                     if (v) {
-                                        speak('Leitor de tela ativado');
+                                        speak("Leitor de tela ativado");
                                     } else {
                                         stop();
                                     }
@@ -79,23 +103,49 @@ export default function Acessibilidade() {
                     />
 
                     {settings.screenReader && (
-                        <Box sx={{ mt: 2, pl: 2, borderLeft: '3px solid', borderColor: 'primary.main' }}>
-                            <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                        <Box
+                            sx={{
+                                mt: 2,
+                                pl: 2,
+                                borderLeft: "3px solid",
+                                borderColor: "primary.main",
+                            }}
+                        >
+                            <Typography
+                                variant="body2"
+                                color="text.secondary"
+                                sx={{ mb: 2 }}
+                            >
                                 Atalhos de teclado:
                             </Typography>
-                            <Typography variant="body2" component="div" sx={{ mb: 1 }}>
+                            <Typography
+                                variant="body2"
+                                component="div"
+                                sx={{ mb: 1 }}
+                            >
                                 • <strong>Ctrl+Shift+S</strong>: Parar leitura
                             </Typography>
-                            <Typography variant="body2" component="div" sx={{ mb: 1 }}>
-                                • <strong>Ctrl+Shift+R</strong>: Ler elemento atual
+                            <Typography
+                                variant="body2"
+                                component="div"
+                                sx={{ mb: 1 }}
+                            >
+                                • <strong>Ctrl+Shift+R</strong>: Ler elemento
+                                atual
                             </Typography>
-                            <Typography variant="body2" component="div" sx={{ mb: 2 }}>
-                                • <strong>Ctrl+Shift+H</strong>: Navegar para próximo título
+                            <Typography
+                                variant="body2"
+                                component="div"
+                                sx={{ mb: 2 }}
+                            >
+                                • <strong>Ctrl+Shift+H</strong>: Navegar para
+                                próximo título
                             </Typography>
 
                             <Box sx={{ mt: 3 }}>
                                 <Typography gutterBottom>
-                                    Velocidade da fala: {settings.speechRate.toFixed(1)}x
+                                    Velocidade da fala:{" "}
+                                    {settings.speechRate.toFixed(1)}x
                                 </Typography>
                                 <Slider
                                     value={settings.speechRate}
@@ -115,7 +165,8 @@ export default function Acessibilidade() {
 
                             <Box sx={{ mt: 2 }}>
                                 <Typography gutterBottom>
-                                    Tom da voz: {settings.speechPitch.toFixed(1)}
+                                    Tom da voz:{" "}
+                                    {settings.speechPitch.toFixed(1)}
                                 </Typography>
                                 <Slider
                                     value={settings.speechPitch}
@@ -135,7 +186,8 @@ export default function Acessibilidade() {
 
                             <Box sx={{ mt: 2 }}>
                                 <Typography gutterBottom>
-                                    Volume: {Math.round(settings.speechVolume * 100)}%
+                                    Volume:{" "}
+                                    {Math.round(settings.speechVolume * 100)}%
                                 </Typography>
                                 <Slider
                                     value={settings.speechVolume}
@@ -156,7 +208,11 @@ export default function Acessibilidade() {
                             <Button
                                 variant="outlined"
                                 size="small"
-                                onClick={() => speak('Este é um teste do leitor de tela. Velocidade, tom e volume configurados.')}
+                                onClick={() =>
+                                    speak(
+                                        "Este é um teste do leitor de tela. Velocidade, tom e volume configurados.",
+                                    )
+                                }
                                 sx={{ mt: 2 }}
                             >
                                 Testar Voz
@@ -167,7 +223,14 @@ export default function Acessibilidade() {
 
                 {/* Quick Reference Guide */}
                 {settings.screenReader && (
-                    <Box sx={{ p: 2, border: '1px solid', borderColor: 'divider', borderRadius: 1 }}>
+                    <Box
+                        sx={{
+                            p: 2,
+                            border: "1px solid",
+                            borderColor: "divider",
+                            borderRadius: 1,
+                        }}
+                    >
                         <ScreenReaderQuickReference />
                     </Box>
                 )}
@@ -248,8 +311,8 @@ export default function Acessibilidade() {
                     >
                         Salvar
                     </Button>
-                    <Button 
-                        variant="outlined" 
+                    <Button
+                        variant="outlined"
                         onClick={() => {
                             resetSettings();
                             speak("Configurações redefinidas para o padrão");

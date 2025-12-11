@@ -1,15 +1,22 @@
-import * as React from "react";
 import AddCircleIcon from "@mui/icons-material/AddCircle";
 import DeleteIcon from "@mui/icons-material/Delete";
-import { Alert, Box, Button, IconButton, TextField, Typography } from "@mui/material";
+import {
+    Alert,
+    Box,
+    Button,
+    IconButton,
+    TextField,
+    Typography,
+} from "@mui/material";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
+import * as React from "react";
 import { useState } from "react";
-import { useAuth } from "../../../contexts/AuthContext";
-import { useGetEducador } from "../../../../../../packages/api/src/react-query/EducadoresController/useGetEducador";
-import { useUpdateEducador } from "../../../../../../packages/api/src/react-query/EducadoresController/useUpdateEducador";
 import { number } from "zod/v4";
 import { useAdicionarFormacao } from "../../../../../../packages/api/src/react-query/EducadoresController/useAdicionarFormacao";
+import { useGetEducador } from "../../../../../../packages/api/src/react-query/EducadoresController/useGetEducador";
 import { useRemoverFormacao } from "../../../../../../packages/api/src/react-query/EducadoresController/useRemoverFormacao";
+import { useUpdateEducador } from "../../../../../../packages/api/src/react-query/EducadoresController/useUpdateEducador";
+import { useAuth } from "../../../contexts/AuthContext";
 
 export const Route = createFileRoute("/_private/educador/perfil")({
     component: EducadorAjustes,
@@ -30,35 +37,37 @@ function EducadorAjustes() {
     const { refreshUser } = useAuth();
 
     // 1) Recupera usuário logado do localStorage
-    const rawUser = typeof window !== "undefined" ? localStorage.getItem("auth_user") : null;
+    const rawUser =
+        typeof window !== "undefined"
+            ? localStorage.getItem("auth_user")
+            : null;
     const authUser = rawUser ? JSON.parse(rawUser) : null;
     const educadorId: number | null =
-    authUser && typeof authUser.id === "number" ? authUser.id : null;
+        authUser && typeof authUser.id === "number" ? authUser.id : null;
 
     const token =
-        typeof window !== "undefined" ? localStorage.getItem("auth_token") ?? "" : "";
-        
+        typeof window !== "undefined"
+            ? (localStorage.getItem("auth_token") ?? "")
+            : "";
+
     // Config comum para o Kubb (manda o JWT no header)
     const authClient = React.useMemo(
         () => ({
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
+            headers: token ? { Authorization: `Bearer ${token}` } : {},
         }),
         [token],
     );
 
     // 2) Busca os dados do educador
-    const {
-        data,
-        isLoading,
-        isError,
-        error,
-        refetch,
-      } = useGetEducador(educadorId as number, {
+    const { data, isLoading, isError, error, refetch } = useGetEducador(
+        educadorId as number,
+        {
             client: authClient,
             query: {
-              enabled: !!educadorId && !!token,
+                enabled: !!educadorId && !!token,
             },
-    });
+        },
+    );
 
     const [form, setForm] = useState({
         nome: "",
@@ -67,14 +76,14 @@ function EducadorAjustes() {
     });
 
     const [formacoes, setFormacoes] = useState<Formacao[]>([
-        { 
+        {
             id: 1,
-            titulo: '', 
-            instituicao: '', 
-            dataInicio: '', 
-            dataConclusao: '', 
-            descricao: '' 
-        }
+            titulo: "",
+            instituicao: "",
+            dataInicio: "",
+            dataConclusao: "",
+            descricao: "",
+        },
     ]);
 
     const [saveError, setSaveError] = React.useState<string | null>(null);
@@ -84,21 +93,21 @@ function EducadorAjustes() {
     React.useEffect(() => {
         if (data) {
             setForm({
-            nome: data.nome ?? "",
-            matricula: data.matricula ?? "",
-            titulo: data.titulo ?? "",
+                nome: data.nome ?? "",
+                matricula: data.matricula ?? "",
+                titulo: data.titulo ?? "",
             });
 
             setFormacoes(
-                data.formacaoAcademica?.map(f => ({
+                data.formacaoAcademica?.map((f) => ({
                     id: f.id,
                     titulo: f.titulo ?? "",
                     instituicao: f.instituicao ?? "",
                     dataInicio: f.dataInicio ?? "",
                     dataConclusao: f.dataConclusao ?? "",
                     descricao: f.descricao ?? "",
-                })) ?? []
-            )
+                })) ?? [],
+            );
         }
     }, [data]);
 
@@ -120,12 +129,12 @@ function EducadorAjustes() {
     };
 
     const handleFormacaoChange = (
-        index: number, 
+        index: number,
         key: keyof Formacao,
         value: string,
     ) => {
         setFormacoes((prev) =>
-            prev.map((f, i) => (i === index ? { ...f, [key]: value } : f))
+            prev.map((f, i) => (i === index ? { ...f, [key]: value } : f)),
         );
     };
 
@@ -145,7 +154,7 @@ function EducadorAjustes() {
     const removeFormacao = async (index: number) => {
         const formacaoToRemove = formacoes[index];
 
-        console.log(formacaoToRemove.id)
+        console.log(formacaoToRemove.id);
 
         if (formacaoToRemove.id) {
             setSaveError(null);
@@ -154,7 +163,7 @@ function EducadorAjustes() {
             try {
                 await removeFormacaoMutation.mutateAsync({
                     id: educadorId!,
-                    formacaoId: formacaoToRemove.id
+                    formacaoId: formacaoToRemove.id,
                 });
 
                 setFormacoes((prev) => prev.filter((_, i) => i !== index));
@@ -183,27 +192,29 @@ function EducadorAjustes() {
                 matricula: form.matricula.trim(),
                 titulo: form.titulo.trim(),
             };
-            
+
             await updateMutation.mutateAsync({
                 id: educadorId,
-                data: trimmedForm
+                data: trimmedForm,
             });
 
-            const newFormacoes = formacoes.filter(f => !f.id);
+            const newFormacoes = formacoes.filter((f) => !f.id);
 
             if (newFormacoes.length > 0) {
-                await Promise.all(newFormacoes.map(f => 
-                    addFormacaoMutation.mutateAsync({
-                        id: educadorId,
-                        data: {
-                            titulo: f.titulo,
-                            instituicao: f.instituicao,
-                            dataInicio: f.dataInicio,
-                            dataConclusao: f.dataConclusao,
-                            descricao: f.descricao
-                        }
-                    })
-                ));
+                await Promise.all(
+                    newFormacoes.map((f) =>
+                        addFormacaoMutation.mutateAsync({
+                            id: educadorId,
+                            data: {
+                                titulo: f.titulo,
+                                instituicao: f.instituicao,
+                                dataInicio: f.dataInicio,
+                                dataConclusao: f.dataConclusao,
+                                descricao: f.descricao,
+                            },
+                        }),
+                    ),
+                );
             }
 
             setSaveSuccess(true);
@@ -230,23 +241,23 @@ function EducadorAjustes() {
                 }}
             >
                 {isLoading && <Typography>Carregando dados…</Typography>}
-                            
+
                 {isError && (
-                <Alert severity="error" sx={{ mb: 2 }}>
-                    Erro ao carregar os dados do estudante.
-                </Alert>
+                    <Alert severity="error" sx={{ mb: 2 }}>
+                        Erro ao carregar os dados do estudante.
+                    </Alert>
                 )}
-        
+
                 {saveError && (
-                <Alert severity="error" sx={{ mb: 2 }}>
-                    {saveError}
-                </Alert>
+                    <Alert severity="error" sx={{ mb: 2 }}>
+                        {saveError}
+                    </Alert>
                 )}
-        
+
                 {saveSuccess && (
-                <Alert severity="success" sx={{ mb: 2 }}>
-                    Dados atualizados com sucesso.
-                </Alert>
+                    <Alert severity="success" sx={{ mb: 2 }}>
+                        Dados atualizados com sucesso.
+                    </Alert>
                 )}
 
                 <TextField

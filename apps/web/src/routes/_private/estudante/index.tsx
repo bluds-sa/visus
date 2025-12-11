@@ -10,12 +10,12 @@ import {
     Typography,
 } from "@mui/material";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import {
+    type SummaryTarefaDTO,
+    useGetDisciplinasByEstudante,
+} from "@visus/api";
 import React, { useEffect, useMemo, useState } from "react";
 import { useAuth } from "../../../contexts/AuthContext";
-import { 
-    useGetDisciplinasByEstudante,
-    type SummaryTarefaDTO,
-} from "@visus/api";
 
 export const Route = createFileRoute("/_private/estudante/")({
     component: EstudanteHome,
@@ -37,21 +37,21 @@ export default function EstudanteHome() {
     const estudanteId = useMemo(() => guessEstudanteIdFromUser(user), [user]);
 
     // Buscar disciplinas do estudante
-    const { 
-        data: disciplinas, 
-        isLoading: loadingDisciplinas 
-    } = useGetDisciplinasByEstudante(
-        { estudanteId: estudanteId || 0 },
-        { 
-            query: { 
-                enabled: !!estudanteId && !!token && estudanteId > 0,
-            } 
-        }
-    );
+    const { data: disciplinas, isLoading: loadingDisciplinas } =
+        useGetDisciplinasByEstudante(
+            { estudanteId: estudanteId || 0 },
+            {
+                query: {
+                    enabled: !!estudanteId && !!token && estudanteId > 0,
+                },
+            },
+        );
 
     // Buscar tarefas de cada disciplina
     const disciplinaIds = useMemo(() => {
-        return (disciplinas || []).map(d => d.id).filter((id): id is number => id !== undefined);
+        return (disciplinas || [])
+            .map((d) => d.id)
+            .filter((id): id is number => id !== undefined);
     }, [disciplinas]);
 
     const [allTarefas, setAllTarefas] = useState<SummaryTarefaDTO[]>([]);
@@ -64,54 +64,62 @@ export default function EstudanteHome() {
         }
 
         setLoadingTarefas(true);
-        
+
         Promise.all(
             disciplinaIds.map(async (disciplinaId) => {
                 try {
-                    const response = await fetch(`http://localhost:8080/tarefas/disciplina/${disciplinaId}`, {
-                        headers: {
-                            Authorization: `Bearer ${token}`,
+                    const response = await fetch(
+                        `http://localhost:8080/tarefas/disciplina/${disciplinaId}`,
+                        {
+                            headers: {
+                                Authorization: `Bearer ${token}`,
+                            },
                         },
-                    });
+                    );
                     if (response.ok) {
                         return await response.json();
                     }
                     return [];
                 } catch (error) {
-                    console.error(`Erro ao buscar tarefas da disciplina ${disciplinaId}:`, error);
+                    console.error(
+                        `Erro ao buscar tarefas da disciplina ${disciplinaId}:`,
+                        error,
+                    );
                     return [];
                 }
-            })
+            }),
         )
-        .then((results) => {
-            const combined = results.flat();
-            setAllTarefas(combined);
-            setLoadingTarefas(false);
-        })
-        .catch((error) => {
-            console.error("Erro ao carregar tarefas:", error);
-            setLoadingTarefas(false);
-        });
+            .then((results) => {
+                const combined = results.flat();
+                setAllTarefas(combined);
+                setLoadingTarefas(false);
+            })
+            .catch((error) => {
+                console.error("Erro ao carregar tarefas:", error);
+                setLoadingTarefas(false);
+            });
     }, [disciplinaIds, token]);
 
     // Delivered assignments state from local storage
     const [deliveredAssignments] = useState<Record<number, boolean>>(() => {
-        const stored = localStorage.getItem('deliveredAssignments');
+        const stored = localStorage.getItem("deliveredAssignments");
         return stored ? JSON.parse(stored) : {};
     });
 
     // Calcular estatísticas
     const totalClasses = disciplinas?.length || 0;
-    
+
     const assignmentsOpen = allTarefas.filter((t) => {
         const tarefaId = t.id ?? 0;
         const isDelivered = deliveredAssignments[tarefaId] || false;
         if (isDelivered) return false;
-        
-        const dataExpiracao = t.dataExpiracao ? new Date(t.dataExpiracao) : null;
+
+        const dataExpiracao = t.dataExpiracao
+            ? new Date(t.dataExpiracao)
+            : null;
         const now = new Date();
         if (dataExpiracao && dataExpiracao < now) return false;
-        
+
         return true;
     }).length;
 
@@ -124,8 +132,10 @@ export default function EstudanteHome() {
         const tarefaId = t.id ?? 0;
         const isDelivered = deliveredAssignments[tarefaId] || false;
         if (isDelivered) return false;
-        
-        const dataExpiracao = t.dataExpiracao ? new Date(t.dataExpiracao) : null;
+
+        const dataExpiracao = t.dataExpiracao
+            ? new Date(t.dataExpiracao)
+            : null;
         const now = new Date();
         return dataExpiracao && dataExpiracao < now;
     }).length;
@@ -199,9 +209,12 @@ export default function EstudanteHome() {
                                 </Typography>
                                 <Typography color="text.secondary">
                                     {isLoading ? (
-                                        <CircularProgress size={16} sx={{ ml: 1 }} />
+                                        <CircularProgress
+                                            size={16}
+                                            sx={{ ml: 1 }}
+                                        />
                                     ) : (
-                                        `Você está matriculado em ${totalClasses} ${totalClasses === 1 ? 'disciplina' : 'disciplinas'}`
+                                        `Você está matriculado em ${totalClasses} ${totalClasses === 1 ? "disciplina" : "disciplinas"}`
                                     )}
                                 </Typography>
                             </Box>
@@ -218,11 +231,19 @@ export default function EstudanteHome() {
                             {isLoading ? (
                                 <CircularProgress size={24} />
                             ) : disciplinas && disciplinas.length > 0 ? (
-                                disciplinas.slice(0, 4).map((d) => (
-                                    <Chip key={d.id} label={d.nome || "Sem nome"} />
-                                ))
+                                disciplinas
+                                    .slice(0, 4)
+                                    .map((d) => (
+                                        <Chip
+                                            key={d.id}
+                                            label={d.nome || "Sem nome"}
+                                        />
+                                    ))
                             ) : (
-                                <Typography variant="body2" color="text.secondary">
+                                <Typography
+                                    variant="body2"
+                                    color="text.secondary"
+                                >
                                     Nenhuma disciplina encontrada
                                 </Typography>
                             )}
@@ -255,7 +276,10 @@ export default function EstudanteHome() {
                                 <Typography variant="h6">Tarefas</Typography>
                                 <Typography color="text.secondary">
                                     {isLoading ? (
-                                        <CircularProgress size={16} sx={{ ml: 1 }} />
+                                        <CircularProgress
+                                            size={16}
+                                            sx={{ ml: 1 }}
+                                        />
                                     ) : (
                                         "Resumo das suas tarefas"
                                     )}

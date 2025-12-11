@@ -6,7 +6,7 @@ import { EstudanteSidebar } from "./-components/sidebar";
 
 export const Route = createFileRoute("/_private/estudante")({
     beforeLoad: () => {
-        requireRole(['ESTUDANTE']);
+        requireRole(["ESTUDANTE"]);
     },
     component: EstudanteLayout,
 });

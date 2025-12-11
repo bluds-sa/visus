@@ -13,11 +13,15 @@ import {
     TextField,
     Typography,
 } from "@mui/material";
-import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
-import * as React from "react";
+import {
+    createFileRoute,
+    useNavigate,
+    useRouter,
+} from "@tanstack/react-router";
 import { createInstituicao, useCreateInstituicao } from "@visus/api";
-import { authStorage } from "../../../../lib/api/auth";
+import * as React from "react";
 import { useAuth } from "../../../../contexts/AuthContext";
+import { authStorage } from "../../../../lib/api/auth";
 
 export const Route = createFileRoute("/_private/gestor/instituicao/criar")({
     component: NovaInstituicaoPage,
@@ -88,7 +92,6 @@ const UFs = [
     "TO",
 ];
 
-
 // ---------- Página ----------
 function NovaInstituicaoPage() {
     const router = useRouter();
@@ -129,89 +132,83 @@ function NovaInstituicaoPage() {
         estado.trim() &&
         cep.trim();
 
-        async function handleSubmit(e: React.FormEvent) {
-            e.preventDefault();
-        
-            const payload = {
-                nome: nome.trim(),
-                telefone: onlyDigits(telefone),
-                cnpj: onlyDigits(cnpj),
-                email: email.trim(),
-                endereco: {
-                    logradouro: logradouro.trim(),
-                    numero: numero.trim(),
-                    bairro: bairro.trim(),
-                    cidade: cidade.trim(),
-                    estado: estado.trim(),
-                    cep: onlyDigits(cep),
-                },
-            };
+    async function handleSubmit(e: React.FormEvent) {
+        e.preventDefault();
 
-            const token = authStorage.getToken();
-            if (!token) {
-                setSnackbar({
-                    open: true,
-                    message: "Usuário não autenticado. Faça login novamente.",
-                    severity: "error",
-                });
-                return;
-            }
-        
-            setIsLoading(true);
-            try {
-                const response = await createInstituicao(payload, {
-                    headers: {
-                        Authorization: `Bearer ${token}`,
-                    },
-                });
-                
-                setSnackbar({
-                    open: true,
-                    message: "Instituição criada com sucesso!",
-                    severity: "success",
-                });
+        const payload = {
+            nome: nome.trim(),
+            telefone: onlyDigits(telefone),
+            cnpj: onlyDigits(cnpj),
+            email: email.trim(),
+            endereco: {
+                logradouro: logradouro.trim(),
+                numero: numero.trim(),
+                bairro: bairro.trim(),
+                cidade: cidade.trim(),
+                estado: estado.trim(),
+                cep: onlyDigits(cep),
+            },
+        };
 
-                // Atualiza os dados do usuário para incluir a instituição
-                await refreshUser();
-
-                // Aguarda um momento para o usuário ver a mensagem e então navega
-                setTimeout(() => {
-                    // Navega para a página de instituição e força reload
-                    router.navigate({ to: "/gestor/instituicao" }).then(() => {
-                        // Força o reload da página para atualizar todos os componentes
-                        window.location.reload();
-                    });
-                }, 1500);
-            } catch (error: any) {
-                console.error("Erro ao criar instituição:", error);
-                
-                let errorMessage = "Erro ao criar instituição. Tente novamente.";
-                
-                if (error?.response?.status === 409) {
-                    errorMessage = "CNPJ, email ou telefone já cadastrados.";
-                } else if (error?.response?.status === 422) {
-                    errorMessage = "Dados inválidos. Verifique os campos.";
-                } else if (error?.response?.data?.message) {
-                    errorMessage = error.response.data.message;
-                } else if (error?.message) {
-                    errorMessage = error.message;
-                }
-                
-                setSnackbar({
-                    open: true,
-                    message: errorMessage,
-                    severity: "error",
-                });
-            } finally {
-                setIsLoading(false);
-            }
+        const token = authStorage.getToken();
+        if (!token) {
+            setSnackbar({
+                open: true,
+                message: "Usuário não autenticado. Faça login novamente.",
+                severity: "error",
+            });
+            return;
         }
-        
 
+        setIsLoading(true);
+        try {
+            const response = await createInstituicao(payload, {
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                },
+            });
 
+            setSnackbar({
+                open: true,
+                message: "Instituição criada com sucesso!",
+                severity: "success",
+            });
 
+            // Atualiza os dados do usuário para incluir a instituição
+            await refreshUser();
 
+            // Aguarda um momento para o usuário ver a mensagem e então navega
+            setTimeout(() => {
+                // Navega para a página de instituição e força reload
+                router.navigate({ to: "/gestor/instituicao" }).then(() => {
+                    // Força o reload da página para atualizar todos os componentes
+                    window.location.reload();
+                });
+            }, 1500);
+        } catch (error: any) {
+            console.error("Erro ao criar instituição:", error);
 
+            let errorMessage = "Erro ao criar instituição. Tente novamente.";
+
+            if (error?.response?.status === 409) {
+                errorMessage = "CNPJ, email ou telefone já cadastrados.";
+            } else if (error?.response?.status === 422) {
+                errorMessage = "Dados inválidos. Verifique os campos.";
+            } else if (error?.response?.data?.message) {
+                errorMessage = error.response.data.message;
+            } else if (error?.message) {
+                errorMessage = error.message;
+            }
+
+            setSnackbar({
+                open: true,
+                message: errorMessage,
+                severity: "error",
+            });
+        } finally {
+            setIsLoading(false);
+        }
+    }
 
     return (
         <Container maxWidth={false} disableGutters sx={{ py: 4 }}>
@@ -363,9 +360,18 @@ function NovaInstituicaoPage() {
                                     type="submit"
                                     variant="contained"
                                     disabled={!canSubmit || isLoading}
-                                    startIcon={isLoading ? <CircularProgress size={20} color="inherit" /> : null}
+                                    startIcon={
+                                        isLoading ? (
+                                            <CircularProgress
+                                                size={20}
+                                                color="inherit"
+                                            />
+                                        ) : null
+                                    }
                                 >
-                                    {isLoading ? "Criando..." : "Criar instituição"}
+                                    {isLoading
+                                        ? "Criando..."
+                                        : "Criar instituição"}
                                 </Button>
                                 <Button
                                     variant="outlined"

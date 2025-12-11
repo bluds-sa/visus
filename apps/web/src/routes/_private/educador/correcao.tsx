@@ -1,24 +1,24 @@
-import React, { useMemo, useState } from "react";
 import {
     Box,
+    Button,
     Card,
     CardContent,
-    Typography,
+    Chip,
+    Dialog,
+    DialogActions,
+    DialogContent,
+    DialogTitle,
+    Stack,
     Table,
+    TableBody,
+    TableCell,
     TableHead,
     TableRow,
-    TableCell,
-    TableBody,
-    Button,
-    Dialog,
-    DialogTitle,
-    DialogContent,
-    DialogActions,
     TextField,
-    Stack,
-    Chip,
+    Typography,
 } from "@mui/material";
 import { createFileRoute } from "@tanstack/react-router";
+import React, { useMemo, useState } from "react";
 
 export const Route = createFileRoute("/_private/educador/correcao")({
     component: EducadorCorrecao,
@@ -82,9 +82,13 @@ export default function EducadorCorrecao() {
         setSubmissions((prev) =>
             prev.map((p) =>
                 p.id === selected.id
-                    ? { ...p, grade: draftGrade === "" ? null : Number(draftGrade), feedback: draftFeedback }
-                    : p
-            )
+                    ? {
+                          ...p,
+                          grade: draftGrade === "" ? null : Number(draftGrade),
+                          feedback: draftFeedback,
+                      }
+                    : p,
+            ),
         );
         closeDialog();
     };
@@ -92,7 +96,9 @@ export default function EducadorCorrecao() {
     const parseDate = (value?: string) => {
         if (!value) return null;
         // Accept common 'YYYY-MM-DD HH:mm' or ISO formats
-        const normalized = value.includes("T") ? value : value.replace(" ", "T");
+        const normalized = value.includes("T")
+            ? value
+            : value.replace(" ", "T");
         const d = new Date(normalized);
         return isNaN(d.getTime()) ? null : d;
     };
@@ -110,12 +116,13 @@ export default function EducadorCorrecao() {
         const late = submissions.filter((s) => isLate(s)).length;
         const avg =
             graded > 0
-                ?
-                      Math.round(
-                          (submissions.filter((s) => s.grade != null).reduce((sum, s) => sum + (s.grade ?? 0), 0) /
-                              graded) *
-                              100
-                      ) / 100
+                ? Math.round(
+                      (submissions
+                          .filter((s) => s.grade != null)
+                          .reduce((sum, s) => sum + (s.grade ?? 0), 0) /
+                          graded) *
+                          100,
+                  ) / 100
                 : null;
         return { total, graded, avg, late };
     }, [submissions]);
@@ -160,54 +167,72 @@ export default function EducadorCorrecao() {
                     </Typography>
 
                     <Table>
-    <TableHead>
-        <TableRow>
-            <TableCell>Estudante</TableCell>
-            <TableCell>Atividade</TableCell>
-            <TableCell>Enviado em</TableCell>
-            <TableCell>Prazo</TableCell> {/* <-- New column */}
-            <TableCell>Status</TableCell>
-            <TableCell>Nota</TableCell>
-            <TableCell align="right">Ações</TableCell>
-        </TableRow>
-    </TableHead>
+                        <TableHead>
+                            <TableRow>
+                                <TableCell>Estudante</TableCell>
+                                <TableCell>Atividade</TableCell>
+                                <TableCell>Enviado em</TableCell>
+                                <TableCell>Prazo</TableCell>{" "}
+                                {/* <-- New column */}
+                                <TableCell>Status</TableCell>
+                                <TableCell>Nota</TableCell>
+                                <TableCell align="right">Ações</TableCell>
+                            </TableRow>
+                        </TableHead>
 
-    <TableBody>
-        {submissions.map((s) => (
-            <TableRow key={s.id} hover>
-                <TableCell>{s.studentName}</TableCell>
-                <TableCell>{s.assignmentTitle}</TableCell>
-                <TableCell>{s.submittedAt}</TableCell>
+                        <TableBody>
+                            {submissions.map((s) => (
+                                <TableRow key={s.id} hover>
+                                    <TableCell>{s.studentName}</TableCell>
+                                    <TableCell>{s.assignmentTitle}</TableCell>
+                                    <TableCell>{s.submittedAt}</TableCell>
 
-                {/* New due date column */}
-                <TableCell>{s.dueDate ?? "—"}</TableCell>
+                                    {/* New due date column */}
+                                    <TableCell>{s.dueDate ?? "—"}</TableCell>
 
-                <TableCell>
-                    {isLate(s) ? (
-                        <Chip label="Atrasado" color="error" size="small" />
-                    ) : (
-                        <Chip label="No prazo" color="default" size="small" />
-                    )}
-                </TableCell>
+                                    <TableCell>
+                                        {isLate(s) ? (
+                                            <Chip
+                                                label="Atrasado"
+                                                color="error"
+                                                size="small"
+                                            />
+                                        ) : (
+                                            <Chip
+                                                label="No prazo"
+                                                color="default"
+                                                size="small"
+                                            />
+                                        )}
+                                    </TableCell>
 
-                <TableCell>
-                    {s.grade != null ? (
-                        <Chip label={String(s.grade)} color="success" size="small" />
-                    ) : (
-                        <Chip label="Sem nota" size="small" />
-                    )}
-                </TableCell>
+                                    <TableCell>
+                                        {s.grade != null ? (
+                                            <Chip
+                                                label={String(s.grade)}
+                                                color="success"
+                                                size="small"
+                                            />
+                                        ) : (
+                                            <Chip
+                                                label="Sem nota"
+                                                size="small"
+                                            />
+                                        )}
+                                    </TableCell>
 
-                <TableCell align="right">
-                    <Button size="small" onClick={() => openSubmission(s)}>
-                        Abrir
-                    </Button>
-                </TableCell>
-            </TableRow>
-        ))}
-    </TableBody>
-</Table>
-
+                                    <TableCell align="right">
+                                        <Button
+                                            size="small"
+                                            onClick={() => openSubmission(s)}
+                                        >
+                                            Abrir
+                                        </Button>
+                                    </TableCell>
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                    </Table>
                 </CardContent>
             </Card>
 
@@ -215,18 +240,37 @@ export default function EducadorCorrecao() {
                 <DialogTitle>Corrigir submissão</DialogTitle>
                 <DialogContent dividers>
                     {selected && (
-                        <Box sx={{ display: "grid", gridTemplateColumns: "1fr 320px", gap: 2 }}>
+                        <Box
+                            sx={{
+                                display: "grid",
+                                gridTemplateColumns: "1fr 320px",
+                                gap: 2,
+                            }}
+                        >
                             <Box>
-                                <Typography variant="subtitle2">Aluno</Typography>
-                                <Typography sx={{ mb: 1 }}>{selected.studentName}</Typography>
+                                <Typography variant="subtitle2">
+                                    Aluno
+                                </Typography>
+                                <Typography sx={{ mb: 1 }}>
+                                    {selected.studentName}
+                                </Typography>
 
-                                <Typography variant="subtitle2">Atividade</Typography>
-                                <Typography sx={{ mb: 1 }}>{selected.assignmentTitle}</Typography>
+                                <Typography variant="subtitle2">
+                                    Atividade
+                                </Typography>
+                                <Typography sx={{ mb: 1 }}>
+                                    {selected.assignmentTitle}
+                                </Typography>
 
-                                <Typography variant="subtitle2">Conteúdo submetido</Typography>
+                                <Typography variant="subtitle2">
+                                    Conteúdo submetido
+                                </Typography>
                                 <Card sx={{ mb: 1 }}>
                                     <CardContent>
-                                        <Typography variant="body2" sx={{ whiteSpace: "pre-wrap" }}>
+                                        <Typography
+                                            variant="body2"
+                                            sx={{ whiteSpace: "pre-wrap" }}
+                                        >
                                             {selected.content}
                                         </Typography>
                                     </CardContent>
@@ -237,7 +281,9 @@ export default function EducadorCorrecao() {
                                 <TextField
                                     label="Nota"
                                     value={draftGrade}
-                                    onChange={(e) => setDraftGrade(e.target.value)}
+                                    onChange={(e) =>
+                                        setDraftGrade(e.target.value)
+                                    }
                                     type="number"
                                     inputProps={{ min: 0, max: 10, step: 0.1 }}
                                     fullWidth
@@ -247,7 +293,9 @@ export default function EducadorCorrecao() {
                                 <TextField
                                     label="Feedback"
                                     value={draftFeedback}
-                                    onChange={(e) => setDraftFeedback(e.target.value)}
+                                    onChange={(e) =>
+                                        setDraftFeedback(e.target.value)
+                                    }
                                     multiline
                                     rows={8}
                                     fullWidth

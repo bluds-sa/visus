@@ -1,7 +1,7 @@
-import { createContext, useContext, useEffect, useState } from 'react';
-import type { ReactNode } from 'react';
-import { useScreenReader } from '../lib/hooks/useScreenReader';
-import { useFocusIndicator } from '../lib/hooks/useFocusIndicator';
+import type { ReactNode } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
+import { useFocusIndicator } from "../lib/hooks/useFocusIndicator";
+import { useScreenReader } from "../lib/hooks/useScreenReader";
 
 const LS_KEY = "a11y_settings_v1";
 
@@ -94,7 +94,9 @@ interface AccessibilityContextValue {
     isSupported: boolean;
 }
 
-const AccessibilityContext = createContext<AccessibilityContextValue | null>(null);
+const AccessibilityContext = createContext<AccessibilityContextValue | null>(
+    null,
+);
 
 export function AccessibilityProvider({ children }: { children: ReactNode }) {
     const [settings, setSettings] = useState<AccessibilitySettings>(() => {
@@ -111,14 +113,14 @@ export function AccessibilityProvider({ children }: { children: ReactNode }) {
         rate: settings.speechRate,
         pitch: settings.speechPitch,
         volume: settings.speechVolume,
-        lang: 'pt-BR',
+        lang: "pt-BR",
     });
 
     // Initialize focus indicator
     useFocusIndicator({
         enabled: settings.screenReader,
         showTooltip: true,
-        color: settings.highContrast ? '#4fc3f7' : '#1976d2',
+        color: settings.highContrast ? "#4fc3f7" : "#1976d2",
         width: 3,
     });
 
@@ -153,7 +155,9 @@ export function AccessibilityProvider({ children }: { children: ReactNode }) {
 export function useAccessibility() {
     const context = useContext(AccessibilityContext);
     if (!context) {
-        throw new Error('useAccessibility must be used within AccessibilityProvider');
+        throw new Error(
+            "useAccessibility must be used within AccessibilityProvider",
+        );
     }
     return context;
 }

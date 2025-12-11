@@ -1,1 +1,5 @@
-{"type":"object","properties":{"email":{"type":"string","format":"email"}},"x-readme-ref-name":"RequestResetDTO"}
+{
+    "type": "object",
+    "properties": { "email": { "type": "string", "format": "email" } },
+    "x-readme-ref-name": "RequestResetDTO"
+}

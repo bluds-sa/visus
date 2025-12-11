@@ -1,6 +1,6 @@
 import { createRootRoute, HeadContent, Outlet } from "@tanstack/react-router";
-import { AuthProvider } from "../contexts/AuthContext";
 import { AccessibilityProvider } from "../contexts/AccessibilityContext";
+import { AuthProvider } from "../contexts/AuthContext";
 
 export const Route = createRootRoute({ component: Root });
 

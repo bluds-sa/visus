@@ -42,7 +42,12 @@ export function EstudanteSidebar() {
 
     const bottom = [
         { icon: <HelpIcon />, label: "Ajuda", to: "/estudante/ajuda" },
-        { icon: <LogoutIcon />, label: "Sair", onClick: handleLogout, color: "error.main" },
+        {
+            icon: <LogoutIcon />,
+            label: "Sair",
+            onClick: handleLogout,
+            color: "error.main",
+        },
     ];
 
     return (
@@ -108,9 +113,7 @@ export function EstudanteSidebar() {
                             },
                         }}
                     >
-                        <Box sx={{ fontSize: 28, mb: 0.5 }}>
-                            {item.icon}
-                        </Box>
+                        <Box sx={{ fontSize: 28, mb: 0.5 }}>{item.icon}</Box>
                         <Typography
                             variant="caption"
                             sx={{
@@ -160,9 +163,7 @@ export function EstudanteSidebar() {
                             },
                         }}
                     >
-                        <Box sx={{ fontSize: 28 }}>
-                            {item.icon}
-                        </Box>
+                        <Box sx={{ fontSize: 28 }}>{item.icon}</Box>
                     </Box>
                 </Tooltip>
             ))}
