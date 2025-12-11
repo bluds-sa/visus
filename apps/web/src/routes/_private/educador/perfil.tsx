@@ -1,16 +1,20 @@
+import * as React from "react";
 import AddCircleIcon from "@mui/icons-material/AddCircle";
 import DeleteIcon from "@mui/icons-material/Delete";
 import { Box, Button, IconButton, TextField, Typography } from "@mui/material";
-import { createFileRoute } from "@tanstack/react-router";
-import type React from "react";
+import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
+import { useAuth } from "../../../contexts/AuthContext";
+import { useGetEducador } from "../../../../../../packages/api/src/react-query/EducadoresController/useGetEducador";
+import { useUpdateEducador } from "../../../../../../packages/api/src/react-query/EducadoresController/useUpdateEducador";
+import { number } from "zod/v4";
 
 export const Route = createFileRoute("/_private/educador/perfil")({
     component: EducadorAjustes,
 });
 
 type Formacao = {
-    id: number;
+    id?: number;
     titulo: string;
     instituicao: string;
     dataInicio: string;
@@ -19,35 +23,98 @@ type Formacao = {
 };
 
 function EducadorAjustes() {
+    // Reload na página
+    const router = useRouter();
+    const { refreshUser } = useAuth();
+
+    // 1) Recupera usuário logado do localStorage
+    const rawUser = typeof window !== "undefined" ? localStorage.getItem("auth_user") : null;
+    const authUser = rawUser ? JSON.parse(rawUser) : null;
+    const educadorId: number | null =
+    authUser && typeof authUser.id === "number" ? authUser.id : null;
+
+    const token =
+        typeof window !== "undefined" ? localStorage.getItem("auth_token") ?? "" : "";
+        
+    // Config comum para o Kubb (manda o JWT no header)
+    const authClient = React.useMemo(
+        () => ({
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+        }),
+        [token],
+    );
+
+    // 2) Busca os dados do educador
+    const {
+        data,
+        isLoading,
+        isError,
+        error,
+        refetch,
+      } = useGetEducador(educadorId as number, {
+            client: authClient,
+            query: {
+              enabled: !!educadorId && !!token,
+            },
+    });
+
     const [form, setForm] = useState({
         nome: "",
-        email: "",
         matricula: "",
         titulo: "",
     });
 
     const [formacoes, setFormacoes] = useState<Formacao[]>([
-        {
-            id: Date.now(),
-            titulo: "",
-            instituicao: "",
-            dataInicio: "",
-            dataConclusao: "",
-            descricao: "",
-        },
+        { 
+            id: 1,
+            titulo: '', 
+            instituicao: '', 
+            dataInicio: '', 
+            dataConclusao: '', 
+            descricao: '' 
+        }
     ]);
+
+    const [saveError, setSaveError] = React.useState<string | null>(null);
+    const [saveSuccess, setSaveSuccess] = React.useState(false);
+
+    // 4) Preenche o formulário quando os dados chegam
+    React.useEffect(() => {
+        if (data) {
+            setForm({
+            nome: data.nome ?? "",
+            matricula: data.matricula ?? "",
+            titulo: data.titulo ?? "",
+            });
+
+            setFormacoes(
+                data.formacaoAcademica?.map(f => ({
+                    titulo: f.titulo ?? "",
+                    instituicao: f.instituicao ?? "",
+                    dataInicio: f.dataInicio ?? "",
+                    dataConclusao: f.dataConclusao ?? "",
+                    descricao: f.descricao ?? "",
+                })) ?? []
+            )
+        }
+    }, [data]);
+
+    // 5) Mutation de atualização
+    const updateMutation = useUpdateEducador({
+        client: authClient,
+    });
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         setForm({ ...form, [e.target.name]: e.target.value });
     };
 
     const handleFormacaoChange = (
-        id: number,
+        index: number, 
         key: keyof Formacao,
         value: string,
     ) => {
         setFormacoes((prev) =>
-            prev.map((f) => (f.id === id ? { ...f, [key]: value } : f)),
+            prev.map((f, i) => (i === index ? { ...f, [key]: value } : f))
         );
     };
 
@@ -55,7 +122,6 @@ function EducadorAjustes() {
         setFormacoes((prev) => [
             ...prev,
             {
-                id: Date.now(),
                 titulo: "",
                 instituicao: "",
                 dataInicio: "",
@@ -65,13 +131,25 @@ function EducadorAjustes() {
         ]);
     };
 
-    const removeFormacao = (id: number) => {
-        setFormacoes((prev) => prev.filter((f) => f.id !== id));
+    const removeFormacao = (index: number) => {
+        setFormacoes((prev) => prev.filter((_, i) => i !== index));
     };
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        const payload = { ...form, formacaoAcademica: formacoes };
+        if(!educadorId) return;
+
+        await refreshUser();
+
+        const trimmedForm = {
+            nome: form.nome.trim(),
+            matricula: form.matricula.trim(),
+            titulo: form.titulo.trim(),
+        };
+
+        const payload = { ...trimmedForm, formacaoAcademica: formacoes };
+        
+
         // TODO: send payload to API
         console.log("Submit educador ajustes", payload);
     };
@@ -99,13 +177,6 @@ function EducadorAjustes() {
                     fullWidth
                 />
                 <TextField
-                    label="E-mail"
-                    name="email"
-                    value={form.email}
-                    onChange={handleChange}
-                    fullWidth
-                />
-                <TextField
                     label="Matrícula"
                     name="matricula"
                     value={form.matricula}
@@ -122,9 +193,9 @@ function EducadorAjustes() {
 
                 <Box>
                     <Typography variant="h6">Formação Acadêmica</Typography>
-                    {formacoes.map((f) => (
+                    {formacoes.map((f, index) => (
                         <Box
-                            key={f.id}
+                            key={index}
                             sx={{
                                 display: "grid",
                                 gridTemplateColumns: "1fr 1fr auto",
@@ -138,7 +209,7 @@ function EducadorAjustes() {
                                 value={f.titulo}
                                 onChange={(e) =>
                                     handleFormacaoChange(
-                                        f.id,
+                                        index,
                                         "titulo",
                                         e.target.value,
                                     )
@@ -149,7 +220,7 @@ function EducadorAjustes() {
                                 value={f.instituicao}
                                 onChange={(e) =>
                                     handleFormacaoChange(
-                                        f.id,
+                                        index,
                                         "instituicao",
                                         e.target.value,
                                     )
@@ -158,7 +229,7 @@ function EducadorAjustes() {
                             <Box sx={{ display: "flex", gap: 1 }}>
                                 <IconButton
                                     size="small"
-                                    onClick={() => removeFormacao(f.id)}
+                                    onClick={() => removeFormacao(index)}
                                     aria-label="remover"
                                 >
                                     <DeleteIcon />
@@ -170,7 +241,7 @@ function EducadorAjustes() {
                                 value={f.dataInicio}
                                 onChange={(e) =>
                                     handleFormacaoChange(
-                                        f.id,
+                                        index,
                                         "dataInicio",
                                         e.target.value,
                                     )
@@ -183,7 +254,7 @@ function EducadorAjustes() {
                                 value={f.dataConclusao}
                                 onChange={(e) =>
                                     handleFormacaoChange(
-                                        f.id,
+                                        index,
                                         "dataConclusao",
                                         e.target.value,
                                     )
@@ -195,7 +266,7 @@ function EducadorAjustes() {
                                 value={f.descricao}
                                 onChange={(e) =>
                                     handleFormacaoChange(
-                                        f.id,
+                                        index,
                                         "descricao",
                                         e.target.value,
                                     )
