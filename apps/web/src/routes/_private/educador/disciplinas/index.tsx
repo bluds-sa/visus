@@ -311,13 +311,13 @@ export default function EducadorDisciplinas() {
                             />
 
                             <CardContent sx={{ flex: 1 }}>
-                                <Typography
+                                {/* <Typography
                                     variant="body2"
                                     color="text.secondary"
                                     sx={{ mb: 1 }}
                                 >
                                     {c.schedule}
-                                </Typography>
+                                </Typography> */}
 
                                 <Box
                                     sx={{

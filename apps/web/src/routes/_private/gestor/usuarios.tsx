@@ -797,13 +797,13 @@ export default function GestorUsuarios() {
                 </DialogTitle>
                 <DialogContent dividers>
                     <Stack spacing={2}>
-                        <Typography variant="body2" color="text.secondary">
+                        {/* <Typography variant="body2" color="text.secondary">
                             Informe o e-mail do usuário para vinculá-lo à
                             instituição atual. O sistema vai usar o GET{" "}
                             <code>/usuarios</code> para encontrar o id do
                             usuário e o id da instituição correta e, em seguida,
                             chamar o endpoint de vínculo.
-                        </Typography>
+                        </Typography> */}
 
                         <TextField
                             label="E-mail do usuário"
@@ -817,7 +817,7 @@ export default function GestorUsuarios() {
 
                         <TextField
                             select
-                            label="Tipo esperado (informativo)"
+                            label="Perfil esperado"
                             fullWidth
                             value={novoUsuarioRole}
                             onChange={(e) =>
@@ -830,7 +830,7 @@ export default function GestorUsuarios() {
                             <option value="GESTOR">Gestor</option>
                         </TextField>
 
-                        <Alert severity="info" icon={<InfoIcon />}>
+                        {/* <Alert severity="info" icon={<InfoIcon />}>
                             <Typography variant="body2">
                                 A lógica é: carregar <code>GET /usuarios</code>,
                                 achar o usuário pelo e-mail, pegar o{" "}
@@ -844,7 +844,7 @@ export default function GestorUsuarios() {
                                 </code>
                                 .
                             </Typography>
-                        </Alert>
+                        </Alert> */}
                     </Stack>
                 </DialogContent>
                 <DialogActions>

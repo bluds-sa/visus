@@ -1004,9 +1004,9 @@ function EducadorDisciplinaEspecificaPage() {
             {/* HEADER */}
             <Box sx={{ mb: 3 }}>
                 <Typography variant="h4">{nomeDisciplina}</Typography>
-                <Typography color="text.secondary">
+                {/* <Typography color="text.secondary">
                     {horarioDisciplina}
-                </Typography>
+                </Typography> */}
             </Box>
 
             {/* AVISO CASO O ID DA DISCIPLINA VENHA ERRADO */}
