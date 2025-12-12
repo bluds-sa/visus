@@ -168,40 +168,6 @@ export default function EstudanteHome() {
                                 gap: 2,
                             }}
                         >
-                            <Avatar sx={{ bgcolor: "pink" }}>I</Avatar>
-                            <Box>
-                                <Typography variant="h6">
-                                    Anúncios da Instituição
-                                </Typography>
-                            </Box>
-                        </Box>
-
-                        <Box
-                            sx={{
-                                mt: 2,
-                                display: "flex",
-                                gap: 2,
-                                alignItems: "center",
-                                flexWrap: "wrap",
-                            }}
-                        >
-                            <Typography>
-                                Bom dia alunos, não se esqueçam de que na
-                                próxima semana teremos a semana de provas
-                                finais. Estudem bastante e boa sorte a todos!
-                            </Typography>
-                        </Box>
-                    </CardContent>
-                </Card>
-                <Card>
-                    <CardContent>
-                        <Box
-                            sx={{
-                                display: "flex",
-                                alignItems: "center",
-                                gap: 2,
-                            }}
-                        >
                             <Avatar sx={{ bgcolor: "primary.main" }}>D</Avatar>
                             <Box>
                                 <Typography variant="h6">
