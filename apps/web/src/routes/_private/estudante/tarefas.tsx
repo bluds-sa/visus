@@ -37,6 +37,7 @@ import {
     useCriarRespostaComUpload,
     useEnviarResposta,
     useGetDisciplinasByEstudante,
+    getTarefasByDisciplina,
 } from "@visus/api";
 import React, { useEffect, useMemo, useState } from "react";
 import { useAuth } from "../../../contexts/AuthContext";
@@ -185,23 +186,19 @@ export default function EstudanteTarefas() {
         Promise.all(
             disciplinaIds.map(async (disciplinaId) => {
                 try {
-                    const response = await fetch(
-                        `http://localhost:8080/tarefas/disciplina/${disciplinaId}`,
-                        {
-                            headers: {
-                                Authorization: `Bearer ${token}`,
-                            },
+                    const res = await getTarefasByDisciplina(disciplinaId, {
+                        headers: {
+                            Authorization: `Bearer ${token}`,
+                            Accept: "*/*",
                         },
-                    );
-                    if (response.ok) {
-                        return await response.json();
-                    }
-                    return [];
+                    });
+                    return Array.isArray(res) ? res : [];
                 } catch (error) {
                     console.error(
                         `Erro ao buscar tarefas da disciplina ${disciplinaId}:`,
                         error,
                     );
+                    // Em caso de 403, limpamos resultados dessa disciplina
                     return [];
                 }
             }),
