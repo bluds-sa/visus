@@ -34,6 +34,7 @@ interface DisciplinaApi {
     descricao?: string;
     educadorResponsavel?: string;
     instituicao?: string;
+    alunos: number;
 }
 
 interface DisciplinaCard {
@@ -198,7 +199,7 @@ export default function EducadorDisciplinas() {
             title: d.nome,
             schedule: d.descricao || "Horário não definido",
             assignments: 0,
-            students: 0,
+            students: d.alunos,
             color: getColorForId(d.id ?? index, index),
         }));
     }, [disciplinasQuery.data]);
@@ -326,10 +327,6 @@ export default function EducadorDisciplinas() {
                                         flexWrap: "wrap",
                                     }}
                                 >
-                                    <Chip
-                                        label={`${c.assignments} tarefas`}
-                                        size="small"
-                                    />
                                     <Chip
                                         label={`${c.students} alunos`}
                                         size="small"

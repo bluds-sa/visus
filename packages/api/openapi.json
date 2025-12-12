@@ -3004,7 +3004,8 @@
                     "nome": { "type": "string" },
                     "descricao": { "type": "string" },
                     "educadorResponsavel": { "type": "string" },
-                    "instituicao": { "type": "string" }
+                    "instituicao": { "type": "string" },
+                    "alunos": { "type": "integer", "format": "int32" }
                 }
             },
             "UpdateComentarioDTO": {
@@ -3341,8 +3342,8 @@
                         ]
                     },
                     "cargo": { "type": "string" },
-                    "estudanteValido": { "type": "boolean" },
-                    "educadorValido": { "type": "boolean" }
+                    "educadorValido": { "type": "boolean" },
+                    "estudanteValido": { "type": "boolean" }
                 },
                 "required": ["cpf", "email", "nome", "senha", "telefone"]
             },
