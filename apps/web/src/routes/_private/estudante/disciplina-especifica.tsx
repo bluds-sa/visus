@@ -864,8 +864,9 @@ function DisciplinaEspecificaPage() {
     // ---------------------------------------------
 
     const tarefasQuery = useQuery<Tarefa[]>({
-        queryKey: ["tarefas", disciplinaIdNumber],
+        queryKey: ["tarefas", disciplinaIdNumber, token],
         enabled: hasDisciplinaId && !!token,
+        staleTime: 0,
         queryFn: async () => {
             if (!token) {
                 throw new Error("Sessão expirada. Faça login novamente.");
