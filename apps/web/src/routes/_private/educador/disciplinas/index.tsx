@@ -328,10 +328,6 @@ export default function EducadorDisciplinas() {
                                     }}
                                 >
                                     <Chip
-                                        label={`${c.assignments} tarefas`}
-                                        size="small"
-                                    />
-                                    <Chip
                                         label={`${c.students} alunos`}
                                         size="small"
                                     />
