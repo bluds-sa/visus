@@ -1,6 +1,8 @@
 // apps/web/src/routes/_private/educador/disciplinas/$disciplina.tsx
 import AttachFileIcon from "@mui/icons-material/AttachFile";
+import CloseIcon from "@mui/icons-material/Close";
 import DeleteIcon from "@mui/icons-material/Delete";
+import SendIcon from "@mui/icons-material/Send";
 import {
     Alert,
     Avatar,
@@ -15,6 +17,7 @@ import {
     DialogActions,
     DialogContent,
     DialogTitle,
+    Divider,
     FormControlLabel,
     IconButton,
     List,
@@ -40,13 +43,16 @@ import {
     useGetPublicacoes,
     useGetUsuariosFromInstituicao,
     useListarArquivos,
+    useObterComentariosDaPublicacao,
+    useResponderComentario,
+    useResponderPublicacao,
     useUploadArquivo,
     // ❌ NÃO usamos mais os hooks de tarefas do Kubb:
     // useGetTarefasByDisciplina,
     // useCreateTarefa,
     // useRemoveTarefa,
 } from "@visus/api";
-import type React from "react";
+import React from "react";
 import { useState } from "react";
 // Auth
 import { useAuth } from "../../../../contexts/AuthContext";
@@ -165,8 +171,6 @@ function EducadorDisciplinaEspecificaPage() {
         nome ??
         (hasDisciplinaId ? `Disciplina #${disciplinaIdNumber}` : "Disciplina");
 
-    const horarioDisciplina = "Horário não definido"; // placeholder
-
     const { user, token } = useAuth();
 
     // Config padrão de cliente Kubb com Authorization
@@ -196,6 +200,11 @@ function EducadorDisciplinaEspecificaPage() {
     const [pubTitulo, setPubTitulo] = useState("");
     const [pubConteudo, setPubConteudo] = useState("");
     const [pubError, setPubError] = useState<string | null>(null);
+
+    // Comments state
+    const [commentText, setCommentText] = useState<Record<number, string>>({});
+    const [replyText, setReplyText] = useState<Record<number, string>>({});
+    const [replyingTo, setReplyingTo] = useState<number | null>(null);
 
     // Estado das atividades (tarefas) – NOVO layout baseado em NovaTarefaPage
     const [taskTitulo, setTaskTitulo] = useState("");
@@ -624,6 +633,17 @@ function EducadorDisciplinaEspecificaPage() {
                 return;
             }
 
+            // Try to get filename from arquivos list if caminhoAnexo contains an arquivo ID
+            let filename = "anexo";
+            const arquivoIdMatch = trimmed.match(/\/arquivos\/download\/(\d+)/);
+            if (arquivoIdMatch && arquivoIdMatch[1]) {
+                const arquivoId = Number.parseInt(arquivoIdMatch[1], 10);
+                const arquivo = arquivos.find((arq) => arq.id === arquivoId);
+                if (arquivo?.nomeOriginal) {
+                    filename = arquivo.nomeOriginal;
+                }
+            }
+
             let url: string;
             if (/^https?:\/\//i.test(trimmed)) {
                 url = trimmed;
@@ -646,17 +666,81 @@ function EducadorDisciplinaEspecificaPage() {
                 );
             }
 
+            // Try to get filename from Content-Disposition header if we don't have it yet
+            if (filename === "anexo") {
+                const contentDisposition = response.headers.get(
+                    "content-disposition",
+                );
+                if (contentDisposition) {
+                    const filenameMatch = contentDisposition.match(
+                        /filename[^;=\n]*=(['"]?)([^'"\n]*)\1/,
+                    );
+                    if (filenameMatch && filenameMatch[2]) {
+                        filename = decodeURIComponent(filenameMatch[2]);
+                    }
+                }
+            }
+
             const blob = await response.blob();
+            const contentType =
+                blob.type || response.headers.get("content-type") || "";
+
+            // If still no extension, add one based on content type
+            if (!filename.includes(".")) {
+                const extensionMap: Record<string, string> = {
+                    "image/jpeg": ".jpg",
+                    "image/jpg": ".jpg",
+                    "image/png": ".png",
+                    "image/gif": ".gif",
+                    "image/webp": ".webp",
+                    "image/svg+xml": ".svg",
+                    "application/pdf": ".pdf",
+                    "application/msword": ".doc",
+                    "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
+                        ".docx",
+                    "application/vnd.ms-excel": ".xls",
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":
+                        ".xlsx",
+                    "application/vnd.ms-powerpoint": ".ppt",
+                    "application/vnd.openxmlformats-officedocument.presentationml.presentation":
+                        ".pptx",
+                    "text/plain": ".txt",
+                    "application/zip": ".zip",
+                };
+                const extension = extensionMap[contentType];
+                if (extension) {
+                    filename += extension;
+                }
+            }
+
             const blobUrl = URL.createObjectURL(blob);
 
-            const win = window.open(blobUrl, "_blank", "noopener,noreferrer");
-            if (!win) {
+            // For images, try to open in new tab; otherwise download
+            if (contentType.startsWith("image/")) {
+                const win = window.open(
+                    blobUrl,
+                    "_blank",
+                    "noopener,noreferrer",
+                );
+                if (!win) {
+                    // Fallback to download if popup blocked
+                    const link = document.createElement("a");
+                    link.href = blobUrl;
+                    link.download = filename;
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    URL.revokeObjectURL(blobUrl);
+                }
+            } else {
+                // For non-images, download directly
                 const link = document.createElement("a");
                 link.href = blobUrl;
-                link.download = "anexo";
+                link.download = filename;
                 document.body.appendChild(link);
                 link.click();
                 document.body.removeChild(link);
+                URL.revokeObjectURL(blobUrl);
             }
         } catch (error: any) {
             console.error("Erro ao abrir anexo:", error);
@@ -997,6 +1081,63 @@ function EducadorDisciplinaEspecificaPage() {
         }
     };
 
+    // ---------------------------------------------
+    // COMMENTS
+    // ---------------------------------------------
+
+    const responderPublicacaoMutation = useResponderPublicacao({
+        client: authClientConfig,
+    });
+
+    const responderComentarioMutation = useResponderComentario({
+        client: authClientConfig,
+    });
+
+    const handleSubmitComment = async (publicacaoId: number) => {
+        try {
+            const text = commentText[publicacaoId]?.trim();
+            if (!text) return;
+
+            await responderPublicacaoMutation.mutateAsync({
+                data: {
+                    conteudo: text,
+                },
+                params: {
+                    publicacaoId,
+                },
+            });
+
+            setCommentText((prev) => ({ ...prev, [publicacaoId]: "" }));
+            await publicacoesQuery.refetch();
+        } catch (error) {
+            console.error("Erro ao enviar comentário:", error);
+        }
+    };
+
+    const handleSubmitReply = async (
+        comentarioId: number,
+    ) => {
+        try {
+            const text = replyText[comentarioId]?.trim();
+            if (!text) return;
+
+            await responderComentarioMutation.mutateAsync({
+                data: {
+                    conteudo: text,
+                },
+                params: {
+                    comentarioId,
+                },
+            });
+
+            setReplyText((prev) => ({ ...prev, [comentarioId]: "" }));
+            setReplyingTo(null);
+            await publicacoesQuery.refetch();
+        } catch (error) {
+            console.error("Erro ao enviar resposta:", error);
+        }
+    };
+
     // RENDER -------------------------------------------------
 
     return (
@@ -1185,6 +1326,59 @@ function EducadorDisciplinaEspecificaPage() {
                                                         </Button>
                                                     </Box>
                                                 )}
+                                            </CardContent>
+
+                                            {/* Comments Section - Always Visible */}
+                                            <CardContent
+                                                sx={{
+                                                    bgcolor:
+                                                        "background.default",
+                                                    pt: 2,
+                                                }}
+                                            >
+                                                <CommentsSection
+                                                    publicacaoId={p.id!}
+                                                    token={token}
+                                                    authClientConfig={
+                                                        authClientConfig
+                                                    }
+                                                    commentText={
+                                                        commentText[p.id!] ||
+                                                        ""
+                                                    }
+                                                    setCommentText={(text) =>
+                                                        setCommentText(
+                                                            (prev) => ({
+                                                                ...prev,
+                                                                [p.id!]: text,
+                                                            }),
+                                                        )
+                                                    }
+                                                    handleSubmitComment={async () => {
+                                                        await handleSubmitComment(
+                                                            p.id!,
+                                                        );
+                                                    }}
+                                                    isSubmitting={
+                                                        responderPublicacaoMutation.isPending
+                                                    }
+                                                    replyText={replyText}
+                                                    setReplyText={setReplyText}
+                                                    replyingTo={replyingTo}
+                                                    setReplyingTo={
+                                                        setReplyingTo
+                                                    }
+                                                    handleSubmitReply={async (
+                                                        comentarioId: number,
+                                                    ) => {
+                                                        await handleSubmitReply(
+                                                            comentarioId,
+                                                        );
+                                                    }}
+                                                    isSubmittingReply={
+                                                        responderComentarioMutation.isPending
+                                                    }
+                                                />
                                             </CardContent>
                                         </Card>
                                     );
@@ -1837,6 +2031,263 @@ function EducadorDisciplinaEspecificaPage() {
                     </Button>
                 </DialogActions>
             </Dialog>
+        </Box>
+    );
+}
+
+// Comments Section Component
+interface CommentsSectionProps {
+    publicacaoId: number;
+    token: string | null;
+    authClientConfig: any;
+    commentText: string;
+    setCommentText: (text: string) => void;
+    handleSubmitComment: () => Promise<void>;
+    isSubmitting: boolean;
+    replyText: Record<number, string>;
+    setReplyText: (
+        setter: (prev: Record<number, string>) => Record<number, string>,
+    ) => void;
+    replyingTo: number | null;
+    setReplyingTo: (id: number | null) => void;
+    handleSubmitReply: (
+        comentarioId: number,
+    ) => Promise<void>;
+    isSubmittingReply: boolean;
+}
+
+function CommentsSection({
+    publicacaoId,
+    token,
+    authClientConfig,
+    commentText,
+    setCommentText,
+    handleSubmitComment,
+    isSubmitting,
+    replyText,
+    setReplyText,
+    replyingTo,
+    setReplyingTo,
+    handleSubmitReply,
+    isSubmittingReply,
+}: CommentsSectionProps) {
+    // Fetch comments for this publication
+    const comentariosQuery = useObterComentariosDaPublicacao(
+        { publicacaoId },
+        {
+            query: {
+                enabled: !!token && !!publicacaoId,
+                refetchInterval: 5000, // Auto-refresh every 5 seconds
+                refetchOnWindowFocus: true, // Refetch when window regains focus
+            },
+            client: authClientConfig,
+        },
+    );
+
+    const comentarios = React.useMemo(() => {
+        const rawData = comentariosQuery.data;
+        if (!rawData || !Array.isArray(rawData)) {
+            return [];
+        }
+        return rawData as any[];
+    }, [comentariosQuery.data]);
+
+    const renderComment = (comentario: any, isReply = false) => (
+        <Box key={comentario.id} sx={{ mb: 2 }}>
+            <ListItem alignItems="flex-start" sx={{ px: 0, pb: 1 }}>
+                <ListItemAvatar>
+                    <Avatar
+                        sx={{
+                            width: isReply ? 32 : 40,
+                            height: isReply ? 32 : 40,
+                        }}
+                    >
+                        {comentario.autor?.nome?.charAt(0) || "?"}
+                    </Avatar>
+                </ListItemAvatar>
+                <ListItemText
+                    primary={
+                        <Box
+                            sx={{
+                                display: "flex",
+                                alignItems: "center",
+                                gap: 1,
+                                mb: 0.5,
+                            }}
+                        >
+                            <Typography
+                                variant={isReply ? "body2" : "subtitle2"}
+                                fontWeight="bold"
+                            >
+                                {comentario.autor?.nome ||
+                                    "Usuário desconhecido"}
+                            </Typography>
+                            <Typography
+                                variant="caption"
+                                color="text.secondary"
+                            >
+                                •
+                            </Typography>
+                            <Typography
+                                variant="caption"
+                                color="text.secondary"
+                            >
+                                {comentario.dataEnvio
+                                    ? new Date(
+                                          comentario.dataEnvio,
+                                      ).toLocaleString("pt-BR")
+                                    : ""}
+                            </Typography>
+                        </Box>
+                    }
+                    secondary={
+                        <>
+                            <Typography variant="body2" sx={{ mt: 0.5, mb: 1 }}>
+                                {comentario.conteudo}
+                            </Typography>
+                            {!isReply && (
+                                <Button
+                                    size="small"
+                                    onClick={() => setReplyingTo(comentario.id)}
+                                    sx={{
+                                        minWidth: "auto",
+                                        px: 1,
+                                        textTransform: "none",
+                                    }}
+                                >
+                                    Responder
+                                </Button>
+                            )}
+                        </>
+                    }
+                />
+            </ListItem>
+
+            {/* Reply Form */}
+            {!isReply && replyingTo === comentario.id && (
+                <Box sx={{ ml: 6, mb: 2 }}>
+                    <Box
+                        sx={{
+                            display: "flex",
+                            gap: 1,
+                            alignItems: "flex-start",
+                        }}
+                    >
+                        <TextField
+                            fullWidth
+                            multiline
+                            minRows={2}
+                            maxRows={4}
+                            placeholder="Escreva sua resposta..."
+                            value={replyText[comentario.id] || ""}
+                            onChange={(e) =>
+                                setReplyText((prev) => ({
+                                    ...prev,
+                                    [comentario.id]: e.target.value,
+                                }))
+                            }
+                            disabled={isSubmittingReply}
+                            size="small"
+                        />
+                        <IconButton
+                            color="primary"
+                            onClick={() =>
+                                handleSubmitReply(comentario.id)
+                            }
+                            disabled={
+                                isSubmittingReply ||
+                                !replyText[comentario.id]?.trim()
+                            }
+                            sx={{ mt: 0.5 }}
+                        >
+                            <SendIcon />
+                        </IconButton>
+                        <IconButton
+                            onClick={() => setReplyingTo(null)}
+                            disabled={isSubmittingReply}
+                            sx={{ mt: 0.5 }}
+                        >
+                            <CloseIcon />
+                        </IconButton>
+                    </Box>
+                </Box>
+            )}
+
+            {/* Render Replies */}
+            {comentario.respostas && comentario.respostas.length > 0 && (
+                <Box sx={{ ml: 6 }}>
+                    {comentario.respostas.map((resposta: any) =>
+                        renderComment(resposta, true),
+                    )}
+                </Box>
+            )}
+        </Box>
+    );
+
+    return (
+        <Box>
+            <Typography variant="h6" sx={{ mb: 2 }}>
+                Comentários ({comentarios.length})
+            </Typography>
+
+            {comentariosQuery.isLoading && (
+                <Box sx={{ display: "flex", justifyContent: "center", py: 2 }}>
+                    <CircularProgress size={24} />
+                </Box>
+            )}
+
+            {comentariosQuery.isError && (
+                <Alert severity="error" sx={{ mb: 2 }}>
+                    Erro ao carregar comentários.
+                </Alert>
+            )}
+
+            {!comentariosQuery.isLoading &&
+                !comentariosQuery.isError &&
+                comentarios.length === 0 && (
+                    <Typography
+                        variant="body2"
+                        color="text.secondary"
+                        sx={{ mb: 2 }}
+                    >
+                        Nenhum comentário ainda. Seja o primeiro a comentar!
+                    </Typography>
+                )}
+
+            {!comentariosQuery.isLoading &&
+                !comentariosQuery.isError &&
+                comentarios.length > 0 && (
+                    <Box sx={{ mb: 2 }}>
+                        {comentarios.map((comentario) =>
+                            renderComment(comentario),
+                        )}
+                    </Box>
+                )}
+
+            <Divider sx={{ my: 2 }} />
+
+            {/* Add Comment Form */}
+            <Box sx={{ display: "flex", gap: 1, alignItems: "flex-start" }}>
+                <TextField
+                    fullWidth
+                    multiline
+                    minRows={2}
+                    maxRows={4}
+                    placeholder="Escreva um comentário..."
+                    value={commentText}
+                    onChange={(e) => setCommentText(e.target.value)}
+                    disabled={isSubmitting}
+                    size="small"
+                />
+                <IconButton
+                    color="primary"
+                    onClick={handleSubmitComment}
+                    disabled={isSubmitting || !commentText.trim()}
+                    sx={{ mt: 0.5 }}
+                >
+                    <SendIcon />
+                </IconButton>
+            </Box>
         </Box>
     );
 }

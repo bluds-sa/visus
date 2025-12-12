@@ -18,8 +18,8 @@ import {
 } from "@mui/material";
 import { createFileRoute, Link } from "@tanstack/react-router";
 // Kubb – hook gerado
-import { useGetDisciplinasByEducador } from "@visus/api";
-import React, { useEffect, useMemo, useState } from "react";
+import { useGetDisciplinasByEducador, useGetEstudantesFromDisciplina } from "@visus/api";
+import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "../../../../contexts/AuthContext";
 
 export const Route = createFileRoute("/_private/educador/disciplinas/")({
@@ -28,13 +28,35 @@ export const Route = createFileRoute("/_private/educador/disciplinas/")({
 
 const API_BASE_URL = "http://localhost:8080";
 
+function StudentCount({ disciplinaId, token }: { disciplinaId: number | string; token: string | null }) {
+    const estudantesQuery = useGetEstudantesFromDisciplina(
+        Number(disciplinaId),
+        {
+            query: {
+                enabled: !!token && !!disciplinaId,
+            },
+            client: token
+                ? {
+                      headers: {
+                          Authorization: `Bearer ${token}`,
+                      },
+                  }
+                : undefined,
+        },
+    );
+
+    const count = estudantesQuery.data?.length ?? 0;
+
+    return <>{count}</>;
+}
+
 interface DisciplinaApi {
     id: number | string;
     nome: string;
     descricao?: string;
     educadorResponsavel?: string;
     instituicao?: string;
-    alunos: number;
+    alunos?: number;
 }
 
 interface DisciplinaCard {
@@ -199,7 +221,7 @@ export default function EducadorDisciplinas() {
             title: d.nome,
             schedule: d.descricao || "Horário não definido",
             assignments: 0,
-            students: d.alunos,
+            students: d.alunos ?? 0,
             color: getColorForId(d.id ?? index, index),
         }));
     }, [disciplinasQuery.data]);
@@ -328,7 +350,7 @@ export default function EducadorDisciplinas() {
                                     }}
                                 >
                                     <Chip
-                                        label={`${c.students} alunos`}
+                                        label={<><StudentCount disciplinaId={c.id} token={token} /> alunos</>}
                                         size="small"
                                     />
                                 </Box>
@@ -337,6 +359,7 @@ export default function EducadorDisciplinas() {
                             <CardActions>
                                 <Button
                                     size="small"
+                                    // @ts-ignore - TanStack Router Link compatibility
                                     component={Link}
                                     to="../disciplinas/$disciplina"
                                     // agora o param da rota é o ID da disciplina

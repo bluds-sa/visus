@@ -39,11 +39,6 @@ export function EducadorSidebar() {
             to: "/educador/atividades",
         },
         {
-            icon: <AssignmentTurnedInIcon />,
-            label: "Correção",
-            to: "/educador/correcao",
-        },
-        {
             icon: <AnalyticsIcon />,
             label: "Métricas",
             to: "/educador/metricas",

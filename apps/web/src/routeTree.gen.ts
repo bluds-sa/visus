@@ -38,7 +38,6 @@ import { Route as PrivateEstudanteDisciplinaEspecificaRouteImport } from './rout
 import { Route as PrivateEstudanteAjudaRouteImport } from './routes/_private/estudante/ajuda'
 import { Route as PrivateEstudanteAcessibilidadeRouteImport } from './routes/_private/estudante/acessibilidade'
 import { Route as PrivateEstudanteTarefaRouteImport } from './routes/_private/estudante/$tarefa'
-import { Route as PrivateEducadorTurmasRouteImport } from './routes/_private/educador/turmas'
 import { Route as PrivateEducadorPublicarRouteImport } from './routes/_private/educador/publicar'
 import { Route as PrivateEducadorPerfilRouteImport } from './routes/_private/educador/perfil'
 import { Route as PrivateEducadorMetricasRouteImport } from './routes/_private/educador/metricas'
@@ -204,11 +203,6 @@ const PrivateEstudanteTarefaRoute = PrivateEstudanteTarefaRouteImport.update({
   path: '/$tarefa',
   getParentRoute: () => PrivateEstudanteLayoutRoute,
 } as any)
-const PrivateEducadorTurmasRoute = PrivateEducadorTurmasRouteImport.update({
-  id: '/turmas',
-  path: '/turmas',
-  getParentRoute: () => PrivateEducadorLayoutRoute,
-} as any)
 const PrivateEducadorPublicarRoute = PrivateEducadorPublicarRouteImport.update({
   id: '/publicar',
   path: '/publicar',
@@ -305,7 +299,6 @@ export interface FileRoutesByFullPath {
   '/educador/metricas': typeof PrivateEducadorMetricasRoute
   '/educador/perfil': typeof PrivateEducadorPerfilRoute
   '/educador/publicar': typeof PrivateEducadorPublicarRoute
-  '/educador/turmas': typeof PrivateEducadorTurmasRoute
   '/estudante/$tarefa': typeof PrivateEstudanteTarefaRoute
   '/estudante/acessibilidade': typeof PrivateEstudanteAcessibilidadeRoute
   '/estudante/ajuda': typeof PrivateEstudanteAjudaRoute
@@ -347,7 +340,6 @@ export interface FileRoutesByTo {
   '/educador/metricas': typeof PrivateEducadorMetricasRoute
   '/educador/perfil': typeof PrivateEducadorPerfilRoute
   '/educador/publicar': typeof PrivateEducadorPublicarRoute
-  '/educador/turmas': typeof PrivateEducadorTurmasRoute
   '/estudante/$tarefa': typeof PrivateEstudanteTarefaRoute
   '/estudante/acessibilidade': typeof PrivateEstudanteAcessibilidadeRoute
   '/estudante/ajuda': typeof PrivateEstudanteAjudaRoute
@@ -394,7 +386,6 @@ export interface FileRoutesById {
   '/_private/educador/metricas': typeof PrivateEducadorMetricasRoute
   '/_private/educador/perfil': typeof PrivateEducadorPerfilRoute
   '/_private/educador/publicar': typeof PrivateEducadorPublicarRoute
-  '/_private/educador/turmas': typeof PrivateEducadorTurmasRoute
   '/_private/estudante/$tarefa': typeof PrivateEstudanteTarefaRoute
   '/_private/estudante/acessibilidade': typeof PrivateEstudanteAcessibilidadeRoute
   '/_private/estudante/ajuda': typeof PrivateEstudanteAjudaRoute
@@ -441,7 +432,6 @@ export interface FileRouteTypes {
     | '/educador/metricas'
     | '/educador/perfil'
     | '/educador/publicar'
-    | '/educador/turmas'
     | '/estudante/$tarefa'
     | '/estudante/acessibilidade'
     | '/estudante/ajuda'
@@ -483,7 +473,6 @@ export interface FileRouteTypes {
     | '/educador/metricas'
     | '/educador/perfil'
     | '/educador/publicar'
-    | '/educador/turmas'
     | '/estudante/$tarefa'
     | '/estudante/acessibilidade'
     | '/estudante/ajuda'
@@ -529,7 +518,6 @@ export interface FileRouteTypes {
     | '/_private/educador/metricas'
     | '/_private/educador/perfil'
     | '/_private/educador/publicar'
-    | '/_private/educador/turmas'
     | '/_private/estudante/$tarefa'
     | '/_private/estudante/acessibilidade'
     | '/_private/estudante/ajuda'
@@ -772,13 +760,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivateEstudanteTarefaRouteImport
       parentRoute: typeof PrivateEstudanteLayoutRoute
     }
-    '/_private/educador/turmas': {
-      id: '/_private/educador/turmas'
-      path: '/turmas'
-      fullPath: '/educador/turmas'
-      preLoaderRoute: typeof PrivateEducadorTurmasRouteImport
-      parentRoute: typeof PrivateEducadorLayoutRoute
-    }
     '/_private/educador/publicar': {
       id: '/_private/educador/publicar'
       path: '/publicar'
@@ -907,7 +888,6 @@ interface PrivateEducadorLayoutRouteChildren {
   PrivateEducadorMetricasRoute: typeof PrivateEducadorMetricasRoute
   PrivateEducadorPerfilRoute: typeof PrivateEducadorPerfilRoute
   PrivateEducadorPublicarRoute: typeof PrivateEducadorPublicarRoute
-  PrivateEducadorTurmasRoute: typeof PrivateEducadorTurmasRoute
   PrivateEducadorIndexRoute: typeof PrivateEducadorIndexRoute
   PrivateEducadorAtividadesCriarRoute: typeof PrivateEducadorAtividadesCriarRoute
   PrivateEducadorDisciplinasDisciplinaRoute: typeof PrivateEducadorDisciplinasDisciplinaRoute
@@ -923,7 +903,6 @@ const PrivateEducadorLayoutRouteChildren: PrivateEducadorLayoutRouteChildren = {
   PrivateEducadorMetricasRoute: PrivateEducadorMetricasRoute,
   PrivateEducadorPerfilRoute: PrivateEducadorPerfilRoute,
   PrivateEducadorPublicarRoute: PrivateEducadorPublicarRoute,
-  PrivateEducadorTurmasRoute: PrivateEducadorTurmasRoute,
   PrivateEducadorIndexRoute: PrivateEducadorIndexRoute,
   PrivateEducadorAtividadesCriarRoute: PrivateEducadorAtividadesCriarRoute,
   PrivateEducadorDisciplinasDisciplinaRoute:

@@ -25,7 +25,8 @@ import { type TransitionProps } from "@mui/material/transitions";
 import CloseIcon from "@mui/icons-material/Close";
 import React, { useMemo, useState } from "react";
 import { useAuth } from "../../../../contexts/AuthContext";
-import { useGetTarefaById } from "../../../../../../../packages/api/src/react-query/mduloTarefasController/useGetTarefaById";
+import { useGetTarefaById, useAvaliarResposta } from "@visus/api";
+import { useQueryClient } from "@tanstack/react-query";
 
 const Transition = React.forwardRef(function Transition(
     props: TransitionProps & {
@@ -56,6 +57,7 @@ interface CorrecaoDialogProps {
 
 export function CorrecaoDialog({ open, onClose, tarefaId }: CorrecaoDialogProps) {
     const { token } = useAuth();
+    const queryClient = useQueryClient();
 
     const authClient = useMemo(
         () =>
@@ -68,6 +70,18 @@ export function CorrecaoDialog({ open, onClose, tarefaId }: CorrecaoDialogProps)
                 : undefined,
         [token],
     );
+
+    const avaliarRespostaMutation = useAvaliarResposta({
+        client: authClient,
+        mutation: {
+            onSuccess: () => {
+                // Invalidate and refetch the tarefa to get updated data
+                queryClient.invalidateQueries({ 
+                    queryKey: [{ url: '/tarefas/:id', params: { id: tarefaId } }] 
+                });
+            },
+        },
+    });
 
     // Buscando tarefa
     const { data: tarefa, isLoading: isLoadingTarefa } = useGetTarefaById(
@@ -112,11 +126,13 @@ export function CorrecaoDialog({ open, onClose, tarefaId }: CorrecaoDialogProps)
     const [selected, setSelected] = useState<Submission | null>(null);
     const [draftGrade, setDraftGrade] = useState<string>("");
     const [draftFeedback, setDraftFeedback] = useState<string>("");
+    const [gradeError, setGradeError] = useState<string | null>(null);
 
     const openSubmission = (s: Submission) => {
         setSelected(s);
         setDraftGrade(s.grade != null ? String(s.grade) : "");
         setDraftFeedback(s.feedback ?? "");
+        setGradeError(null);
         setInnerOpen(true);
     };
 
@@ -125,20 +141,68 @@ export function CorrecaoDialog({ open, onClose, tarefaId }: CorrecaoDialogProps)
         setSelected(null);
     };
 
-    const saveGrade = () => {
+    const saveGrade = async () => {
         if (!selected) return;
-        setSubmissions((prev) =>
-            prev.map((p) =>
-                p.id === selected.id
-                    ? {
-                          ...p,
-                          grade: draftGrade === "" ? null : Number(draftGrade),
-                          feedback: draftFeedback,
-                      }
-                    : p,
-            ),
-        );
-        closeInnerDialog();
+        
+        setGradeError(null);
+
+        // Validate grade
+        const gradeValue = draftGrade === "" ? null : Number(draftGrade);
+        
+        if (gradeValue === null) {
+            setGradeError("Por favor, informe uma nota.");
+            return;
+        }
+
+        if (isNaN(gradeValue)) {
+            setGradeError("Nota inválida. Use apenas números.");
+            return;
+        }
+
+        // Get max grade from activity
+        const maxGrade = tarefa?.valorTotal ?? 10;
+        
+        if (gradeValue < 0) {
+            setGradeError("A nota não pode ser negativa.");
+            return;
+        }
+
+        if (gradeValue > maxGrade) {
+            setGradeError(`A nota não pode ser maior que ${maxGrade} (valor total da atividade).`);
+            return;
+        }
+
+        try {
+            // Call API to save grade
+            await avaliarRespostaMutation.mutateAsync({
+                id: Number(selected.id),
+                data: {
+                    respostaId: Number(selected.id),
+                    nota: gradeValue,
+                    comentario: draftFeedback || undefined,
+                },
+            });
+
+            // Update local state
+            setSubmissions((prev) =>
+                prev.map((p) =>
+                    p.id === selected.id
+                        ? {
+                              ...p,
+                              grade: gradeValue,
+                              feedback: draftFeedback,
+                          }
+                        : p,
+                ),
+            );
+            
+            closeInnerDialog();
+        } catch (error: any) {
+            console.error("Erro ao salvar nota:", error);
+            setGradeError(
+                error?.message ?? "Erro ao salvar nota. Tente novamente."
+            );
+        }
     };
 
     const parseDate = (value?: string) => {
@@ -374,19 +438,22 @@ export function CorrecaoDialog({ open, onClose, tarefaId }: CorrecaoDialogProps)
 
                                 <Box>
                                     <TextField
-                                        label="Nota"
+                                        label={`Nota (máximo: ${tarefa?.valorTotal ?? 10})`}
                                         value={draftGrade}
-                                        onChange={(e) =>
-                                            setDraftGrade(e.target.value)
-                                        }
+                                        onChange={(e) => {
+                                            setDraftGrade(e.target.value);
+                                            setGradeError(null);
+                                        }}
                                         type="number"
                                         inputProps={{
                                             min: 0,
-                                            max: 10,
+                                            max: tarefa?.valorTotal ?? 10,
                                             step: 0.1,
                                         }}
                                         fullWidth
                                         sx={{ mb: 2 }}
+                                        error={!!gradeError}
+                                        helperText={gradeError}
                                     />
 
                                     <TextField
@@ -405,8 +472,12 @@ export function CorrecaoDialog({ open, onClose, tarefaId }: CorrecaoDialogProps)
                     </DialogContent>
                     <DialogActions>
                         <Button onClick={closeInnerDialog}>Cancelar</Button>
-                        <Button variant="contained" onClick={saveGrade}>
-                            Salvar nota
+                        <Button 
+                            variant="contained" 
+                            onClick={saveGrade}
+                            disabled={avaliarRespostaMutation.isPending}
+                        >
+                            {avaliarRespostaMutation.isPending ? "Salvando..." : "Salvar nota"}
                         </Button>
                     </DialogActions>
                 </Dialog>
