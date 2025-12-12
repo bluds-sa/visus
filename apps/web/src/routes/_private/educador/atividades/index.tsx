@@ -23,15 +23,18 @@ import {
 } from "@mui/material";
 import { useMutation, useQueries } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
+import { CorrecaoDialog } from "../-components/correcaoDialog";
 // 👇 imports vindos do Kubb (@visus/api)
 import {
     getTarefasByDisciplinaQueryOptions,
     useGetDisciplinasByEducador,
+    useGetTarefaById,
     useRemoveTarefa,
     useUpdateTarefa,
 } from "@visus/api";
 import * as React from "react";
 import { useAuth } from "../../../../contexts/AuthContext";
+import { GradingOutlined } from "@mui/icons-material";
 
 export const Route = createFileRoute("/_private/educador/atividades/")({
     component: EducadorAtividades,
@@ -109,6 +112,7 @@ export default function EducadorAtividades() {
 
     const [globalError, setGlobalError] = React.useState<string | null>(null);
 
+    
     // ---------------------- 1) DISCIPLINAS DO EDUCADOR (Kubb) ----------------------
 
     const disciplinasQuery = useGetDisciplinasByEducador(
@@ -173,6 +177,29 @@ export default function EducadorAtividades() {
             })),
         [disciplinas],
     );
+
+    // ---------------------- 3) TAREFA ESPECÍFICA (Kubb) ----------------------
+
+    const [searchTarefaId, setSearchTarefaId] = React.useState<number | null>(null);
+
+    const tarefaEspecificaQuery = useGetTarefaById(
+        searchTarefaId as number, 
+        {
+            client: authClientConfig ?? {},
+            query: {
+                enabled: !!searchTarefaId && !!token,
+                retry: false,
+            }
+        }
+    );
+
+    const [openCorrecao, setOpenCorrecao] = React.useState(false);
+    const [correcaoTarefaId, setCorrecaoTarefaId] = React.useState<number | undefined>(undefined);
+
+    const handleOpenCorrecao = (tarefaId: number) => {
+        setCorrecaoTarefaId(tarefaId);
+        setOpenCorrecao(true);
+    };
 
     // ---------------------- ESTADO DE CARREGAMENTO / ERROS ------------------------
 
@@ -565,6 +592,12 @@ export default function EducadorAtividades() {
                                     action={
                                         <Stack direction="row" spacing={1}>
                                             <IconButton
+                                                aria-label="Avaliar respostas"
+                                                onClick={() => handleOpenCorrecao(t.id)}
+                                            >
+                                                <GradingOutlined />
+                                            </IconButton>
+                                            <IconButton
                                                 aria-label="Editar atividade"
                                                 onClick={() =>
                                                     openEditDialog(t)
@@ -741,6 +774,12 @@ export default function EducadorAtividades() {
                     </Button>
                 </DialogActions>
             </Dialog>
+
+            <CorrecaoDialog 
+                open={openCorrecao} 
+                onClose={() => setOpenCorrecao(false)} 
+                tarefaId={correcaoTarefaId}
+            />
         </Box>
     );
 }
